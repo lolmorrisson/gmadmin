@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -612,7 +612,35 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   -- frame is the object that was hooked (one of the ChatFrames)  
   local catchedSth = false
   local output = MangAdmin.db.account.style.showchat
-  if id == 1 then --make sure that the message comes from the server, message id = 1
+  -- Cataclysm clients can surface server console lines with ids other than 1.
+  -- Allow parsing for known server response formats so WHO still populates.
+  local parseAsServerMessage = (id == 1)
+  if not parseAsServerMessage then
+    for _ in string.gmatch(text, Strings["ma_GmatchWho"]) do
+      parseAsServerMessage = true
+      break
+    end
+    if not parseAsServerMessage then
+      for _ in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
+        parseAsServerMessage = true
+        break
+      end
+    end
+    if not parseAsServerMessage then
+      for _ in string.gmatch(text, Strings["ma_GmatchOnlinePlayers"]) do
+        parseAsServerMessage = true
+        break
+      end
+    end
+    if not parseAsServerMessage then
+      for _ in string.gmatch(text, Strings["ma_GmatchRevision"]) do
+        parseAsServerMessage = true
+        break
+      end
+    end
+  end
+
+  if parseAsServerMessage then
     --Catches if Toggle is still on for some reason, but search frame is not up, and disables it so messages arent caught
     if self.db.char.requests.toggle and not ma_popupframe:IsVisible() then
       self.db.char.requests.toggle = false
@@ -1097,7 +1125,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
       self.hooks[frame].AddMessage(frame, text, r, g, b, id)
     end
   else
-    -- message is not from server
+    -- message does not match known server output
     --Linkifier should be used on non server messages as well to catch links suc as items in chat
     text = MangLinkifier_Decompose(text)
     -- Returns the message to the client, or else the chat frame never shows it
