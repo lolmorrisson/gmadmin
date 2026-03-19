@@ -612,17 +612,82 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   -- frame is the object that was hooked (one of the ChatFrames)  
   local catchedSth = false
   local output = MangAdmin.db.account.style.showchat
+  local isPrimaryChatFrame = (frame == DEFAULT_CHAT_FRAME) or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
+  -- Parse ticket list/message lines regardless of chat id.
+  -- Some 4.3.4 clients do not deliver these lines with id == 1.
+  if isPrimaryChatFrame then
+    do
+    local function cleanTicketField(value)
+      if not value then return "" end
+      value = string.gsub(value, "|c%x%x%x%x%x%x%x%x", "")
+      value = string.gsub(value, "|r", "")
+      value = strtrim(value)
+      return value
+    end
+
+    -- Only parse ticket list rows while ticket-list mode is active.
+    -- This prevents ".ticket viewid" output from being re-added as new rows.
+    if self.db.char.requests.ticket then
+      local parsedTicketLine = false
+      for idraw, charraw, createraw, updateraw in string.gmatch(text, Strings["ma_GmatchTickets"]) do
+        local tid = cleanTicketField(idraw)
+        local tchar = cleanTicketField(charraw)
+        local tcreate = cleanTicketField(createraw)
+        local tupdate = cleanTicketField(updateraw)
+        local onlyDigits = string.match(tid, "%d+")
+        if onlyDigits then tid = onlyDigits end
+        table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+        self.db.char.requests.ticketbody = tid
+        self.db.char.msgDeltaTime = time()
+        parsedTicketLine = true
+      end
+
+      -- Fallback for format variations that don't match ma_GmatchTickets.
+      if not parsedTicketLine then
+        local idraw, charraw, createraw, updateraw = string.match(
+          text,
+          ".*[Tt]icket.-:%s*(.-)%s*[Cc]reated by.-:%s*(.-)%s*[Cc]reated.-:%s*(.-)%s*[Ll]ast change.-:%s*(.-)%s*$"
+        )
+        if idraw and charraw and createraw and updateraw then
+          local tid = cleanTicketField(idraw)
+          local tchar = cleanTicketField(charraw)
+          local tcreate = cleanTicketField(createraw)
+          local tupdate = cleanTicketField(updateraw)
+          local onlyDigits = string.match(tid, "%d+")
+          if onlyDigits then tid = onlyDigits end
+          table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+          self.db.char.requests.ticketbody = tid
+          self.db.char.msgDeltaTime = time()
+          parsedTicketLine = true
+        end
+      end
+
+      if parsedTicketLine then
+        InlineScrollUpdate()
+      end
+    end
+
+    for msg in string.gmatch(text, "Ticket Message.-:.-(.*)") do
+      MangAdmin.db.account.buffer.ticketread=true
+      MangAdmin.db.account.buffer.ticketsfull = {}
+      table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
+      table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
+      ma_ticketdetail:SetText("|cffffffff"..msg)
+    end
+  end
+  end
+
   -- Cataclysm clients can surface server console lines with ids other than 1.
   -- Allow parsing for known server response formats so WHO still populates.
-  local parseAsServerMessage = (id == 1)
-  if not parseAsServerMessage then
+  local parseAsServerMessage = isPrimaryChatFrame and (id == 1)
+  if isPrimaryChatFrame and not parseAsServerMessage then
     -- While a popup lookup flow is active, parse incoming lines even when
     -- the chat message id differs on 4.3.4 clients.
     if self.db.char.requests.toggle then
       parseAsServerMessage = true
     end
   end
-  if not parseAsServerMessage then
+  if isPrimaryChatFrame and not parseAsServerMessage then
     for _ in string.gmatch(text, Strings["ma_GmatchWho"]) do
       parseAsServerMessage = true
       break
@@ -996,28 +1061,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         output = MangAdmin.db.account.style.showchat  
     
     end
-    -- get results of ticket list. In Trinity, everything will be constructed off the list
-    for id, char, create, update in string.gmatch(text, Strings["ma_GmatchTickets"]) do
-        table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = id, tChar = char, tLCreate = create, tLUpdate = update, tMsg = ""})
-        local ticketCount = 0
-        table.foreachi(MangAdmin.db.account.buffer.tickets, function() ticketCount = ticketCount + 1 end)
-        ticketCount = 0
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-        self.db.char.requests.ticketbody = id
-        self.db.char.msgDeltaTime = time()
-    end
-
-    for msg in string.gmatch(text, "Ticket Message.-:.-(.*)") do
-        MangAdmin.db.account.buffer.ticketread=true
-        MangAdmin.db.account.buffer.ticketsfull = {}
-        table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
-        --table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = msg})
-        table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
-        ma_ticketdetail:SetText("|cffffffff"..msg)
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-    end       
+    -- Ticket list/header parsing is handled once at AddMessage start to avoid duplicates.
 
     if MangAdmin.db.account.buffer.ticketread==true then
         for msg in string.gmatch(text, "(.*)]|r") do
