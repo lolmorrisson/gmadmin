@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -71,6 +71,11 @@ function MangAdmin:CreateStartFrames()
     },
     inherits = nil
   })
+  -- Use the top menu bar as a reliable drag handle for the main window.
+  ma_menubgframe:EnableMouse(true)
+  ma_menubgframe:RegisterForDrag("LeftButton")
+  ma_menubgframe:SetScript("OnDragStart", function() ma_bgframe:StartMoving() end)
+  ma_menubgframe:SetScript("OnDragStop", function() ma_bgframe:StopMovingOrSizing() end)
 
   FrameLib:BuildFrame({ --Top Window Frame that has TrinityAdmin Logo
     name = "ma_topframe",
