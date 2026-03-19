@@ -616,6 +616,13 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   -- Allow parsing for known server response formats so WHO still populates.
   local parseAsServerMessage = (id == 1)
   if not parseAsServerMessage then
+    -- While a popup lookup flow is active, parse incoming lines even when
+    -- the chat message id differs on 4.3.4 clients.
+    if self.db.char.requests.toggle then
+      parseAsServerMessage = true
+    end
+  end
+  if not parseAsServerMessage then
     for _ in string.gmatch(text, Strings["ma_GmatchWho"]) do
       parseAsServerMessage = true
       break
