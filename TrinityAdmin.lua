@@ -107,6 +107,9 @@ MangAdmin:RegisterDefaults("account",
       playerinfo = {},
       loading = false
     },
+    who = {
+      filterBots = true
+    },
     style = {
       updatedelay = "4000",
       showtooltips = true,
@@ -226,6 +229,11 @@ function MangAdmin:OnInitialize()
   self:InitButtons()  -- this prepares the actions and tooltips of nearly all MangAdmin buttons  
   InitControls()
   self:SearchReset()
+  if not self.db.account.who then
+    self.db.account.who = {filterBots = true}
+  elseif self.db.account.who.filterBots == nil then
+    self.db.account.who.filterBots = true
+  end
   MangAdmin.db.account.buffer.who = {}
   -- FuBar plugin config
   MangAdmin.hasNoColor = true
@@ -367,10 +375,10 @@ function MangAdmin:OnClick()
   elseif ma_bgframe:IsVisible() and ma_popupframe:IsVisible() then
     FrameLib:HandleGroup("bg", function(frame) frame:Hide() end)
     FrameLib:HandleGroup("popup", function(frame) frame:Hide() end)
-  elseif not ma_bgframe:IsVisible() and ma_popupframe:IsVisible() then
-    FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   else
     FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
+    MangAdmin:ToggleTabButton("main")
+    MangAdmin:ToggleContentGroup("main")
   end
 end
 
@@ -558,7 +566,9 @@ function MangAdmin:TogglePopup(value, param)
     ma_ptabbutton_1:SetText(Locale["ma_Mail"])
     ma_ptabbutton_2:Hide()
     ma_searchbutton:SetText(Locale["ma_Send"])
-    ma_searchbutton:SetScript("OnClick", function() self:SendMail(ma_searcheditbox:GetText(), ma_var1editbox:GetText(), ma_maileditbox:GetText()); ma_popupframe:Hide() end)
+    ma_searchbutton:SetScript("OnClick", function()
+      self:SendMail(ma_searcheditbox:GetText(), ma_var1editbox:GetText(), ma_maileditbox:GetText())
+    end)
     ma_var2editbox:Hide()
     ma_var2text:Hide()
     if param.subject then
@@ -1567,13 +1577,45 @@ function MangAdmin:CreateGuild(leader, name)
 end
 
 function MangAdmin:SendMail(recipient, subject, body)
+  local function sanitizeMailText(value)
+    value = tostring(value or "")
+    value = string.gsub(value, "|c%x%x%x%x%x%x%x%x", "")
+    value = string.gsub(value, "|r", "")
+    value = string.gsub(value, "[\r\n]+", " ")
+    value = string.gsub(value, "\"", "'")
+    value = strtrim(value)
+    return value
+  end
+
+  recipient = sanitizeMailText(recipient)
   recipient = string.gsub(recipient, " ", "")
-  subject = string.gsub(subject, " ", "")
-  body = string.gsub(body, "\n", " ")
-  subject = '"'..subject..'"'
-  body = '"'..body..'"'
-  self:ChatMsg(".send mail "..recipient.." "..subject.." "..body)
+  subject = sanitizeMailText(subject)
+  body = sanitizeMailText(body)
+
+  if recipient == "" then
+    self:LogAction("Mail not sent: recipient is empty.")
+    return false
+  end
+
+  local basePrefix = '.send mail '..recipient..' "'..subject..'" "'
+  local baseSuffix = '"'
+  local payload = basePrefix..body..baseSuffix
+
+  -- Keep the command under chat-command limits by trimming body if needed.
+  if strlen(payload) > 255 then
+    local maxBodyLen = 255 - strlen(basePrefix) - strlen(baseSuffix)
+    if maxBodyLen < 1 then
+      self:LogAction("Mail not sent: subject or recipient is too long.")
+      return false
+    end
+    body = string.sub(body, 1, maxBodyLen)
+    payload = basePrefix..body..baseSuffix
+  end
+
+  self:LogAction("Mail command: "..payload)
+  self:ChatMsg(payload)
   self:LogAction("Sent a mail to "..recipient..". Subject was: "..subject)
+  return true
 end
 
 
@@ -2787,6 +2829,9 @@ function MangAdmin:InitCheckButtons()
   ma_showminimenubutton:SetChecked(self.db.account.style.showminimenu)
   ma_showtooltipsbutton:SetChecked(self.db.account.style.showtooltips)
   ma_showchatoutputbutton:SetChecked(self.db.account.style.showchat)
+  if ma_whofilterbotsbutton then
+    ma_whofilterbotsbutton:SetChecked(self.db.account.who and self.db.account.who.filterBots)
+  end
   local dp = MangAdmin.db.account.style.delayparam
   if dp == Nil or dp == "" then dp = "4000" end
   ma_delayparam:SetText(dp)

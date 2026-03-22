@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -73,6 +73,20 @@ function MangAdmin:CreateWhoSection()
       offY = -15
     },
     text = Locale["ma_resetwhobutton"]
+  })
+
+  FrameLib:BuildButton({
+    type = "CheckButton",
+    name = "ma_whofilterbotsbutton",
+    group = "who",
+    parent = ma_midframe,
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 240,
+      offY = -220
+    },
+    text = Locale["ma_who_filterbots"],
+    inherits = "OptionsCheckButtonTemplate"
   })
    
   FrameLib:BuildButton({
@@ -367,12 +381,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 85
+      height = 82
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -65
+      offY = -72
     },
     maxletters = 100000,
     multiline = true,
@@ -390,12 +404,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 110
+      height = 84
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -140
+      offY = -166
     },
     maxletters = 100000,
     multiline = true,
@@ -410,7 +424,7 @@ function MangAdmin:CreateWhoSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -30
+      offY = -28
     }
   })
   
@@ -421,8 +435,8 @@ function MangAdmin:CreateWhoSection()
     text = "",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 40,
-      offY = -30
+      offX = 44,
+      offY = -28
     }
   })
 
@@ -433,8 +447,8 @@ function MangAdmin:CreateWhoSection()
     text = "",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 40,
-      offY = -30
+      offX = 10,
+      offY = -46
     }
   })
 
@@ -445,8 +459,8 @@ function MangAdmin:CreateWhoSection()
     text = Locale["ma_chardetail"],
     setpoint = {
       pos = "TOPLEFT",
-      offX = 120,
-      offY = -30
+      offX = 115,
+      offY = -28
     }
   })
  
@@ -458,7 +472,7 @@ function MangAdmin:CreateWhoSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 150,
-      offY = -30
+      offY = -28
     }
   })
  

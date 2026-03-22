@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -305,6 +305,13 @@ function InitControls()
 
 --[[Log Tab]]
 --[[Who Tab]]
+  MangAdmin:PrepareScript(ma_whofilterbotsbutton    , nil                             , function()
+    if not MangAdmin.db.account.who then
+      MangAdmin.db.account.who = {filterBots = true}
+    end
+    MangAdmin.db.account.who.filterBots = ma_whofilterbotsbutton:GetChecked() and true or false
+    WhoUpdate()
+  end)
   MangAdmin:PrepareScript(ma_resetwhobutton       , nil                             , function() ResetWho() end)
   MangAdmin:PrepareScript(ma_deletewhobutton      , nil                             , function() Who("delete") end)
   MangAdmin:PrepareScript(ma_answerwhobutton      , nil                             , function() Who("answer") end)

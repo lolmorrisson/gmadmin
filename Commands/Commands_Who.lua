@@ -18,20 +18,51 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
+local function IsWhoBotAccount(accountName)
+    local botNumber = tonumber(string.match(accountName or "", "^BOT(%d+)$"))
+    return botNumber ~= nil and botNumber >= 1 and botNumber <= 50
+end
+
+local function BuildWhoDisplayBuffer()
+    local whoDisplayBuffer = {}
+    local filterBots = true
+    if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who and MangAdmin.db.account.who.filterBots ~= nil then
+      filterBots = MangAdmin.db.account.who.filterBots
+    end
+    for _, object in ipairs(MangAdmin.db.account.buffer.who) do
+      if (not filterBots) or (not IsWhoBotAccount(object["tAcc"])) then
+        table.insert(whoDisplayBuffer, object)
+      end
+    end
+    return whoDisplayBuffer
+end
+
 function WhoUpdate()
     MangAdmin:LogAction("Getting Who.")
-    local whoCount = 0
-    table.foreachi(MangAdmin.db.account.buffer.who, function() whoCount = whoCount + 1 end)
+    local whoTabVisible = ma_showwhobutton and ma_showwhobutton:IsVisible()
+    if not whoTabVisible then
+      if ma_whoscrollframe then
+        ma_whoscrollframe:Hide()
+      end
+      for line = 1,12 do
+        local row = getglobal("ma_whoscrollframe"..line)
+        if row then
+          row:Hide()
+        end
+      end
+      return
+    end
+    local whoDisplayBuffer = BuildWhoDisplayBuffer()
+    local whoCount = #whoDisplayBuffer
     if whoCount > 0 then
       ma_whoscrollframe1:SetText("Loading")
       local lineplusoffset
       local line
-      ma_whoscrollframe:Show()
       FauxScrollFrame_Update(ma_whoscrollframe,whoCount,12,16);
       for line = 1,12 do
         lineplusoffset = line + FauxScrollFrame_GetOffset(ma_whoscrollframe)
         if lineplusoffset <= whoCount then
-          local object = MangAdmin.db.account.buffer.who[lineplusoffset]
+          local object = whoDisplayBuffer[lineplusoffset]
           if object then
             getglobal("ma_whoscrollframe"..line):SetText("Acct: |cffffffff"..object["tAcc"].."|r Char: |cffffffff"..object["tChar"].."|r GMLvl: |cffffffff"..object["tGMLevel"].."|r Exp: |cffffffff"..object["tExp"].."|r")
             ma_deletewhobutton:Enable()
@@ -50,7 +81,9 @@ function WhoUpdate()
         end
       end
     else
-      --MangAdmin:NoResults("ticket")
+      for line = 1,12 do
+        getglobal("ma_whoscrollframe"..line):Hide()
+      end
     end
 --  else
 --  end

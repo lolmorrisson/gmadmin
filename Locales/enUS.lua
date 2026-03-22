@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -621,6 +621,7 @@ function Return_enUS()
   --[[Control Labels]]
     ["ma_ShowWhoButton"]              = "Refresh",
     ["ma_resetwhobutton"]             = "Reset",
+    ["ma_who_filterbots"]             = "Filter Bots",
     ["ma_acctdetail"]                 = "Acct:",
     ["ma_chardetail"]                 = "Char:",
     ["ma_whisperbutton"]              = "Whisper",
