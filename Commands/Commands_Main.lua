@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- MangAdmin Version 1.0
 --
@@ -39,14 +39,14 @@ function ToggleFlyMode(value)
 end
 
 function ToggleHoverMode(value)
-  MangAdmin:ChatMsg("hover command not used "..value) --TODO: Change to another function.
+  MangAdmin:ChatMsg(".hover "..value)
   local status
   if value == 1 then
     status = "on"
   else
     status = "off"
   end
-  MangAdmin:LogAction("Hover mode not an option "..status..".")
+  MangAdmin:LogAction("Turned Hover-mode "..status..".")
 end
 
 function ToggleWhisper(value)
