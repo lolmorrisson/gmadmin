@@ -44,7 +44,7 @@ function MangAdmin:CreateStartFrames()
     },
     draggable = true,
     size = {
-      width = 750,
+      width = 790,
       height = 440 --Original 440
     },
     setpoint = {
@@ -61,7 +61,7 @@ function MangAdmin:CreateStartFrames()
       color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
     },
     size = {
-      width = 750,
+      width = 790,
       height = 22 --Original 22
     },
     setpoint = {
@@ -85,7 +85,7 @@ function MangAdmin:CreateStartFrames()
       color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
     },
     size = {
-      width = 750,
+      width = 790,
       height = 80 --Original 80
     },
     setpoint = {
@@ -103,7 +103,7 @@ function MangAdmin:CreateStartFrames()
       color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
     },
     size = {
-      width = 750,
+      width = 790,
       height = 254
     },
     setpoint = {
@@ -126,7 +126,7 @@ function MangAdmin:CreateStartFrames()
     },
     setpoint = {
       pos = "TOP",
-      offX = -208, --Original -168.5
+      offX = -230, -- keep bottom row aligned to full-width edges
       offY = -338
     },
     inherits = nil
@@ -140,12 +140,12 @@ function MangAdmin:CreateStartFrames()
       color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
     },
     size = {
-      width = 415, --Original 335
+      width = 460, -- widened slightly so revision text fits better
       height = 100
     },
     setpoint = {
       pos = "TOP",
-      offX = 165.5, --Original 205.5
+      offX = 165,
       offY = -338
     },
     inherits = nil
@@ -224,8 +224,8 @@ function MangAdmin:CreateStartFrames()
     text = "Maximum Online: ...",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -32
+      offX = 180,
+      offY = -10
     }
   })
   
@@ -237,7 +237,7 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -52
+      offY = -32
     }
   })
   
@@ -246,12 +246,16 @@ function MangAdmin:CreateStartFrames()
     group = "bg",
     parent = ma_rightframe,
     text = "TrinityCore Revision: ...",
+    nonSpaceWrap = true,
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -72
+      offY = -52
     }
   })
+  -- Keep long revision text inside the panel by allowing wrapping.
+  ma_inforevisiontext:SetWidth(375)
+  ma_inforevisiontext:SetJustifyH("LEFT")
   
 --  FrameLib:BuildFontString({
 --    name = "ma_infoplatformtext",

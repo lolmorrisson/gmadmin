@@ -38,7 +38,6 @@ local function BuildWhoDisplayBuffer()
 end
 
 function WhoUpdate()
-    MangAdmin:LogAction("Getting Who.")
     local whoTabVisible = ma_showwhobutton and ma_showwhobutton:IsVisible()
     if not whoTabVisible then
       if ma_whoscrollframe then

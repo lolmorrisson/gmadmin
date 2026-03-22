@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- MangAdmin Version 1.0
 --
@@ -521,7 +521,7 @@ function MangAdmin:CreateMainSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 180,
+      offX = 186,
       offY = -10
     },
     text = Locale["ma_instakill"],
@@ -717,8 +717,8 @@ function MangAdmin:CreateMainSection()
     text = Locale["ma_parameters"],
     setpoint = {
       pos = "TOPLEFT",
-      offX = 334,
-      offY = -167
+      offX = 345,
+      offY = -181
     }
   })
   
@@ -733,8 +733,8 @@ function MangAdmin:CreateMainSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 400,
-      offY = -163
+      offX = 432,
+      offY = -179
     },
     inherits = "InputBoxTemplate"
   })
@@ -1298,5 +1298,39 @@ function MangAdmin:CreateMainSection()
     },
     text = Locale["ma_teledelbutton"]
     })
+
+  -- Reflow and slightly widen the right-side command grid.
+  local function ReflowMainGridButton(frameName)
+    local frame = getglobal(frameName)
+    if frame then
+      local p, relTo, relP, x, y = frame:GetPoint(1)
+      if p then
+        local deltaX = 4
+        if x >= 660 then
+          deltaX = 28
+        elseif x >= 578 then
+          deltaX = 22
+        elseif x >= 497 then
+          deltaX = 16
+        elseif x >= 415 then
+          deltaX = 10
+        end
+        frame:ClearAllPoints()
+        frame:SetPoint(p, relTo or frame:GetParent(), relP or p, (x or 0) + deltaX, y or 0)
+        frame:SetWidth(86)
+      end
+    end
+  end
+
+  local rightGridButtons = {
+    "ma_acctcreatebutton", "ma_acctdeletebutton", "ma_acctaddonbutton", "ma_acctgmlvlbutton", "ma_acctpasswdbutton", "ma_gmnotifybutton", "ma_teleaddbutton", "ma_teledelbutton",
+    "ma_castbutton", "ma_castbackbutton", "ma_castdistbutton", "ma_castselfbutton", "ma_casttargetbutton", "ma_listitembutton",
+    "ma_lookuptaxibutton", "ma_gotaxinodebutton", "ma_gotriggerbutton", "ma_goxybutton", "ma_goxyzbutton", "ma_gozonexybutton", "ma_lookupzonebutton",
+    "ma_petcreatebutton", "ma_petlearnbutton", "ma_petunlearnbutton", "ma_pettpbutton", "ma_gmclearbutton",
+    "ma_screenshotbutton", "ma_bankbutton", "ma_dismountbutton", "ma_setjail_a_button", "ma_setjail_h_button"
+  }
+  for _, frameName in ipairs(rightGridButtons) do
+    ReflowMainGridButton(frameName)
+  end
 
 end

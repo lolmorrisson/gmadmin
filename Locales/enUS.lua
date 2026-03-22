@@ -161,7 +161,7 @@ function Return_enUS()
     ["ma_TaxiOnButton"]               = "Taxicheat on",    
     ["ma_ShowMapsButton"]             = "Show Maps",
     ["ma_HideMapsButton"]             = "Hide Maps",
-    ["ma_instakill"]                  = "Insta-kill enemy creatures",
+    ["ma_instakill"]                  = "Insta-kill enemies",
     ["ma_ScreenshotButton"]           = "Screenshot",
     ["ma_BankButton"]                 = "Bank",
     ["ma_DismountButton"]             = "Dismount",

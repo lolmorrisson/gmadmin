@@ -691,6 +691,19 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   -- Allow parsing for known server response formats so WHO still populates.
   local parseAsServerMessage = isPrimaryChatFrame and (id == 1)
   if isPrimaryChatFrame and not parseAsServerMessage then
+    -- Server info output format can vary by core (e.g. EmuCoach text layout).
+    -- Mark these lines as server messages so they are routed into addon parsing.
+    if string.find(text, "[Ee]mucoach rev") or
+       string.find(text, "[Aa]ctive connections:") or
+       string.find(text, "[Ss]erver uptime:") or
+       string.find(text, "[Uu]pdate time diff:") or
+       string.find(text, "[Dd]ev [Ii]nfo") or
+       string.find(text, "[Cc]haracters [Oo]nline") or
+       string.find(text, "=====") then
+      parseAsServerMessage = true
+    end
+  end
+  if isPrimaryChatFrame and not parseAsServerMessage then
     -- While a popup lookup flow is active, parse incoming lines even when
     -- the chat message id differs on 4.3.4 clients.
     if self.db.char.requests.toggle then
@@ -1052,12 +1065,27 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
 --        output = MangAdmin.db.account.style.showchat
         output = MangAdmin.db.account.style.showchat  
     end
+    for revision in string.gmatch(text, "[Ee]mucoach rev%.?%s*(.*)") do
+      ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
+      catchedSth = true
+      output = MangAdmin.db.account.style.showchat
+    end
     for users, maxusers in string.gmatch(text, Strings["ma_GmatchOnlinePlayers"]) do
       ma_infoonlinetext:SetText(Locale["info_online"]..users)
       ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
         catchedSth = true
 --        output = MangAdmin.db.account.style.showchat
         output = MangAdmin.db.account.style.showchat  
+    end
+    for users in string.gmatch(text, "[Cc]haracters [Oo]nline:?%s*(%d+)") do
+      ma_infoonlinetext:SetText(Locale["info_online"]..users)
+      catchedSth = true
+      output = MangAdmin.db.account.style.showchat
+    end
+    for maxusers in string.gmatch(text, "[Aa]ctive connections:%s*%d+%s*%([Mm]ax:%s*(%d+)%)") do
+      ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
+      catchedSth = true
+      output = MangAdmin.db.account.style.showchat
     end
     for uptime in string.gmatch(text, Strings["ma_GmatchUptime"]) do
       ma_infouptimetext:SetText(Locale["info_uptime"]..uptime)
@@ -1070,6 +1098,10 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
 --        output = MangAdmin.db.account.style.showchat
         output = MangAdmin.db.account.style.showchat  
     
+    end
+    for match in string.gmatch(text, "[Dd]ev [Ii]nfo.*") do
+        catchedSth = true
+        output = MangAdmin.db.account.style.showchat
     end
     -- Ticket list/header parsing is handled once at AddMessage start to avoid duplicates.
 
@@ -1104,6 +1136,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         
     end
     
+    local matchedWho = false
     for acc, char, ip, map, zone, exp, gmlevel in string.gmatch(text, Strings["ma_GmatchWho"]) do
     	acc= string.gsub(acc, " ", "")
     	char= string.gsub(char, " ", "")
@@ -1117,22 +1150,40 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         if acc == "Account" then
         else
             table.insert(MangAdmin.db.account.buffer.who, {tAcc = acc, tChar = char, tIP = ip, tMap = map, tZone = zone, tExp = exp, tGMLevel = gmlevel})
+            matchedWho = true
         end
             catchedSth = true
             output = MangAdmin.db.account.style.showchat
-            WhoUpdate()
+    end
+    if matchedWho then
+      WhoUpdate()
     end
 --    ["ma_GmatchAccountInfo"] = "Player(.*) %(guid: (%d+)%) Account: (.*) %(id: (%d+)%) Email: (.*) GMLevel: (%d+) Last IP: (.*) Last login: (.*) Latency: (%d+)ms",
 --    ["ma_GmatchAccountInfo2"] = "Race: (.*) Class: (.*) Played time: (.*) Level: (%d+) Money: (.*)",
     for charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
-       ma_whodetail:SetText("|c00ff00ffCharacter:|r"..charname.." |cffffffff("..charguid..")|r\n".."|c00ff0000Acct:|r|cffffffff"..account.." ("..accountid..")|r\n".."|c00ff0000IP:|r|cffffffff"..lastip.."|r\n".."|c00ff0000Login:|r|cffffffff"..lastlogin.."|r\n".."|c00ff0000Latency:|r|cffffffff"..latency.."ms|r\n")  
+       local labelColor = "|cffd7c8a7"
+       local valueColor = "|cffffffff"
+       ma_whodetail:SetText(
+         labelColor.."Character:|r "..valueColor..charname.." ("..charguid..")|r\n"..
+         labelColor.."Account:|r "..valueColor..account.." ("..accountid..")|r\n"..
+         labelColor.."IP:|r "..valueColor..lastip.."|r\n"..
+         labelColor.."Login:|r "..valueColor..lastlogin.."|r\n"..
+         labelColor.."Latency:|r "..valueColor..latency.."ms|r\n"
+       )
        catchedSth = true
        output = MangAdmin.db.account.style.showchat
     end
     
     for race, class, playedtime, level, money in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do
-        --self:ChatMsg("Matched Who")
-       ma_whodetail2:SetText("|c00ff0000Race:|r|cffffffff"..race.."|r\n".."|c00ff0000Class|r|cffffffff"..class.."|r\n".."|c00ff0000Level:|r|cffffffff"..level.."|r\n".."|c00ff0000Money:|r|cffffffff"..money.."|r\n".."|c00ff0000Played Time:|r|cffffffff"..playedtime.."|r\n")  
+        local labelColor = "|cffd7c8a7"
+        local valueColor = "|cffffffff"
+       ma_whodetail2:SetText(
+         labelColor.."Race:|r "..valueColor..race.."|r\n"..
+         labelColor.."Class:|r "..valueColor..class.."|r\n"..
+         labelColor.."Level:|r "..valueColor..level.."|r\n"..
+         labelColor.."Money:|r "..valueColor..money.."|r\n"..
+         labelColor.."Played:|r "..valueColor..playedtime.."|r\n"
+       )
        catchedSth = true
        output = MangAdmin.db.account.style.showchat
     end

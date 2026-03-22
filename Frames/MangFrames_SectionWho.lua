@@ -381,12 +381,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 82
+      height = 78
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -72
+      offY = -100
     },
     maxletters = 100000,
     multiline = true,
@@ -404,12 +404,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 84
+      height = 92
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -166
+      offY = -188
     },
     maxletters = 100000,
     multiline = true,
@@ -424,7 +424,7 @@ function MangAdmin:CreateWhoSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -28
+      offY = -40
     }
   })
   
@@ -436,7 +436,7 @@ function MangAdmin:CreateWhoSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 44,
-      offY = -28
+      offY = -40
     }
   })
 
@@ -448,7 +448,7 @@ function MangAdmin:CreateWhoSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -46
+      offY = -76
     }
   })
 
@@ -459,8 +459,8 @@ function MangAdmin:CreateWhoSection()
     text = Locale["ma_chardetail"],
     setpoint = {
       pos = "TOPLEFT",
-      offX = 115,
-      offY = -28
+      offX = 10,
+      offY = -58
     }
   })
  
@@ -471,8 +471,8 @@ function MangAdmin:CreateWhoSection()
     text = "",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 150,
-      offY = -28
+      offX = 44,
+      offY = -58
     }
   })
  
