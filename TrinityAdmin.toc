@@ -32,6 +32,8 @@ Locales\enUS.lua
 Locales\strings.lua
 Services\WhoService.lua
 Services\TicketService.lua
+Services\TeleService.lua
+Services\ListViewService.lua
 models.lua
 Commands\Commands_Main.lua
 Commands\Commands_Tele.lua

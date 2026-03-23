@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -28,9 +28,11 @@ function MangAdmin:CreateTeleSection()
     btn = MangAdmin.db.account.style.transparency.buttons,
     frm = MangAdmin.db.account.style.transparency.frames
   }
+  local function n(v) v = tonumber(v) or 0; if v > 1 then return v/255 end; return v end
+  local rawBtn = MangAdmin.db.account.style.color.buttons
   local color = {
     bg = MangAdmin.db.account.style.color.backgrounds,
-    btn = MangAdmin.db.account.style.color.buttons,
+    btn = { r = n(rawBtn.r), g = n(rawBtn.g), b = n(rawBtn.b) },
     frm = MangAdmin.db.account.style.color.frames
   }
   
