@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -102,20 +102,6 @@ function MangAdmin:CreateMiscSection()
       offY = -94
     },
     text = "Show Chat Output",
-    inherits = "OptionsCheckButtonTemplate"
-  })
-
-  FrameLib:BuildButton({  --Fucntion not implimented yet
-    type = "CheckButton",
-    name = "ma_windowismovable",
-    group = "misc",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 160,
-      offY = -124
-    },
-    text = "Movable",
     inherits = "OptionsCheckButtonTemplate"
   })
 
