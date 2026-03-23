@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -297,15 +297,15 @@ function MangAdmin:CreateServerSection()
       if q > tonumber(ma_delayparam:GetText()) then --20000=approx 5 minutes, 4000= ~1 minute
           MangAdmin:ChatMsg(".server info")
           q=0
-          local s = ma_difftext:GetText()
-          --MangAdmin:ChatMsg("Diff="..s)
-          local r="100" -- Trinity says anything over 150 is bad
-          if s > r then
+          local s = ma_difftext:GetText() or "0"
+          local sNum = tonumber(s) or 0
+          local rNum = 100
+          if sNum > rNum then
               z:SetBarColors({1.0,0.0,0.0,1.0},{1.0,0.0,0.0,1.0}) -->150, turn red
           else  
               z:SetBarColors({0.0,1.0,0.0,1.0},{0.0,1.0,0.0,1.0}) -- otherwise green
           end
-          z:AddBar(s)
+          z:AddBar(sNum)
           s="0"
       end
       if x.NextUpdate>GetTime() then

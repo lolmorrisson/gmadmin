@@ -81,13 +81,15 @@ end
 -- ChatBridge registration
 -------------------------------------------------------------------------------------------------------------
 
+local function shouldSuppress()
+  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
+    return not MangAdmin.db.account.style.showchat
+  end
+  return true
+end
+
 function WhoService:RegisterChatBridge()
   if not ChatBridge or not ChatBridge.Register then return end
-  local Strings = Strings
-  local Locale  = Locale
-  local showchat = function()
-    return MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style.showchat
-  end
 
   ChatBridge:Register("who_list_row", {
     patterns = { "%-%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]-" },
@@ -107,7 +109,7 @@ function WhoService:RegisterChatBridge()
         })
         WhoUpdate()
       end
-      return true, not showchat()
+      return true, shouldSuppress()
     end,
     priority = 30,
   })
@@ -115,7 +117,7 @@ function WhoService:RegisterChatBridge()
   ChatBridge:Register("who_account_info", {
     patterns = { "Player(.*) %(guid: (%d+)%) Account: (.*) %(id: (%d+)%) Email: (.*) GMLevel: (%d+) Last IP: (.*) Last login: (.*) Latency: (%d+)ms" },
     handler = function(text, frame, charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
-      if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
+      if Locale and MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
         local status = ""
         if charname and string.match(charname, "^%s*$") then
           status = Locale["ma_Offline"]
@@ -133,7 +135,7 @@ function WhoService:RegisterChatBridge()
         end
       end
       self:ApplyAccountInfo(charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
-      return true, not showchat()
+      return true, shouldSuppress()
     end,
     priority = 30,
   })
@@ -141,7 +143,7 @@ function WhoService:RegisterChatBridge()
   ChatBridge:Register("who_account_info2", {
     patterns = { "Race: (.*) Class: (.*) Played time: (.*) Level: (%d+) Money: (.*)" },
     handler = function(text, frame, race, class, playedtime, level, money)
-      if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
+      if Locale and MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
         if ma_tpinfo_text then
           ma_tpinfo_text:SetText(ma_tpinfo_text:GetText().."\n"
             ..Locale["ma_TicketsInfoPlayedTime"]..playedtime.."\n"
@@ -151,7 +153,7 @@ function WhoService:RegisterChatBridge()
         MangAdmin.db.char.requests.tpinfo = false
       end
       self:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
-      return true, not showchat()
+      return true, shouldSuppress()
     end,
     priority = 30,
   })
@@ -160,7 +162,7 @@ function WhoService:RegisterChatBridge()
     patterns = { "[Mm]ap:%s*([^,]+),%s*[Aa]rea:%s*([^,]+),%s*[Zz]one:%s*([^,]+),%s*[Pp]hase:%s*(%d+)" },
     handler = function(text, frame, mapName, areaName, zoneName, phaseId)
       self:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
-      return true, not showchat()
+      return true, shouldSuppress()
     end,
     priority = 30,
   })

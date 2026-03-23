@@ -11,18 +11,23 @@
 
 ServerService = ServerService or {}
 
+local function shouldSuppress()
+  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
+    return not MangAdmin.db.account.style.showchat
+  end
+  return true
+end
+
 function ServerService:Initialize()
   if not ChatBridge or not ChatBridge.Register then return end
-  local Locale  = Locale
-  local Strings = Strings
 
   ChatBridge:Register("server_revision", {
     patterns = { "TrinityCore Rev: (%d+)" },
     handler = function(text, frame, revision)
-      if ma_inforevisiontext then
+      if ma_inforevisiontext and Locale then
         ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 40,
   })
@@ -30,10 +35,10 @@ function ServerService:Initialize()
   ChatBridge:Register("server_revision_emucoach", {
     patterns = { "[Ee]mucoach rev%.?%s*(.*)" },
     handler = function(text, frame, revision)
-      if ma_inforevisiontext then
+      if ma_inforevisiontext and Locale then
         ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 40,
   })
@@ -41,13 +46,15 @@ function ServerService:Initialize()
   ChatBridge:Register("server_online_players", {
     patterns = { "Online players: (%d+) %(max: (%d+)%)" },
     handler = function(text, frame, users, maxusers)
-      if ma_infoonlinetext then
-        ma_infoonlinetext:SetText(Locale["info_online"]..users)
+      if Locale then
+        if ma_infoonlinetext then
+          ma_infoonlinetext:SetText(Locale["info_online"]..users)
+        end
+        if ma_infomaxonlinetext then
+          ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
+        end
       end
-      if ma_infomaxonlinetext then
-        ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
-      end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 40,
   })
@@ -55,10 +62,10 @@ function ServerService:Initialize()
   ChatBridge:Register("server_characters_online", {
     patterns = { "[Cc]haracters [Oo]nline:?%s*(%d+)" },
     handler = function(text, frame, users)
-      if ma_infoonlinetext then
+      if ma_infoonlinetext and Locale then
         ma_infoonlinetext:SetText(Locale["info_online"]..users)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 41,
   })
@@ -66,10 +73,10 @@ function ServerService:Initialize()
   ChatBridge:Register("server_active_connections_max", {
     patterns = { "[Aa]ctive connections:%s*%d+%s*%([Mm]ax:%s*(%d+)%)" },
     handler = function(text, frame, maxusers)
-      if ma_infomaxonlinetext then
+      if ma_infomaxonlinetext and Locale then
         ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 41,
   })
@@ -77,10 +84,10 @@ function ServerService:Initialize()
   ChatBridge:Register("server_uptime", {
     patterns = { "Server uptime: (.*)" },
     handler = function(text, frame, uptime)
-      if ma_infouptimetext then
+      if ma_infouptimetext and Locale then
         ma_infouptimetext:SetText(Locale["info_uptime"]..uptime)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 40,
   })
@@ -91,7 +98,7 @@ function ServerService:Initialize()
       if ma_difftext then
         ma_difftext:SetText(diff)
       end
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 40,
   })
@@ -99,7 +106,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_active_connections", {
     patterns = { "Active connections.*" },
     handler = function(text, frame)
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 42,
   })
@@ -107,7 +114,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_dev_info", {
     patterns = { "[Dd]ev [Ii]nfo.*" },
     handler = function(text, frame)
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 42,
   })
@@ -115,15 +122,15 @@ function ServerService:Initialize()
   ChatBridge:Register("server_separator", {
     patterns = { "=====" },
     handler = function(text, frame)
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 42,
   })
 
   ChatBridge:Register("server_characters_online_header", {
-    patterns = { "Characters Online:" },
+    patterns = { "Characters Online" },
     handler = function(text, frame)
-      return true, not MangAdmin.db.account.style.showchat
+      return true, shouldSuppress()
     end,
     priority = 42,
   })

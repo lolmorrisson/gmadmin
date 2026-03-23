@@ -87,7 +87,6 @@ end
 
 function TicketService:RegisterChatBridge()
   if not ChatBridge or not ChatBridge.Register then return end
-  local Strings = Strings
 
   ChatBridge:Register("ticket_list_row", {
     patterns = {
