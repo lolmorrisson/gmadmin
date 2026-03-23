@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -18,7 +18,7 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 function InitModelFrameNPC()
-  ma_npcmodelframe:SetScript("OnUpdate", function() MangAdminNpcModelOnUpdate(arg1) end)
+  ma_npcmodelframe:SetScript("OnUpdate", function(self, elapsed) MangAdminNpcModelOnUpdate(self, elapsed) end)
   ma_npcmodelframe.rotation = 0.61;
   ma_npcmodelframe:SetRotation(ma_npcmodelframe.rotation)
   ma_npcmodelframe:SetUnit("player")
@@ -37,20 +37,20 @@ function NpcModelRotateRight()
   PlaySound("igInventoryRotateCharacter")
 end
 
-function MangAdminNpcModelOnUpdate(elapsedTime)
+function MangAdminNpcModelOnUpdate(self, elapsedTime)
   if ( ma_npcmodelrotatelbutton:GetButtonState() == "PUSHED" ) then
-    this.rotation = this.rotation + (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
-    if ( this.rotation < 0 ) then
-      this.rotation = this.rotation + (2 * PI)
+    self.rotation = self.rotation + (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
+    if ( self.rotation < 0 ) then
+      self.rotation = self.rotation + (2 * PI)
     end
-    this:SetRotation(this.rotation);
+    self:SetRotation(self.rotation);
   end
   if ( ma_npcmodelrotaterbutton:GetButtonState() == "PUSHED" ) then
-    this.rotation = this.rotation - (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
-    if ( this.rotation > (2 * PI) ) then
-      this.rotation = this.rotation - (2 * PI)
+    self.rotation = self.rotation - (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
+    if ( self.rotation > (2 * PI) ) then
+      self.rotation = self.rotation - (2 * PI)
     end
-    this:SetRotation(this.rotation);
+    self:SetRotation(self.rotation);
   end
 end
 

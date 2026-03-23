@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -18,12 +18,17 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 function ShowTicketTab()
-  wipe(MangAdmin.db.account.buffer.tickets)
-  ma_deleteticketbutton:Disable()
-  ma_answerticketbutton:Disable()
-  ma_getcharticketbutton:Disable()
-  ma_gocharticketbutton:Disable()
-  ma_whisperticketbutton:Disable()
+  if TicketService and TicketService.ResetTicketList then
+    TicketService:ResetTicketList()
+    TicketService:SetActionButtonsEnabled(false)
+  else
+    wipe(MangAdmin.db.account.buffer.tickets)
+    ma_deleteticketbutton:Disable()
+    ma_answerticketbutton:Disable()
+    ma_getcharticketbutton:Disable()
+    ma_gocharticketbutton:Disable()
+    ma_whisperticketbutton:Disable()
+  end
   MangAdmin:InstantGroupToggle("ticket")
   ResetTickets()
  --  RefreshTickets()
@@ -33,11 +38,19 @@ end
 function RefreshOnlineTickets()
     ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
-    MangAdmin.db.char.requests.ticket = true
+    if TicketService and TicketService.SetRequestActive then
+      TicketService:SetRequestActive(true)
+    else
+      MangAdmin.db.char.requests.ticket = true
+    end
     MangAdmin:LogAction("Getting tickets.")
     MangAdmin:ChatMsg(".ticket onlinelist")
-    for i=1,12 do
-       getglobal("ma_ticketscrollframe"..i):Hide()
+    if TicketService and TicketService.HideTicketRows then
+      TicketService:HideTicketRows()
+    else
+      for i=1,12 do
+         getglobal("ma_ticketscrollframe"..i):Hide()
+      end
     end
     getglobal("ma_showticketsbutton"):Hide()
     
@@ -47,25 +60,39 @@ function RefreshTickets()
 
     ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
-    MangAdmin.db.char.requests.ticket = true
+    if TicketService and TicketService.SetRequestActive then
+      TicketService:SetRequestActive(true)
+    else
+      MangAdmin.db.char.requests.ticket = true
+    end
     MangAdmin:LogAction("Getting tickets.")
     MangAdmin:ChatMsg(".ticket list")
-    for i=1,12 do
-       getglobal("ma_ticketscrollframe"..i):Hide()
+    if TicketService and TicketService.HideTicketRows then
+      TicketService:HideTicketRows()
+    else
+      for i=1,12 do
+         getglobal("ma_ticketscrollframe"..i):Hide()
+      end
     end
     getglobal("ma_showonlineticketsbutton"):Hide()
 end
 
 function ResetTickets()
-    wipe(MangAdmin.db.account.buffer.tickets)
-    wipe(MangAdmin.db.account.buffer.tickets)
-    wipe(MangAdmin.db.account.buffer.tickets)
-    MangAdmin.db.account.buffer.tickets = {}
-    MangAdmin.db.account.buffer.tickets = {}
-    MangAdmin.db.account.buffer.tickets = {}
-    MangAdmin.db.char.requests.ticket = true
-    for i=1,12 do
-       getglobal("ma_ticketscrollframe"..i):Hide()
+    if TicketService and TicketService.ResetTicketList then
+      TicketService:ResetTicketList()
+      TicketService:SetRequestActive(true)
+      TicketService:HideTicketRows()
+    else
+      wipe(MangAdmin.db.account.buffer.tickets)
+      wipe(MangAdmin.db.account.buffer.tickets)
+      wipe(MangAdmin.db.account.buffer.tickets)
+      MangAdmin.db.account.buffer.tickets = {}
+      MangAdmin.db.account.buffer.tickets = {}
+      MangAdmin.db.account.buffer.tickets = {}
+      MangAdmin.db.char.requests.ticket = true
+      for i=1,12 do
+         getglobal("ma_ticketscrollframe"..i):Hide()
+      end
     end
     getglobal("ma_showticketsbutton"):Show()
     getglobal("ma_showonlineticketsbutton"):Show()
@@ -208,12 +235,17 @@ function InlineScrollUpdate()
 end
 
 function ReadTicket(tNumber, tChar)
-     MangAdmin.db.char.requests.ticket = false
-     ma_deleteticketbutton:Enable()
-     ma_answerticketbutton:Enable()
-     ma_getcharticketbutton:Enable()
-     ma_gocharticketbutton:Enable()
-     ma_whisperticketbutton:Enable()
+     if TicketService and TicketService.SetRequestActive then
+       TicketService:SetRequestActive(false)
+       TicketService:SetActionButtonsEnabled(true)
+     else
+       MangAdmin.db.char.requests.ticket = false
+       ma_deleteticketbutton:Enable()
+       ma_answerticketbutton:Enable()
+       ma_getcharticketbutton:Enable()
+       ma_gocharticketbutton:Enable()
+       ma_whisperticketbutton:Enable()
+     end
 --   MangAdmin:ChatMsg(tNumber)
 --   tNumber=string.gsub(tNumber, ".", "")
 --   MangAdmin:ChatMsg(tNumber)

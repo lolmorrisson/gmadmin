@@ -381,12 +381,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 78
+      height = 74
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -100
+      offY = -92
     },
     maxletters = 100000,
     multiline = true,
@@ -404,12 +404,12 @@ function MangAdmin:CreateWhoSection()
     },
     size = {
       width = 220,
-      height = 92
+      height = 84
     },
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -188
+      offY = -170
     },
     maxletters = 100000,
     multiline = true,

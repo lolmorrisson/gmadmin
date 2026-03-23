@@ -188,6 +188,22 @@ end
 
 --[[BUILD BUTTON]]
 function FrameLib:BuildButton(def)
+  local function WrapLegacyScript(handler)
+    if type(handler) ~= "function" then
+      return handler
+    end
+    return function(self, ...)
+      local oldThis = _G.this
+      _G.this = self
+      local ok, a, b, c, d, e, f, g, h, i = pcall(handler, self, ...)
+      _G.this = oldThis
+      if not ok then
+        error(a)
+      end
+      return a, b, c, d, e, f, g, h, i
+    end
+  end
+
   local button = CreateFrame(def.type or "Button", def.name, def.parent, def.inherits)
   self:AddGroupFrame(def.group, button)
   if def.size then
@@ -244,10 +260,12 @@ function FrameLib:BuildButton(def)
   if def.disabled then button:Disable() end
   t = def.script
   if type(t) == "function" then
-    button:SetScript("OnClick", t)
+    button:SetScript("OnClick", WrapLegacyScript(t))
   elseif type(t) == "table" then
     for k,v in pairs(t) do
-      button:SetScript(unpack(v))
+      local scriptName = v[1]
+      local scriptFunc = v[2]
+      button:SetScript(scriptName, WrapLegacyScript(scriptFunc))
     end
   elseif type(t) ~= "nil" then
     error("Unreachable Code")

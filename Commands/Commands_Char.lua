@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -31,27 +31,27 @@ function ModelRotateRight()
 end
 
 function InitModelFrame()
-  ma_modelframe:SetScript("OnUpdate", function() MangAdminModelOnUpdate(arg1) end)
+  ma_modelframe:SetScript("OnUpdate", function(self, elapsed) MangAdminModelOnUpdate(self, elapsed) end)
   ma_modelframe.rotation = 0.61;
   ma_modelframe:SetRotation(ma_modelframe.rotation)
   ma_modelframe:SetUnit("player") 
   
 end
 
-function MangAdminModelOnUpdate(elapsedTime)
+function MangAdminModelOnUpdate(self, elapsedTime)
   if ( ma_modelrotatelbutton:GetButtonState() == "PUSHED" ) then
-    this.rotation = this.rotation + (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
-    if ( this.rotation < 0 ) then
-      this.rotation = this.rotation + (2 * PI)
+    self.rotation = self.rotation + (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
+    if ( self.rotation < 0 ) then
+      self.rotation = self.rotation + (2 * PI)
     end
-    this:SetRotation(this.rotation);
+    self:SetRotation(self.rotation);
   end
   if ( ma_modelrotaterbutton:GetButtonState() == "PUSHED" ) then
-    this.rotation = this.rotation - (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
-    if ( this.rotation > (2 * PI) ) then
-      this.rotation = this.rotation - (2 * PI)
+    self.rotation = self.rotation - (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
+    if ( self.rotation > (2 * PI) ) then
+      self.rotation = self.rotation - (2 * PI)
     end
-    this:SetRotation(this.rotation);
+    self:SetRotation(self.rotation);
   end
 end
 
@@ -308,7 +308,7 @@ function LearnLangDropDownInitialize()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_learnlangdropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_learnlangdropdown, self.value) end
       info.checked = nil
       info.icon = nil
       info.keepShownOnClick = nil
@@ -347,7 +347,7 @@ function ModifyDropDownInitialize()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_modifydropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_modifydropdown, self.value) end
       info.checked = nil
       info.icon = nil
       info.keepShownOnClick = nil
@@ -373,7 +373,7 @@ function ResetDropDownInitialize()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_resetdropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_resetdropdown, self.value) end
       info.checked = nil
       info.icon = nil
       info.keepShownOnClick = nil

@@ -622,12 +622,16 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   -- frame is the object that was hooked (one of the ChatFrames)  
   local catchedSth = false
   local output = MangAdmin.db.account.style.showchat
+  local forceServerParse = false
   local isPrimaryChatFrame = (frame == DEFAULT_CHAT_FRAME) or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
   -- Parse ticket list/message lines regardless of chat id.
   -- Some 4.3.4 clients do not deliver these lines with id == 1.
   if isPrimaryChatFrame then
     do
     local function cleanTicketField(value)
+      if TicketService and TicketService.CleanField then
+        return TicketService:CleanField(value)
+      end
       if not value then return "" end
       value = string.gsub(value, "|c%x%x%x%x%x%x%x%x", "")
       value = string.gsub(value, "|r", "")
@@ -646,7 +650,11 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         local tupdate = cleanTicketField(updateraw)
         local onlyDigits = string.match(tid, "%d+")
         if onlyDigits then tid = onlyDigits end
-        table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+        if TicketService and TicketService.AddTicketEntry then
+          tid = TicketService:AddTicketEntry(idraw, charraw, createraw, updateraw)
+        else
+          table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+        end
         self.db.char.requests.ticketbody = tid
         self.db.char.msgDeltaTime = time()
         parsedTicketLine = true
@@ -665,7 +673,11 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
           local tupdate = cleanTicketField(updateraw)
           local onlyDigits = string.match(tid, "%d+")
           if onlyDigits then tid = onlyDigits end
-          table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+          if TicketService and TicketService.AddTicketEntry then
+            tid = TicketService:AddTicketEntry(idraw, charraw, createraw, updateraw)
+          else
+            table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
+          end
           self.db.char.requests.ticketbody = tid
           self.db.char.msgDeltaTime = time()
           parsedTicketLine = true
@@ -673,23 +685,38 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
       end
 
       if parsedTicketLine then
+        forceServerParse = true
+        catchedSth = true
+        output = false
         InlineScrollUpdate()
       end
     end
 
     for msg in string.gmatch(text, "Ticket Message.-:.-(.*)") do
-      MangAdmin.db.account.buffer.ticketread=true
-      MangAdmin.db.account.buffer.ticketsfull = {}
-      table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
-      table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
-      ma_ticketdetail:SetText("|cffffffff"..msg)
+      forceServerParse = true
+      catchedSth = true
+      output = false
+      if TicketService and TicketService.BeginTicketDetail then
+        TicketService:BeginTicketDetail(msg)
+      else
+        MangAdmin.db.account.buffer.ticketread=true
+        MangAdmin.db.account.buffer.ticketsfull = {}
+        table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
+        table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
+        ma_ticketdetail:SetText("|cffffffff"..msg)
+      end
+    end
+    for _ in string.gmatch(text, "Showing list of open tickets") do
+      forceServerParse = true
+      catchedSth = true
+      output = false
     end
   end
   end
 
   -- Cataclysm clients can surface server console lines with ids other than 1.
   -- Allow parsing for known server response formats so WHO still populates.
-  local parseAsServerMessage = isPrimaryChatFrame and (id == 1)
+  local parseAsServerMessage = isPrimaryChatFrame and ((id == 1) or forceServerParse)
   if isPrimaryChatFrame and not parseAsServerMessage then
     -- Server info output format can vary by core (e.g. EmuCoach text layout).
     -- Mark these lines as server messages so they are routed into addon parsing.
@@ -699,6 +726,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
        string.find(text, "[Uu]pdate time diff:") or
        string.find(text, "[Dd]ev [Ii]nfo") or
        string.find(text, "[Cc]haracters [Oo]nline") or
+       string.find(text, "[Mm]ap:%s*.-[Aa]rea:%s*.-[Zz]one:%s*.-[Pp]hase:%s*%d+") or
        string.find(text, "=====") then
       parseAsServerMessage = true
     end
@@ -717,6 +745,12 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
     end
     if not parseAsServerMessage then
       for _ in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
+        parseAsServerMessage = true
+        break
+      end
+    end
+    if not parseAsServerMessage then
+      for _ in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do
         parseAsServerMessage = true
         break
       end
@@ -1132,7 +1166,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
 
     for eraseme in string.gmatch(text, "Showing list of open tickets") do
         catchedSth = true
-        output = MangAdmin.db.account.style.showchat
+        output = false
         
     end
     
@@ -1161,31 +1195,26 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
 --    ["ma_GmatchAccountInfo"] = "Player(.*) %(guid: (%d+)%) Account: (.*) %(id: (%d+)%) Email: (.*) GMLevel: (%d+) Last IP: (.*) Last login: (.*) Latency: (%d+)ms",
 --    ["ma_GmatchAccountInfo2"] = "Race: (.*) Class: (.*) Played time: (.*) Level: (%d+) Money: (.*)",
     for charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
-       local labelColor = "|cffd7c8a7"
-       local valueColor = "|cffffffff"
-       ma_whodetail:SetText(
-         labelColor.."Character:|r "..valueColor..charname.." ("..charguid..")|r\n"..
-         labelColor.."Account:|r "..valueColor..account.." ("..accountid..")|r\n"..
-         labelColor.."IP:|r "..valueColor..lastip.."|r\n"..
-         labelColor.."Login:|r "..valueColor..lastlogin.."|r\n"..
-         labelColor.."Latency:|r "..valueColor..latency.."ms|r\n"
-       )
+       if WhoService and WhoService.ApplyAccountInfo then
+         WhoService:ApplyAccountInfo(charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
+       end
        catchedSth = true
        output = MangAdmin.db.account.style.showchat
     end
     
     for race, class, playedtime, level, money in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do
-        local labelColor = "|cffd7c8a7"
-        local valueColor = "|cffffffff"
-       ma_whodetail2:SetText(
-         labelColor.."Race:|r "..valueColor..race.."|r\n"..
-         labelColor.."Class:|r "..valueColor..class.."|r\n"..
-         labelColor.."Level:|r "..valueColor..level.."|r\n"..
-         labelColor.."Money:|r "..valueColor..money.."|r\n"..
-         labelColor.."Played:|r "..valueColor..playedtime.."|r\n"
-       )
+       if WhoService and WhoService.ApplyAccountSecondaryInfo then
+         WhoService:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
+       end
        catchedSth = true
        output = MangAdmin.db.account.style.showchat
+    end
+    for mapName, areaName, zoneName, phaseId in string.gmatch(text, "[Mm]ap:%s*([^,]+),%s*[Aa]rea:%s*([^,]+),%s*[Zz]one:%s*([^,]+),%s*[Pp]hase:%s*(%d+)") do
+      if WhoService and WhoService.ApplyMapAreaZonePhase then
+        WhoService:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
+      end
+      catchedSth = true
+      output = MangAdmin.db.account.style.showchat
     end
     for mymatch in string.gmatch(text, "=====") do
         catchedSth = true
@@ -1897,18 +1926,36 @@ function MangAdmin:SearchReset()
 end
 
 function MangAdmin:PrepareScript(object, text, script)
+  local function WrapLegacyScript(handler)
+    if type(handler) ~= "function" then
+      return handler
+    end
+    return function(self, ...)
+      local oldThis = _G.this
+      _G.this = self
+      local ok, a, b, c, d, e, f, g, h, i = pcall(handler, self, ...)
+      _G.this = oldThis
+      if not ok then
+        error(a)
+      end
+      return a, b, c, d, e, f, g, h, i
+    end
+  end
+
   --if object then
     if text then
       if self.db.account.style.showtooltips then
-        object:SetScript("OnEnter", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:SetText(text); GameTooltip:Show() end)
-        object:SetScript("OnLeave", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
+        object:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(text); GameTooltip:Show() end)
+        object:SetScript("OnLeave", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
       end
     end
     if type(script) == "function" then
-      object:SetScript("OnClick", script) --Creates A Bug
+      object:SetScript("OnClick", WrapLegacyScript(script)) --Creates A Bug
     elseif type(script) == "table" then
       for k,v in pairs(script) do
-        object:SetScript(unpack(v))
+        local scriptName = v[1]
+        local scriptFunc = v[2]
+        object:SetScript(scriptName, WrapLegacyScript(scriptFunc))
       end
     end
   --end
@@ -2011,7 +2058,7 @@ function MangAdmin:InitDropDowns()
       info.text = v[1]
       info.value = v[2]
       info.checked = nil
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_reloadtabledropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_reloadtabledropdown, self.value) end
       info.icon = nil
       info.keepShownOnClick = nil
       UIDropDownMenu_AddButton(info, level)
@@ -2036,7 +2083,7 @@ function MangAdmin:InitDropDowns()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_weatherdropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_weatherdropdown, self.value) end
       info.checked = nil
       --info.notCheckable = true
       info.icon = nil
@@ -2091,7 +2138,7 @@ function MangAdmin:InitDropDowns()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown, self.value) end
       info.checked = nil
       --info.notCheckable = true
       info.icon = nil
@@ -2146,7 +2193,7 @@ function MangAdmin:InitDropDowns()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown_a, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown_a, self.value) end
       info.checked = nil
       --info.notCheckable = true
       info.icon = nil
@@ -2185,7 +2232,7 @@ function MangAdmin:InitDropDowns()
     for k,v in pairs(buttons) do
       info.text = v[1]
       info.value = v[2]
-      info.func = function() UIDropDownMenu_SetSelectedValue(ma_languagedropdown, this.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_languagedropdown, self.value) end
       info.checked = nil
       --info.notCheckable = true
       info.icon = nil
@@ -2353,15 +2400,15 @@ function PopupScrollUpdate()
           local key = lineplusoffset
           --item icons
           getglobal("ma_PopupScrollBarEntryIcon"..line.."IconTexture"):SetTexture(GetItemIcon(item["itId"]))
-          getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnEnter", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..item["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end)
-          getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnLeave", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
+          getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..item["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end)
+          getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnLeave", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
           getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnClick", function() MangAdmin:AddItem(item["itId"], arg1) end)
           getglobal("ma_PopupScrollBarEntryIcon"..line):Show()
           --item description
           getglobal("ma_PopupScrollBarEntry"..line):SetText("Id: |cffffffff"..item["itId"].."|r Name: |cffffffff"..item["itName"].."|r")
           getglobal("ma_PopupScrollBarEntry"..line):SetScript("OnClick", function() MangAdmin:AddItem(item["itId"], arg1) end)
-          getglobal("ma_PopupScrollBarEntry"..line):SetScript("OnEnter", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..item["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end)
-          getglobal("ma_PopupScrollBarEntry"..line):SetScript("OnLeave", function() GameTooltip:SetOwner(this, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
+          getglobal("ma_PopupScrollBarEntry"..line):SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..item["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end)
+          getglobal("ma_PopupScrollBarEntry"..line):SetScript("OnLeave", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:Hide() end)
           getglobal("ma_PopupScrollBarEntry"..line):Enable()
           getglobal("ma_PopupScrollBarEntry"..line):Show()
           if MangAdmin.db.char.requests.item then

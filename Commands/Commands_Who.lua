@@ -18,25 +18,6 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
-local function IsWhoBotAccount(accountName)
-    local botNumber = tonumber(string.match(accountName or "", "^BOT(%d+)$"))
-    return botNumber ~= nil and botNumber >= 1 and botNumber <= 50
-end
-
-local function BuildWhoDisplayBuffer()
-    local whoDisplayBuffer = {}
-    local filterBots = true
-    if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who and MangAdmin.db.account.who.filterBots ~= nil then
-      filterBots = MangAdmin.db.account.who.filterBots
-    end
-    for _, object in ipairs(MangAdmin.db.account.buffer.who) do
-      if (not filterBots) or (not IsWhoBotAccount(object["tAcc"])) then
-        table.insert(whoDisplayBuffer, object)
-      end
-    end
-    return whoDisplayBuffer
-end
-
 function WhoUpdate()
     local whoTabVisible = ma_showwhobutton and ma_showwhobutton:IsVisible()
     if not whoTabVisible then
@@ -51,7 +32,25 @@ function WhoUpdate()
       end
       return
     end
-    local whoDisplayBuffer = BuildWhoDisplayBuffer()
+    local whoDisplayBuffer = {}
+    if WhoService and WhoService.GetDisplayBuffer then
+      whoDisplayBuffer = WhoService:GetDisplayBuffer()
+    else
+      -- Fallback path keeps WHO usable if service module is unavailable.
+      local filterBots = true
+      if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who and MangAdmin.db.account.who.filterBots ~= nil then
+        filterBots = MangAdmin.db.account.who.filterBots
+      end
+      if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer and MangAdmin.db.account.buffer.who then
+        for _, object in ipairs(MangAdmin.db.account.buffer.who) do
+          local botNumber = tonumber(string.match(object["tAcc"] or "", "^BOT(%d+)$"))
+          local isBot = botNumber ~= nil and botNumber >= 1 and botNumber <= 50
+          if (not filterBots) or (not isBot) then
+            table.insert(whoDisplayBuffer, object)
+          end
+        end
+      end
+    end
     local whoCount = #whoDisplayBuffer
     if whoCount > 0 then
       ma_whoscrollframe1:SetText("Loading")
@@ -98,19 +97,27 @@ function WhoDetail(tAcc, tChar, tMap, tZone)
     --x = x - 1 
 --    tNumber = string.match(tNumber, "%d+")
     MangAdmin:ChatMsg(".pinfo "..tChar)
-    ma_whoid:SetText(tAcc)
-    ma_who:SetText(tChar)
-    local MapName=ReturnMapName(tMap)
-    local AreaName=ReturnAreaName(tZone)
-    ma_whowhere:SetText(MapName.."-"..AreaName)
+    if WhoService and WhoService.SetWhoHeader then
+      WhoService:SetWhoHeader(tAcc, tChar, tMap, tZone)
+    else
+      ma_whoid:SetText(tAcc)
+      ma_who:SetText(tChar)
+      local MapName=ReturnMapName(tMap)
+      local AreaName=ReturnAreaName(tZone)
+      ma_whowhere:SetText(MapName.."-"..AreaName)
+    end
     MangAdmin:LogAction("Displaying character detail on "..tAcc..":"..tChar)
 --    local ticketdetail = MangAdmin.db.account.buffer.ticketsfull
 end
 
 function ResetWho()
-    MangAdmin.db.account.buffer.who = {}
-    wipe(MangAdmin.db.account.buffer.who)
-    MangAdmin.db.account.buffer.who = {}
+    if WhoService and WhoService.ResetBuffer then
+      WhoService:ResetBuffer()
+    else
+      MangAdmin.db.account.buffer.who = {}
+      wipe(MangAdmin.db.account.buffer.who)
+      MangAdmin.db.account.buffer.who = {}
+    end
     WhoUpdate()
 end
 
