@@ -48,104 +48,8 @@ Graph        = AceLibrary("Graph-1.0")
 local Tablet = AceLibrary("Tablet-2.0")
 
 MangAdmin:RegisterDB("MangAdminDb", "MangAdminDbPerChar")
-MangAdmin:RegisterDefaults("char", 
-  {
-    functionQueue = {},
-    requests = {
-      tpinfo = false,
-      ticket = false,
-      ticketbody = 0,
-      item = false,
-      favitem = false,
-      itemset = false,
-      spell = false,
-      skill = false,
-      quest = false,
-      creature = false,
-      object = false,
-      tele = false,
-      toggle = false
-    },
-    nextGridWay = "ahead",
-    selectedZone = nil,
-    newTicketQueue = {},
-    instantKillMode = false,
-    msgDeltaTime = time(),
-    
-  }
-)
-MangAdmin:RegisterDefaults("account", 
-  {
-    language = nil,
-    localesearchstring = true,
-    favorites = {
-      items = {},
-      itemsets = {},
-      spells = {},
-      skills = {},
-      quests = {},
-      creatures = {},
-      objects = {},
-      teles = {}
-    },
-    buffer = {
-      tickets = {},
-      items = {},
-      itemsets = {},
-      spells = {},
-      skills = {},
-      quests = {},
-      creatures = {},
-      objects = {},
-      teles = {},
-      counter = 0
-    },
-    tickets = {
-      selected = 0,
-      count = 0,
-      requested = 0,
-      playerinfo = {},
-      loading = false
-    },
-    who = {
-      filterBots = true
-    },
-    style = {
-      updatedelay = "4000",
-      showtooltips = true,
-      showchat = false,
-      showminimenu = true,
-      transparency = {
-        buttons = 1.0,
-        frames = 0.7,
-        backgrounds = 0.5
-      },
-      color = {
-        buffer = {},
-        buttons = {
-          r = 33, 
-          g = 164, 
-          b = 210
-        },
-        frames = {
-          r = 102,
-          g = 102,
-          b = 102
-        },
-        backgrounds = {
-          r = 0,
-          g = 0,
-          b = 0
-        },
-        linkifier = {
-          r = 0.8705882352941177,
-          g = 0.3725490196078432,
-          b = 0.1411764705882353
-        }
-      }
-    }
-  }
-)
+MangAdmin:RegisterDefaults("char", TAConfig.charDefaults)
+MangAdmin:RegisterDefaults("account", TAConfig.accountDefaults)
 
 -- Register Translations
 Locale:EnableDynamicLocales(true)
@@ -619,7 +523,21 @@ function MangAdmin:TicketHackTimer()
 end]]
 
 function MangAdmin:AddMessage(frame, text, r, g, b, id)
-  -- frame is the object that was hooked (one of the ChatFrames)  
+  -- Try the new ChatBridge router first. As handlers are migrated from
+  -- the legacy code below into service modules, they register with
+  -- ChatBridge and this early-return path handles them cleanly.
+  if ChatBridge and ChatBridge.Route then
+    local handled, suppress = ChatBridge:Route(frame, text, r, g, b, id)
+    if handled then
+      if not suppress then
+        text = MangLinkifier_Decompose(text)
+        self.hooks[frame].AddMessage(frame, text, r, g, b, id)
+      end
+      return
+    end
+  end
+
+  -- Legacy parsing below (will shrink as handlers migrate to ChatBridge)
   local catchedSth = false
   local output = MangAdmin.db.account.style.showchat
   local forceServerParse = false

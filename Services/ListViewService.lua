@@ -9,9 +9,7 @@ ListViewService = ListViewService or {}
 
 local function NormalizeColorComponent(v)
   v = tonumber(v) or 0
-  if v > 1 then
-    return v / 255
-  end
+  if v > 1 then return v / 255 end
   return v
 end
 
@@ -68,15 +66,21 @@ function ListViewService:StyleRow(row)
 
   local tex = GetOrCreateRowTexture(row)
   ClearForeignRowTextures(row, tex)
-  if tex and MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
-    local btnColor = MangAdmin.db.account.style.color.buttons
-    local alpha = MangAdmin.db.account.style.transparency.buttons
-    tex:SetTexture(
-      NormalizeColorComponent(btnColor.r),
-      NormalizeColorComponent(btnColor.g),
-      NormalizeColorComponent(btnColor.b),
-      alpha
-    )
+  if tex then
+    local br, bg, bb, alpha
+    if TAConfig and TAConfig.GetColor then
+      br, bg, bb = TAConfig:GetColor("buttons")
+      alpha = TAConfig:GetTransparency("buttons")
+    elseif MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
+      local btnColor = MangAdmin.db.account.style.color.buttons
+      br = NormalizeColorComponent(btnColor.r)
+      bg = NormalizeColorComponent(btnColor.g)
+      bb = NormalizeColorComponent(btnColor.b)
+      alpha = MangAdmin.db.account.style.transparency.buttons
+    else
+      br, bg, bb, alpha = 0.13, 0.64, 0.82, 1.0
+    end
+    tex:SetTexture(br, bg, bb, alpha)
     tex:SetBlendMode("BLEND")
     tex:SetAlpha(alpha)
     tex:SetAllPoints(row)
