@@ -1,0 +1,132 @@
+-------------------------------------------------------------------------------------------------------------
+--
+-- TrinityAdmin Version 3.x
+-- Services/ServerService.lua - Server info parsing via ChatBridge
+--
+-- Handles: revision, uptime, online player counts, update diff, active
+-- connections, EmuCoach revision, dev info, and separator lines (=====).
+-- These were previously inline in the monolithic AddMessage function.
+--
+-------------------------------------------------------------------------------------------------------------
+
+ServerService = ServerService or {}
+
+function ServerService:Initialize()
+  if not ChatBridge or not ChatBridge.Register then return end
+  local Locale  = Locale
+  local Strings = Strings
+
+  ChatBridge:Register("server_revision", {
+    patterns = { "TrinityCore Rev: (%d+)" },
+    handler = function(text, frame, revision)
+      if ma_inforevisiontext then
+        ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 40,
+  })
+
+  ChatBridge:Register("server_revision_emucoach", {
+    patterns = { "[Ee]mucoach rev%.?%s*(.*)" },
+    handler = function(text, frame, revision)
+      if ma_inforevisiontext then
+        ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 40,
+  })
+
+  ChatBridge:Register("server_online_players", {
+    patterns = { "Online players: (%d+) %(max: (%d+)%)" },
+    handler = function(text, frame, users, maxusers)
+      if ma_infoonlinetext then
+        ma_infoonlinetext:SetText(Locale["info_online"]..users)
+      end
+      if ma_infomaxonlinetext then
+        ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 40,
+  })
+
+  ChatBridge:Register("server_characters_online", {
+    patterns = { "[Cc]haracters [Oo]nline:?%s*(%d+)" },
+    handler = function(text, frame, users)
+      if ma_infoonlinetext then
+        ma_infoonlinetext:SetText(Locale["info_online"]..users)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 41,
+  })
+
+  ChatBridge:Register("server_active_connections_max", {
+    patterns = { "[Aa]ctive connections:%s*%d+%s*%([Mm]ax:%s*(%d+)%)" },
+    handler = function(text, frame, maxusers)
+      if ma_infomaxonlinetext then
+        ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 41,
+  })
+
+  ChatBridge:Register("server_uptime", {
+    patterns = { "Server uptime: (.*)" },
+    handler = function(text, frame, uptime)
+      if ma_infouptimetext then
+        ma_infouptimetext:SetText(Locale["info_uptime"]..uptime)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 40,
+  })
+
+  ChatBridge:Register("server_update_diff", {
+    patterns = { "Update time diff: (.*)" },
+    handler = function(text, frame, diff)
+      if ma_difftext then
+        ma_difftext:SetText(diff)
+      end
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 40,
+  })
+
+  ChatBridge:Register("server_active_connections", {
+    patterns = { "Active connections.*" },
+    handler = function(text, frame)
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 42,
+  })
+
+  ChatBridge:Register("server_dev_info", {
+    patterns = { "[Dd]ev [Ii]nfo.*" },
+    handler = function(text, frame)
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 42,
+  })
+
+  ChatBridge:Register("server_separator", {
+    patterns = { "=====" },
+    handler = function(text, frame)
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 42,
+  })
+
+  ChatBridge:Register("server_characters_online_header", {
+    patterns = { "Characters Online:" },
+    handler = function(text, frame)
+      return true, not MangAdmin.db.account.style.showchat
+    end,
+    priority = 42,
+  })
+end
+
+ServerService:Initialize()

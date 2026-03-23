@@ -542,95 +542,8 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
   local output = MangAdmin.db.account.style.showchat
   local forceServerParse = false
   local isPrimaryChatFrame = (frame == DEFAULT_CHAT_FRAME) or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
-  -- Parse ticket list/message lines regardless of chat id.
-  -- Some 4.3.4 clients do not deliver these lines with id == 1.
-  if isPrimaryChatFrame then
-    do
-    local function cleanTicketField(value)
-      if TicketService and TicketService.CleanField then
-        return TicketService:CleanField(value)
-      end
-      if not value then return "" end
-      value = string.gsub(value, "|c%x%x%x%x%x%x%x%x", "")
-      value = string.gsub(value, "|r", "")
-      value = strtrim(value)
-      return value
-    end
-
-    -- Only parse ticket list rows while ticket-list mode is active.
-    -- This prevents ".ticket viewid" output from being re-added as new rows.
-    if self.db.char.requests.ticket then
-      local parsedTicketLine = false
-      for idraw, charraw, createraw, updateraw in string.gmatch(text, Strings["ma_GmatchTickets"]) do
-        local tid = cleanTicketField(idraw)
-        local tchar = cleanTicketField(charraw)
-        local tcreate = cleanTicketField(createraw)
-        local tupdate = cleanTicketField(updateraw)
-        local onlyDigits = string.match(tid, "%d+")
-        if onlyDigits then tid = onlyDigits end
-        if TicketService and TicketService.AddTicketEntry then
-          tid = TicketService:AddTicketEntry(idraw, charraw, createraw, updateraw)
-        else
-          table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
-        end
-        self.db.char.requests.ticketbody = tid
-        self.db.char.msgDeltaTime = time()
-        parsedTicketLine = true
-      end
-
-      -- Fallback for format variations that don't match ma_GmatchTickets.
-      if not parsedTicketLine then
-        local idraw, charraw, createraw, updateraw = string.match(
-          text,
-          ".*[Tt]icket.-:%s*(.-)%s*[Cc]reated by.-:%s*(.-)%s*[Cc]reated.-:%s*(.-)%s*[Ll]ast change.-:%s*(.-)%s*$"
-        )
-        if idraw and charraw and createraw and updateraw then
-          local tid = cleanTicketField(idraw)
-          local tchar = cleanTicketField(charraw)
-          local tcreate = cleanTicketField(createraw)
-          local tupdate = cleanTicketField(updateraw)
-          local onlyDigits = string.match(tid, "%d+")
-          if onlyDigits then tid = onlyDigits end
-          if TicketService and TicketService.AddTicketEntry then
-            tid = TicketService:AddTicketEntry(idraw, charraw, createraw, updateraw)
-          else
-            table.insert(MangAdmin.db.account.buffer.tickets, {tNumber = tid, tChar = tchar, tLCreate = tcreate, tLUpdate = tupdate, tMsg = ""})
-          end
-          self.db.char.requests.ticketbody = tid
-          self.db.char.msgDeltaTime = time()
-          parsedTicketLine = true
-        end
-      end
-
-      if parsedTicketLine then
-        forceServerParse = true
-        catchedSth = true
-        output = false
-        InlineScrollUpdate()
-      end
-    end
-
-    for msg in string.gmatch(text, "Ticket Message.-:.-(.*)") do
-      forceServerParse = true
-      catchedSth = true
-      output = false
-      if TicketService and TicketService.BeginTicketDetail then
-        TicketService:BeginTicketDetail(msg)
-      else
-        MangAdmin.db.account.buffer.ticketread=true
-        MangAdmin.db.account.buffer.ticketsfull = {}
-        table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
-        table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
-        ma_ticketdetail:SetText("|cffffffff"..msg)
-      end
-    end
-    for _ in string.gmatch(text, "Showing list of open tickets") do
-      forceServerParse = true
-      catchedSth = true
-      output = false
-    end
-  end
-  end
+  -- [MIGRATED to TicketService via ChatBridge] ticket list rows, message detail, showing list header
+  -- NOTE: ticket body continuation (ticketread state) remains in legacy below
 
   -- Cataclysm clients can surface server console lines with ids other than 1.
   -- Allow parsing for known server response formats so WHO still populates.
@@ -971,90 +884,14 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         end
       end
     end
-    for diff in string.gmatch(text, Strings["ma_GmatchUpdateDiff"]) do
-        ma_difftext:SetText(diff)
-        catchedSth = true
---        output = MangAdmin.db.account.style.showchat
-        output = MangAdmin.db.account.style.showchat  
-    end
+    -- [MIGRATED to ServerService via ChatBridge] ma_GmatchUpdateDiff
 
-    -- hook all new tickets
-    for name in string.gmatch(text, Strings["ma_GmatchNewTicket"]) do
-      self:SetIcon(ROOT_PATH.."Textures\\icon2.tga")
-      PlaySoundFile(ROOT_PATH.."Sound\\mail.wav")
-      self:LogAction("Got new ticket from: "..name)
-    end
-    -- hook player account info
-    for status, char, guid, account, id, level, ip, login, latency in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
-      if self.db.char.requests.tpinfo then
-        if status == "" then
-          status = Locale["ma_Online"]
-        else
-          status = Locale["ma_Offline"]
-        end
-        --table.insert(self.db.account.buffer.tpinfo, {char = {pStatus = status, pGuid = guid, pAcc = account, pId = id, pLevel = level, pIp = ip}})
-        ma_tpinfo_text:SetText(ma_tpinfo_text:GetText()..Locale["ma_TicketsInfoPlayer"]..char.." ("..guid..")\n"..Locale["ma_TicketsInfoStatus"]..status.."\n"..Locale["ma_TicketsInfoAccount"]..account.." ("..id..")\n"..Locale["ma_TicketsInfoAccLevel"]..level.."\n"..Locale["ma_TicketsInfoLastIP"]..ip.."\n"..Locale["ma_TicketsInfoLatency"]..latency)
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-      end
-    end
+    -- [MIGRATED to TicketService via ChatBridge] new ticket notification
+    -- [MIGRATED to WhoService via ChatBridge] account info for ticket player info panel
     
-    -- hook player account info
-    for played, level, money in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do
-      if self.db.char.requests.tpinfo then
-        ma_tpinfo_text:SetText(ma_tpinfo_text:GetText().."\n"..Locale["ma_TicketsInfoPlayedTime"]..played.."\n"..Locale["ma_TicketsInfoLevel"]..level.."\n"..Locale["ma_TicketsInfoMoney"]..money)
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-        self.db.char.requests.tpinfo = false
-      end
-    end
-    
-    --check for info command to update informations in right bottom
-    for revision in string.gmatch(text, Strings["ma_GmatchRevision"]) do
-      ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
-      --ma_infoplatformtext:SetText(Locale["info_platform"]..platform)
-        catchedSth = true
---        output = MangAdmin.db.account.style.showchat
-        output = MangAdmin.db.account.style.showchat  
-    end
-    for revision in string.gmatch(text, "[Ee]mucoach rev%.?%s*(.*)") do
-      ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
-      catchedSth = true
-      output = MangAdmin.db.account.style.showchat
-    end
-    for users, maxusers in string.gmatch(text, Strings["ma_GmatchOnlinePlayers"]) do
-      ma_infoonlinetext:SetText(Locale["info_online"]..users)
-      ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
-        catchedSth = true
---        output = MangAdmin.db.account.style.showchat
-        output = MangAdmin.db.account.style.showchat  
-    end
-    for users in string.gmatch(text, "[Cc]haracters [Oo]nline:?%s*(%d+)") do
-      ma_infoonlinetext:SetText(Locale["info_online"]..users)
-      catchedSth = true
-      output = MangAdmin.db.account.style.showchat
-    end
-    for maxusers in string.gmatch(text, "[Aa]ctive connections:%s*%d+%s*%([Mm]ax:%s*(%d+)%)") do
-      ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
-      catchedSth = true
-      output = MangAdmin.db.account.style.showchat
-    end
-    for uptime in string.gmatch(text, Strings["ma_GmatchUptime"]) do
-      ma_infouptimetext:SetText(Locale["info_uptime"]..uptime)
-        catchedSth = true
---        output = MangAdmin.db.account.style.showchat
-        output = MangAdmin.db.account.style.showchat  
-    end
-    for match in string.gmatch(text, Strings["ma_GmatchActiveConnections"]) do
-        catchedSth = true
---        output = MangAdmin.db.account.style.showchat
-        output = MangAdmin.db.account.style.showchat  
-    
-    end
-    for match in string.gmatch(text, "[Dd]ev [Ii]nfo.*") do
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-    end
+    -- [MIGRATED to ServerService via ChatBridge] ma_GmatchRevision, EmuCoach revision
+    -- [MIGRATED to ServerService via ChatBridge] online players, characters online, active connections max
+    -- [MIGRATED to ServerService via ChatBridge] uptime, active connections, dev info
     -- Ticket list/header parsing is handled once at AddMessage start to avoid duplicates.
 
     if MangAdmin.db.account.buffer.ticketread==true then
@@ -1082,66 +919,10 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         end
     end
 
-    for eraseme in string.gmatch(text, "Showing list of open tickets") do
-        catchedSth = true
-        output = false
-        
-    end
+    -- [MIGRATED to TicketService via ChatBridge] showing list (duplicate suppression)
     
-    local matchedWho = false
-    for acc, char, ip, map, zone, exp, gmlevel in string.gmatch(text, Strings["ma_GmatchWho"]) do
-    	acc= string.gsub(acc, " ", "")
-    	char= string.gsub(char, " ", "")
-    	ip= string.gsub(ip, " ", "")
-        map=string.gsub(map, " ", "")
-        zone=string.gsub(zone, " ", "")
-    	exp= string.gsub(exp, " ", "")
-    	gmlevel= string.gsub(gmlevel, " ", "")
-        gmlevel=strtrim(gmlevel, "]-")
-        --self:ChatMsg("Matched Who")
-        if acc == "Account" then
-        else
-            table.insert(MangAdmin.db.account.buffer.who, {tAcc = acc, tChar = char, tIP = ip, tMap = map, tZone = zone, tExp = exp, tGMLevel = gmlevel})
-            matchedWho = true
-        end
-            catchedSth = true
-            output = MangAdmin.db.account.style.showchat
-    end
-    if matchedWho then
-      WhoUpdate()
-    end
---    ["ma_GmatchAccountInfo"] = "Player(.*) %(guid: (%d+)%) Account: (.*) %(id: (%d+)%) Email: (.*) GMLevel: (%d+) Last IP: (.*) Last login: (.*) Latency: (%d+)ms",
---    ["ma_GmatchAccountInfo2"] = "Race: (.*) Class: (.*) Played time: (.*) Level: (%d+) Money: (.*)",
-    for charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do
-       if WhoService and WhoService.ApplyAccountInfo then
-         WhoService:ApplyAccountInfo(charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
-       end
-       catchedSth = true
-       output = MangAdmin.db.account.style.showchat
-    end
-    
-    for race, class, playedtime, level, money in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do
-       if WhoService and WhoService.ApplyAccountSecondaryInfo then
-         WhoService:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
-       end
-       catchedSth = true
-       output = MangAdmin.db.account.style.showchat
-    end
-    for mapName, areaName, zoneName, phaseId in string.gmatch(text, "[Mm]ap:%s*([^,]+),%s*[Aa]rea:%s*([^,]+),%s*[Zz]one:%s*([^,]+),%s*[Pp]hase:%s*(%d+)") do
-      if WhoService and WhoService.ApplyMapAreaZonePhase then
-        WhoService:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
-      end
-      catchedSth = true
-      output = MangAdmin.db.account.style.showchat
-    end
-    for mymatch in string.gmatch(text, "=====") do
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-    end
-    for mymatch in string.gmatch(text, "Characters Online:") do
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-    end
+    -- [MIGRATED to WhoService via ChatBridge] WHO list rows, account info, race/class, map/area/zone/phase
+    -- [MIGRATED to ServerService via ChatBridge] separator lines, Characters Online header
  --[[   
     -- get ticket content
     if self.db.char.requests.ticket then

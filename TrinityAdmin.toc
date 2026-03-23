@@ -33,6 +33,7 @@ Locales\strings.lua
 Core\Config.lua
 Core\ChatBridge.lua
 Core\Toolkit.lua
+Services\ServerService.lua
 Services\WhoService.lua
 Services\TicketService.lua
 Services\TeleService.lua

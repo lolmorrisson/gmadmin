@@ -76,3 +76,94 @@ function WhoService:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
     ma_whowhere:SetText("Map: "..strtrim(mapName or "").."  Area: "..strtrim(areaName or "").."  Zone: "..strtrim(zoneName or "").."  Phase: "..(phaseId or ""))
   end
 end
+
+-------------------------------------------------------------------------------------------------------------
+-- ChatBridge registration
+-------------------------------------------------------------------------------------------------------------
+
+function WhoService:RegisterChatBridge()
+  if not ChatBridge or not ChatBridge.Register then return end
+  local Strings = Strings
+  local Locale  = Locale
+  local showchat = function()
+    return MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style.showchat
+  end
+
+  ChatBridge:Register("who_list_row", {
+    patterns = { "%-%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]%[(.*)%]-" },
+    handler = function(text, frame, acc, char, ip, map, zone, exp, gmlevel)
+      acc = string.gsub(acc, " ", "")
+      char = string.gsub(char, " ", "")
+      ip = string.gsub(ip, " ", "")
+      map = string.gsub(map, " ", "")
+      zone = string.gsub(zone, " ", "")
+      exp = string.gsub(exp, " ", "")
+      gmlevel = string.gsub(gmlevel, " ", "")
+      gmlevel = strtrim(gmlevel, "]-")
+      if acc ~= "Account" then
+        table.insert(MangAdmin.db.account.buffer.who, {
+          tAcc = acc, tChar = char, tIP = ip,
+          tMap = map, tZone = zone, tExp = exp, tGMLevel = gmlevel
+        })
+        WhoUpdate()
+      end
+      return true, not showchat()
+    end,
+    priority = 30,
+  })
+
+  ChatBridge:Register("who_account_info", {
+    patterns = { "Player(.*) %(guid: (%d+)%) Account: (.*) %(id: (%d+)%) Email: (.*) GMLevel: (%d+) Last IP: (.*) Last login: (.*) Latency: (%d+)ms" },
+    handler = function(text, frame, charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
+      if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
+        local status = ""
+        if charname and string.match(charname, "^%s*$") then
+          status = Locale["ma_Offline"]
+        else
+          status = Locale["ma_Online"]
+        end
+        if ma_tpinfo_text then
+          ma_tpinfo_text:SetText(ma_tpinfo_text:GetText()
+            ..Locale["ma_TicketsInfoPlayer"]..charname.." ("..charguid..")\n"
+            ..Locale["ma_TicketsInfoStatus"]..status.."\n"
+            ..Locale["ma_TicketsInfoAccount"]..account.." ("..accountid..")\n"
+            ..Locale["ma_TicketsInfoAccLevel"]..gmlvl.."\n"
+            ..Locale["ma_TicketsInfoLastIP"]..lastip.."\n"
+            ..Locale["ma_TicketsInfoLatency"]..latency)
+        end
+      end
+      self:ApplyAccountInfo(charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
+      return true, not showchat()
+    end,
+    priority = 30,
+  })
+
+  ChatBridge:Register("who_account_info2", {
+    patterns = { "Race: (.*) Class: (.*) Played time: (.*) Level: (%d+) Money: (.*)" },
+    handler = function(text, frame, race, class, playedtime, level, money)
+      if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests.tpinfo then
+        if ma_tpinfo_text then
+          ma_tpinfo_text:SetText(ma_tpinfo_text:GetText().."\n"
+            ..Locale["ma_TicketsInfoPlayedTime"]..playedtime.."\n"
+            ..Locale["ma_TicketsInfoLevel"]..level.."\n"
+            ..Locale["ma_TicketsInfoMoney"]..money)
+        end
+        MangAdmin.db.char.requests.tpinfo = false
+      end
+      self:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
+      return true, not showchat()
+    end,
+    priority = 30,
+  })
+
+  ChatBridge:Register("who_map_area_zone_phase", {
+    patterns = { "[Mm]ap:%s*([^,]+),%s*[Aa]rea:%s*([^,]+),%s*[Zz]one:%s*([^,]+),%s*[Pp]hase:%s*(%d+)" },
+    handler = function(text, frame, mapName, areaName, zoneName, phaseId)
+      self:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
+      return true, not showchat()
+    end,
+    priority = 30,
+  })
+end
+
+WhoService:RegisterChatBridge()

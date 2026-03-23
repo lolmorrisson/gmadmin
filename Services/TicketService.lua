@@ -80,3 +80,78 @@ function TicketService:BeginTicketDetail(msg)
     ma_ticketdetail:SetText("|cffffffff"..(msg or ""))
   end
 end
+
+-------------------------------------------------------------------------------------------------------------
+-- ChatBridge registration
+-------------------------------------------------------------------------------------------------------------
+
+function TicketService:RegisterChatBridge()
+  if not ChatBridge or not ChatBridge.Register then return end
+  local Strings = Strings
+
+  ChatBridge:Register("ticket_list_row", {
+    patterns = {
+      ".+Ticket.-:(.*)Created by.-:|cff00ccff (.*)|r.+Created.-:(.*)Last change.-:(.*)",
+    },
+    handler = function(text, frame, idraw, charraw, createraw, updateraw)
+      local tid = self:AddTicketEntry(idraw, charraw, createraw, updateraw)
+      MangAdmin.db.char.requests.ticketbody = tid
+      MangAdmin.db.char.msgDeltaTime = time()
+      InlineScrollUpdate()
+      return true, true
+    end,
+    priority = 10,
+    precondition = function()
+      return MangAdmin and MangAdmin.db and MangAdmin.db.char
+        and MangAdmin.db.char.requests and MangAdmin.db.char.requests.ticket
+    end,
+  })
+
+  ChatBridge:Register("ticket_list_row_fallback", {
+    patterns = {
+      ".*[Tt]icket.-:%s*(.-)%s*[Cc]reated by.-:%s*(.-)%s*[Cc]reated.-:%s*(.-)%s*[Ll]ast change.-:%s*(.-)%s*$",
+    },
+    handler = function(text, frame, idraw, charraw, createraw, updateraw)
+      local tid = self:AddTicketEntry(idraw, charraw, createraw, updateraw)
+      MangAdmin.db.char.requests.ticketbody = tid
+      MangAdmin.db.char.msgDeltaTime = time()
+      InlineScrollUpdate()
+      return true, true
+    end,
+    priority = 11,
+    precondition = function()
+      return MangAdmin and MangAdmin.db and MangAdmin.db.char
+        and MangAdmin.db.char.requests and MangAdmin.db.char.requests.ticket
+    end,
+  })
+
+  ChatBridge:Register("ticket_message_detail", {
+    patterns = { "Ticket Message.-:.-(.*)"},
+    handler = function(text, frame, msg)
+      self:BeginTicketDetail(msg)
+      return true, true
+    end,
+    priority = 10,
+  })
+
+  ChatBridge:Register("ticket_showing_list", {
+    patterns = { "Showing list of open tickets" },
+    handler = function(text, frame)
+      return true, true
+    end,
+    priority = 10,
+  })
+
+  ChatBridge:Register("ticket_new_notification", {
+    patterns = { "New ticket from(.+)" },
+    handler = function(text, frame, name)
+      MangAdmin:SetIcon(ROOT_PATH.."Textures\\icon2.tga")
+      PlaySoundFile(ROOT_PATH.."Sound\\mail.wav")
+      MangAdmin:LogAction("Got new ticket from: "..name)
+      return true, false
+    end,
+    priority = 10,
+  })
+end
+
+TicketService:RegisterChatBridge()
