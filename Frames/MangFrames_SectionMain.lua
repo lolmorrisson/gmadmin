@@ -1299,25 +1299,34 @@ function MangAdmin:CreateMainSection()
     text = Locale["ma_teledelbutton"]
     })
 
-  -- Reflow and slightly widen the right-side command grid.
+  -- Reflow the right-side command grid to fixed columns so labels don't overlap.
   local function ReflowMainGridButton(frameName)
     local frame = getglobal(frameName)
     if frame then
       local p, relTo, relP, x, y = frame:GetPoint(1)
       if p then
-        local deltaX = 4
+        local newX = x or 0
+        local newW = 86
+        -- Map each legacy column anchor to a fixed, spaced column.
         if x >= 660 then
-          deltaX = 28
+          newX = 716
+          newW = 74
         elseif x >= 578 then
-          deltaX = 22
+          newX = 619
+          newW = 92
         elseif x >= 497 then
-          deltaX = 16
+          newX = 526
+          newW = 88
         elseif x >= 415 then
-          deltaX = 10
+          newX = 433
+          newW = 88
+        else
+          newX = 340
+          newW = 88
         end
         frame:ClearAllPoints()
-        frame:SetPoint(p, relTo or frame:GetParent(), relP or p, (x or 0) + deltaX, y or 0)
-        frame:SetWidth(86)
+        frame:SetPoint(p, relTo or frame:GetParent(), relP or p, newX, y or 0)
+        frame:SetWidth(newW)
       end
     end
   end
