@@ -155,6 +155,12 @@ function MangAdmin:OnInitialize()
     local cf = getglobal("ChatFrame"..i)
     self:Hook(cf, "AddMessage", true)
   end
+  -- DEBUG: verify ChatBridge state at hook time
+  if ChatBridge then
+    self:LogAction("ChatBridge: "..#ChatBridge.handlers.." handlers registered")
+  else
+    self:LogAction("ChatBridge: NOT LOADED")
+  end
   -- initializing Frames, like DropDowns, Sliders, aso
   self:InitDropDowns()
   self:InitSliders()
@@ -534,6 +540,11 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
         self.hooks[frame].AddMessage(frame, text, r, g, b, id)
       end
       return
+    end
+  else
+    -- DEBUG: ChatBridge not available
+    if ma_logframe and ma_logframe.AddMessage then
+      ma_logframe:AddMessage("|cFFFF0000[DEBUG] ChatBridge missing: CB="..(ChatBridge and "yes" or "nil").." Route="..(ChatBridge and ChatBridge.Route and "yes" or "nil").."|r")
     end
   end
 

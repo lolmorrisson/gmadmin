@@ -120,7 +120,7 @@ function ServerService:Initialize()
   })
 
   ChatBridge:Register("server_separator", {
-    patterns = { "=====" },
+    patterns = { "=====", "^%-%-=%-%-=" },
     handler = function(text, frame)
       return true, shouldSuppress()
     end,

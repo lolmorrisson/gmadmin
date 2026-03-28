@@ -77,6 +77,13 @@ function ChatBridge:Route(frame, text, r, g, b, id)
   local isPrimary = (frame == DEFAULT_CHAT_FRAME)
     or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
 
+  -- Strip WoW color codes so patterns match plain text
+  local cleanText = text
+  if cleanText then
+    cleanText = string.gsub(cleanText, "|c%x%x%x%x%x%x%x%x", "")
+    cleanText = string.gsub(cleanText, "|r", "")
+  end
+
   for _, entry in ipairs(self.handlers) do
     if (not entry.primaryOnly) or isPrimary then
       local passedPrecondition = true
@@ -86,11 +93,10 @@ function ChatBridge:Route(frame, text, r, g, b, id)
 
       if passedPrecondition then
         for _, pattern in ipairs(entry.patterns) do
-          local captures = { string.match(text, pattern) }
+          local captures = { string.match(cleanText, pattern) }
           if captures[1] ~= nil then
             local ok, handled, suppress = pcall(entry.handler, text, frame, unpack(captures))
             if not ok then
-              -- handler errored -- log but don't break the chat pipeline
               if MangAdmin and MangAdmin.LogAction then
                 MangAdmin:LogAction("ChatBridge error in '"..entry.name.."': "..(handled or "unknown"))
               end
