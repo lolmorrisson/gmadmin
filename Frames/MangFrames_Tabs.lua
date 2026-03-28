@@ -299,6 +299,32 @@ function MangAdmin:CreateTabs()
   })
 
   FrameLib:BuildButton({
+    name = "ma_tabbutton_search",
+    group = "tabbuttons",
+    parent = ma_topframe,
+    texture = {
+      name = "ma_tabbutton_search_texture",
+      color = {color.bg.r, color.bg.g, color.bg.b, transparency.bg},
+      gradient = {
+        orientation = "vertical",
+        min = {102,102,102,0},
+        max = {color.bg.r, color.bg.g, color.bg.b, transparency.bg}
+      }
+    },
+    size = {
+      width = 55,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      relTo = "ma_tabbutton_who",
+      relPos = "TOPRIGHT",
+      offX = 4
+    },
+    text = Locale["tabmenu_search"]
+  })
+
+  FrameLib:BuildButton({
     name = "ma_tabbutton_bots",
     group = "tabbuttons",
     parent = ma_topframe,
@@ -317,7 +343,7 @@ function MangAdmin:CreateTabs()
     },
     setpoint = {
       pos = "TOPLEFT",
-      relTo = "ma_tabbutton_who",
+      relTo = "ma_tabbutton_search",
       relPos = "TOPRIGHT",
       offX = 4
     },

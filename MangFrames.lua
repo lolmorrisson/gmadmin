@@ -56,6 +56,7 @@ function MangAdmin:CreateFrames()
   FrameLib:HandleGroup("popup", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("popup2", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("who", function(frame) frame:Hide() end)
+  FrameLib:HandleGroup("search", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("bots", function(frame) frame:Hide() end)
   ma_mm_revivebutton:Hide()
 end

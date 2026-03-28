@@ -45,7 +45,7 @@ function MangAdmin:CreateMiniMenu()
     draggable = true,
     size = {
       width = 28,
-      height = 268
+      height = 292
     },
     setpoint = {
       pos = "RIGHT"
@@ -62,7 +62,7 @@ function MangAdmin:CreateMiniMenu()
     },
     size = {
       width = 24,
-      height = 264
+      height = 288
     },
     setpoint = {
       pos = "TOPLEFT",
@@ -311,6 +311,28 @@ function MangAdmin:CreateMiniMenu()
   })
 
   FrameLib:BuildButton({
+    name = "ma_mm_searchbutton",
+    group = "minimenu",
+    parent = ma_miniframe,
+    texture = {
+      name = "ma_mm_searchbutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      relTo = "ma_mm_whobutton",
+      relPos = "BOTTOMLEFT",
+      offX = 0,
+      offY = -2
+    },
+    text = "Se"
+  })
+
+  FrameLib:BuildButton({
     name = "ma_mm_botsbutton",
     group = "minimenu",
     parent = ma_miniframe,
@@ -324,7 +346,7 @@ function MangAdmin:CreateMiniMenu()
     },
     setpoint = {
       pos = "TOPLEFT",
-      relTo = "ma_mm_whobutton",
+      relTo = "ma_mm_searchbutton",
       relPos = "BOTTOMLEFT",
       offX = 0,
       offY = -2

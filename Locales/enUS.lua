@@ -691,6 +691,11 @@ function Return_enUS()
   
   
   
+--[[Search Tab]]
+  --[[Name]]
+    ["tabmenu_search"]                  = "SEARCH",
+    ["tt_SearchButton"]                 = "Toggle the search panel for items, spells, quests, and more.",
+
 --[[Bots Tab]]
   --[[Name]]
     ["tabmenu_bots"]                    = "BOTS",

@@ -345,4 +345,40 @@ function MangAdmin:CreateMiscSection()
     },
     text = "Apply Weather"
   })
+
+  FrameLib:BuildFrame({
+    name = "ma_languagedropdown",
+    group = "misc",
+    parent = ma_midframe,
+    size = {
+      width = 80,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 495,
+      offY = -40
+    },
+    inherits = "UIDropDownMenuTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_languagebutton",
+    group = "misc",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_languagebutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    size = {
+      width = 120,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 630,
+      offY = -44
+    },
+    text = Locale["ma_LanguageButton"]
+  })
 end

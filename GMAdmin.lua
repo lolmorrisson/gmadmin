@@ -504,6 +504,7 @@ function MangAdmin:HideAllGroups()
   FrameLib:HandleGroup("misc", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("log", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("who", function(frame) frame:Hide() end)
+  FrameLib:HandleGroup("search", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("bots", function(frame) frame:Hide() end)
 end
 
@@ -1685,6 +1686,7 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_tabbutton_server     , Locale["tt_ServerButton"]       , function() MangAdmin:InstantGroupToggle("server") end)
   self:PrepareScript(ma_tabbutton_log        , Locale["tt_LogButton"]          , function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_tabbutton_who        , nil                             , function() MangAdmin:InstantGroupToggle("who") end)
+  self:PrepareScript(ma_tabbutton_search     , Locale["tt_SearchButton"]       , function() MangAdmin:InstantGroupToggle("search") end)
   self:PrepareScript(ma_tabbutton_bots       , Locale["tt_BotsButton"]         , function() MangAdmin:InstantGroupToggle("bots") end)
   --end tab buttons
   -- start mini buttons
@@ -1699,6 +1701,7 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_mm_serverbutton      , Locale["tt_ServerButton"]       , function() MangAdmin:InstantGroupToggle("server") end)
   self:PrepareScript(ma_mm_logbutton         , Locale["tt_LogButton"]          , function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_mm_whobutton        , nil                              , function() MangAdmin:InstantGroupToggle("who") end)
+  self:PrepareScript(ma_mm_searchbutton     , Locale["tt_SearchButton"]        , function() MangAdmin:InstantGroupToggle("search") end)
   self:PrepareScript(ma_mm_botsbutton       , Locale["tt_BotsButton"]          , function() MangAdmin:InstantGroupToggle("bots") end)
   --end mini buttons
   self:PrepareScript(ma_languagebutton       , Locale["tt_LanguageButton"]     , function() MangAdmin:ChangeLanguage(UIDropDownMenu_GetSelectedValue(ma_languagedropdown)) end)

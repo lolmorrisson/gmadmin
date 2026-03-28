@@ -113,26 +113,7 @@ function MangAdmin:CreateStartFrames()
     inherits = nil
   })
 
-  FrameLib:BuildFrame({ --Bottom Left Frame
-    name = "ma_leftframe",
-    group = "bg",
-    parent = ma_bgframe,
-    texture = {
-      color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
-    },
-    size = {
-      width = 330, --Original 409
-      height = 100
-    },
-    setpoint = {
-      pos = "TOP",
-      offX = -230, -- keep bottom row aligned to full-width edges
-      offY = -338
-    },
-    inherits = nil
-  })
-
-  FrameLib:BuildFrame({ --Bottom Right Frame
+  FrameLib:BuildFrame({ --Bottom Frame (server info, formerly split left/right)
     name = "ma_rightframe",
     group = "bg",
     parent = ma_bgframe,
@@ -140,12 +121,12 @@ function MangAdmin:CreateStartFrames()
       color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
     },
     size = {
-      width = 460, -- widened slightly so revision text fits better
+      width = 790,
       height = 100
     },
     setpoint = {
       pos = "TOP",
-      offX = 165,
+      offX = 0,
       offY = -338
     },
     inherits = nil
@@ -289,39 +270,4 @@ function MangAdmin:CreateStartFrames()
     text = "Refresh"
   })
 
-  FrameLib:BuildFrame({
-    name = "ma_languagedropdown",
-    group = "bg",
-    parent = ma_topframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPRIGHT",
-      offX = -115,
-      offY = -10
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_languagebutton",
-    group = "bg",
-    parent = ma_topframe,
-    texture = {
-      name = "ma_languagebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPRIGHT",
-      offX = -10,
-      offY = -14
-    },
-    text = Locale["ma_LanguageButton"]
-  })
 end

@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -34,17 +34,17 @@ function MangAdmin:CreateLookupButtons()
     frm = MangAdmin.db.account.style.color.frames
   }
   
-  --[[Lookup Buttons]]  
+  --[[Search buttons – now in their own "search" tab group]]
   FrameLib:BuildButton({
     name = "ma_itembutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_itembutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
@@ -57,19 +57,19 @@ function MangAdmin:CreateLookupButtons()
   
   FrameLib:BuildButton({
     name = "ma_itemsetbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_itemsetbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 114,
+      offX = 140,
       offY = -10
     },
     text = Locale["ma_ItemSetButton"]
@@ -77,19 +77,19 @@ function MangAdmin:CreateLookupButtons()
   
   FrameLib:BuildButton({
     name = "ma_spellbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_spellbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 218,
+      offX = 270,
       offY = -10
     },
     text = Locale["ma_SpellButton"]
@@ -97,120 +97,120 @@ function MangAdmin:CreateLookupButtons()
   
   FrameLib:BuildButton({
     name = "ma_skillbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_skillbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
+      pos = "TOPLEFT",
       offX = 10,
-      offY = 40
+      offY = -40
     },
     text = Locale["ma_SkillButton"]
   })
   
   FrameLib:BuildButton({
     name = "ma_questbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_questbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 114,
-      offY = 40
+      pos = "TOPLEFT",
+      offX = 140,
+      offY = -40
     },
     text = Locale["ma_QuestButton"]
   })
   
   FrameLib:BuildButton({
     name = "ma_objectbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_objectbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 218,
-      offY = 40
+      pos = "TOPLEFT",
+      offX = 270,
+      offY = -40
     },
     text = Locale["ma_ObjectButton"]
   })
 
   FrameLib:BuildButton({
     name = "ma_creaturebutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_creaturebutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
+      pos = "TOPLEFT",
       offX = 10,
-      offY = 10
+      offY = -70
     },
     text = Locale["ma_CreatureButton"]
   })
   
   FrameLib:BuildButton({
     name = "ma_telesearchbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_telesearchbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 114,
-      offY = 10
+      pos = "TOPLEFT",
+      offX = 140,
+      offY = -70
     },
     text = Locale["ma_TeleSearchButton"]
   })
   
   FrameLib:BuildButton({
     name = "ma_sendmailbutton",
-    group = "bg",
-    parent = ma_leftframe,
+    group = "search",
+    parent = ma_midframe,
     texture = {
       name = "ma_sendmailbutton_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 100,
+      width = 120,
       height = 20
     },
     setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 218,
-      offY = 10
+      pos = "TOPLEFT",
+      offX = 270,
+      offY = -70
     },
     text = Locale["ma_Mail"]
   })
