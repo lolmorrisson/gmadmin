@@ -11,13 +11,6 @@
 
 ServerService = ServerService or {}
 
-local function shouldSuppress()
-  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
-    return not MangAdmin.db.account.style.showchat
-  end
-  return true
-end
-
 function ServerService:Initialize()
   if not ChatBridge or not ChatBridge.Register then return end
 
@@ -31,7 +24,7 @@ function ServerService:Initialize()
       if ma_top2text and Locale then
         ma_top2text:SetText(Locale["realm"]..Locale["gmlevel"]..level)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 39,
   })
@@ -42,7 +35,7 @@ function ServerService:Initialize()
       if ma_inforevisiontext and Locale then
         ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 40,
   })
@@ -53,7 +46,7 @@ function ServerService:Initialize()
       if ma_inforevisiontext and Locale then
         ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 40,
   })
@@ -69,7 +62,7 @@ function ServerService:Initialize()
           ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
         end
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 40,
   })
@@ -80,7 +73,7 @@ function ServerService:Initialize()
       if ma_infoonlinetext and Locale then
         ma_infoonlinetext:SetText(Locale["info_online"]..users)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 41,
   })
@@ -91,7 +84,7 @@ function ServerService:Initialize()
       if ma_infomaxonlinetext and Locale then
         ma_infomaxonlinetext:SetText(Locale["info_maxonline"]..maxusers)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 41,
   })
@@ -102,7 +95,7 @@ function ServerService:Initialize()
       if ma_infouptimetext and Locale then
         ma_infouptimetext:SetText(Locale["info_uptime"]..uptime)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 40,
   })
@@ -113,7 +106,7 @@ function ServerService:Initialize()
       if ma_difftext then
         ma_difftext:SetText(diff)
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 40,
   })
@@ -121,7 +114,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_active_connections", {
     patterns = { "Active connections.*" },
     handler = function(text, frame)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 42,
   })
@@ -129,7 +122,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_dev_info", {
     patterns = { "[Dd]ev [Ii]nfo.*" },
     handler = function(text, frame)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 42,
   })
@@ -137,7 +130,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_separator", {
     patterns = { "=====", "^%-%-=%-%-=" },
     handler = function(text, frame)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 42,
   })
@@ -145,7 +138,7 @@ function ServerService:Initialize()
   ChatBridge:Register("server_characters_online_header", {
     patterns = { "Characters Online" },
     handler = function(text, frame)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 42,
   })

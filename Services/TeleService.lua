@@ -19,7 +19,6 @@ function TeleService:GetSelectedCont()
     selected = "EK_N"
     MangAdmin.db.char.selectedCont = selected
   end
-  cont = selected
   return selected
 end
 
@@ -28,7 +27,6 @@ function TeleService:SetSelectedCont(selectedCont)
   MangAdmin.db.char.selectedCont = selectedCont
   -- Force explicit zone choice for the selected continent.
   MangAdmin.db.char.selectedZone = nil
-  cont = selectedCont
 end
 
 function TeleService:GetSelectedZone(defaultZone)

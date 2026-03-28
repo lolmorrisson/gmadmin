@@ -10,13 +10,6 @@
 
 LookupParserService = LookupParserService or {}
 
-local function shouldSuppress()
-  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
-    return not MangAdmin.db.account.style.showchat
-  end
-  return true
-end
-
 function LookupParserService:RegisterChatBridge()
   if not ChatBridge or not ChatBridge.Register then return end
   if not Strings then return end
@@ -60,7 +53,7 @@ function LookupParserService:RegisterChatBridge()
           end
 
           PopupScrollUpdate()
-          return true, shouldSuppress()
+          return true, ChatBridge.shouldSuppress()
         end,
         priority = 25,
       })
@@ -78,7 +71,7 @@ function LookupParserService:RegisterChatBridge()
           and MangAdmin.db.char.requests.tele
       end,
       handler = function()
-        return true, shouldSuppress()
+        return true, ChatBridge.shouldSuppress()
       end,
       priority = 25,
     })

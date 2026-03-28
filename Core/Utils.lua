@@ -10,7 +10,7 @@ function MangAdmin:LogAction(msg)
 end
 
 function MangAdmin:ChatMsg(msg, msgt, recipient)
-  if not msgt then local msgt = "say" end
+  msgt = msgt or "say"
   if msgt == "addon" then
     if recipient then
       SendAddonMessage("", msg, "WHISPER", recipient)
@@ -68,7 +68,7 @@ function MangAdmin:ChangeLanguage(locale)
   ReloadUI()
 end
 
-function pairsByKeys(t, f)
+local function pairsByKeys(t, f)
   if t == nil then
     return function() return nil end
   end
@@ -84,6 +84,7 @@ function pairsByKeys(t, f)
   end
   return iter
 end
+_G.pairsByKeys = pairsByKeys
 
 -------------------------------------------------------------------------------------------------------------
 -- NPC/Object ID state accessors (extracted from GMAdmin.lua module-level locals)

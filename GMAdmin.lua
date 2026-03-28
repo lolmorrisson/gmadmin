@@ -24,17 +24,18 @@
 local genv = getfenv(0)
 local Mang = genv.Mang
 GPS = '.gps'
-cWorking = 0
-cMap = 0
-cX = 0
-cY = 0
-cZ = 0
-incX = 0
-incY = 0
-incZ = 0
-fID = 0
-gettingGOBinfo = 0
-gettingGOBinfoinfo = 0
+GOBState = GOBState or {}
+GOBState.cWorking = 0
+GOBState.cMap = 0
+GOBState.cX = 0
+GOBState.cY = 0
+GOBState.cZ = 0
+GOBState.incX = 0
+GOBState.incY = 0
+GOBState.incZ = 0
+GOBState.fID = 0
+GOBState.gettingGOBinfo = 0
+GOBState.gettingGOBinfoinfo = 0
 
 -------------------------------------------------------------------------------------------------------------
 -- Ace2 bootstrap
@@ -42,7 +43,6 @@ gettingGOBinfoinfo = 0
 MAJOR_VERSION = "GMAdmin-1.0"
 MINOR_VERSION = 1
 ROOT_PATH     = "Interface\\AddOns\\GMAdmin\\"
-local cont = ""
 if not AceLibrary then error(MAJOR_VERSION .. " requires AceLibrary") end
 if not AceLibrary:IsNewVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
@@ -783,7 +783,6 @@ function MangAdmin:InitSliders()
 end
 
 function MangAdmin:InitScrollFrames()
-  cont = MangAdmin.db.char.selectedCont
   ma_PopupScrollBar:SetScript("OnVerticalScroll", PopupScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 30, PopupScrollUpdate()) end)
   ma_PopupScrollBar:SetScript("OnShow", function() PopupScrollUpdate() end)
   ma_ZoneScrollBar:SetScript("OnVerticalScroll", TeleScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, TeleScrollUpdate()) end)

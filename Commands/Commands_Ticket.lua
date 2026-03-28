@@ -39,7 +39,7 @@ function GMCommands.ShowTicketTab()
 end
 
 function GMCommands.RefreshOnlineTickets()
-    ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
+    ma_ticketscrollframe:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
     if TicketService and TicketService.SetRequestActive then
       TicketService:SetRequestActive(true)
@@ -61,7 +61,7 @@ end
 
 function GMCommands.RefreshTickets()
 
-    ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
+    ma_ticketscrollframe:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
     if TicketService and TicketService.SetRequestActive then
       TicketService:SetRequestActive(true)

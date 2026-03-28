@@ -81,13 +81,6 @@ end
 -- ChatBridge registration
 -------------------------------------------------------------------------------------------------------------
 
-local function shouldSuppress()
-  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
-    return not MangAdmin.db.account.style.showchat
-  end
-  return true
-end
-
 function WhoService:RegisterChatBridge()
   if not ChatBridge or not ChatBridge.Register then return end
 
@@ -109,7 +102,7 @@ function WhoService:RegisterChatBridge()
         })
         WhoUpdate()
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 30,
   })
@@ -135,7 +128,7 @@ function WhoService:RegisterChatBridge()
         end
       end
       self:ApplyAccountInfo(charname, charguid, account, accountid, email, gmlvl, lastip, lastlogin, latency)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 30,
   })
@@ -153,7 +146,7 @@ function WhoService:RegisterChatBridge()
         MangAdmin.db.char.requests.tpinfo = false
       end
       self:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 30,
   })
@@ -162,7 +155,7 @@ function WhoService:RegisterChatBridge()
     patterns = { "[Mm]ap:%s*([^,]+),%s*[Aa]rea:%s*([^,]+),%s*[Zz]one:%s*([^,]+),%s*[Pp]hase:%s*(%d+)" },
     handler = function(text, frame, mapName, areaName, zoneName, phaseId)
       self:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 30,
   })

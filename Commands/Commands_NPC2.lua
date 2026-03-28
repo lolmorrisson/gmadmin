@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -18,25 +18,27 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
-function NPCFreeze()
+GMCommands = GMCommands or {}
+
+function GMCommands.NPCFreeze()
     local player = UnitName("target") or UnitName("player") 
     MangAdmin:ChatMsg(".npc set movetype stay NODEL")          
     MangAdmin:LogAction("Set NPC movement to STAY for player "..player..".")
 end
 
-function NPCFreezeDEL()
+function GMCommands.NPCFreezeDEL()
     local player = UnitName("target") or UnitName("player") 
     MangAdmin:ChatMsg(".npc set movetype stay")          
     MangAdmin:LogAction("Set NPC movement to STAY for player "..player..".")
 end
 
-function WayEndAdd()                            
+function GMCommands.WayEndAdd()                            
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".wp add")
     MangAdmin:LogAction("WayPoint Add for player "..player..".")
 end
 
-function NPCAdd_Way()                            
+function GMCommands.NPCAdd_Way()                            
     local player = UnitName("target") or UnitName("player")
     local npc =	ma_NPC_guidbutton:GetText()
     MangAdmin:ChatMsg(".wp add "..npc) 
@@ -45,57 +47,69 @@ function NPCAdd_Way()
     MangAdmin:LogAction("WayPoint Add for player "..player..".")
 end
 
-function WayModifyAdd()
+function GMCommands.WayModifyAdd()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".wp modify add")
     MangAdmin:LogAction("WayPoint(Modify) Add for player "..player..".")
 end
 
-function WayModifyDel()
+function GMCommands.WayModifyDel()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".wp modify del")
     MangAdmin:LogAction("WayPoint(Modify) Del for player "..player..".")
 end
 
-function NPCAdd_WayShowOn()                            
+function GMCommands.NPCAdd_WayShowOn()                            
     local player = UnitName("target") or UnitName("player")
     local npc =	ma_NPC_guidbutton:GetText()
     MangAdmin:ChatMsg(".wp show on "..npc)
     MangAdmin:LogAction("WayPoint Show On for player "..player..".")
 end
 
-function WayShowOn()
+function GMCommands.WayShowOn()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".wp show on")
     MangAdmin:LogAction("WayPoint Show On for player "..player..".")
 end
 
-function WayShowOff()
+function GMCommands.WayShowOff()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".wp show off")
     MangAdmin:LogAction("WayPoint Show Off for player "..player..".")
 end
 
-function NPCUnFreeze_Way()
+function GMCommands.NPCUnFreeze_Way()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".npc set movetype way NODEL")
     MangAdmin:LogAction("Set NPC movement type to WAYPOINT for player "..player..".")
 end
 
-function NPCUnFreeze_Random()
+function GMCommands.NPCUnFreeze_Random()
     local player = UnitName("target") or UnitName("player")
     local rdistancecname = ma_npcunfreeze_random_distancebutton:GetText()
     MangAdmin:ChatMsg(".npc set spawndist "..rdistancecname)
     MangAdmin:LogAction("Set NPC spawndist "..rdistancecname..".")
-    MangAdmin:ChatMsg(".npc setm ovetype random NODEL")
+    MangAdmin:ChatMsg(".npc set movetype random NODEL")
     MangAdmin:LogAction("Set NPC movement type to RANDOM for player "..player..".")
     MangAdmin:ChatMsg(".respawn")
     
 end
 
-function ShowMove()
+function GMCommands.ShowMove()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".movegens")
     MangAdmin:LogAction("Got Movement Stack for player "..player..".")
 end
 
+NPCFreeze = GMCommands.NPCFreeze
+NPCFreezeDEL = GMCommands.NPCFreezeDEL
+WayEndAdd = GMCommands.WayEndAdd
+NPCAdd_Way = GMCommands.NPCAdd_Way
+WayModifyAdd = GMCommands.WayModifyAdd
+WayModifyDel = GMCommands.WayModifyDel
+NPCAdd_WayShowOn = GMCommands.NPCAdd_WayShowOn
+WayShowOn = GMCommands.WayShowOn
+WayShowOff = GMCommands.WayShowOff
+NPCUnFreeze_Way = GMCommands.NPCUnFreeze_Way
+NPCUnFreeze_Random = GMCommands.NPCUnFreeze_Random
+ShowMove = GMCommands.ShowMove

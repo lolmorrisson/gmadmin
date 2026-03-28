@@ -29,7 +29,6 @@ function GMCommands.SelectCont(selectedCont)
   else
     MangAdmin.db.char.selectedCont = selectedCont
     MangAdmin.db.char.selectedZone = nil
-    cont = selectedCont
   end
   TeleScrollUpdate()
   SubzoneScrollUpdate()
@@ -38,7 +37,7 @@ end
 function GMCommands.TeleScrollUpdate()
   if not ma_ZoneScrollBar then return end
 
-  local selectedCont = cont
+  local selectedCont
   if TeleService and TeleService.GetSelectedCont then
     selectedCont = TeleService:GetSelectedCont()
   else
@@ -47,7 +46,6 @@ function GMCommands.TeleScrollUpdate()
     if cont_temp and cont_temp ~= "" then
       selectedCont = cont_temp
     end
-    cont = selectedCont
   end
 
   local TeleTable, zoneCount
@@ -120,7 +118,7 @@ end
 function GMCommands.SubzoneScrollUpdate()
   if not ma_SubzoneScrollBar then return end
 
-  local selectedCont = cont
+  local selectedCont
   if TeleService and TeleService.GetSelectedCont then
     selectedCont = TeleService:GetSelectedCont()
   else
@@ -129,7 +127,6 @@ function GMCommands.SubzoneScrollUpdate()
     if cont_temp and cont_temp ~= "" then
       selectedCont = cont_temp
     end
-    cont = selectedCont
   end
 
   local TeleTable = {}

@@ -10,13 +10,6 @@
 
 NPCParserService = NPCParserService or {}
 
-local function shouldSuppress()
-  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
-    return not MangAdmin.db.account.style.showchat
-  end
-  return true
-end
-
 function NPCParserService:RegisterChatBridge()
   if not ChatBridge or not ChatBridge.Register then return end
 
@@ -32,7 +25,7 @@ function NPCParserService:RegisterChatBridge()
       MangAdmin:ID_Setting_Write(0, guid)
       ma_NPC_guidbutton:SetText(guid)
       MangAdmin:LogAction("NPC_GUID_Get id "..guid..".")
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 12,
   })
@@ -48,7 +41,7 @@ function NPCParserService:RegisterChatBridge()
       MangAdmin:ID_Setting_Write(1, entryId)
       ma_NPC_idbutton:SetText(entryId)
       MangAdmin:LogAction("NPC_EntryID_Get id "..entryId..".")
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 13,
   })
@@ -65,7 +58,7 @@ function NPCParserService:RegisterChatBridge()
         ma_npcdisplayid:SetText(displayId)
         MangAdmin:LogAction("NPC_DisplayID_Get id "..displayId..".")
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 13,
   })
@@ -82,7 +75,7 @@ function NPCParserService:RegisterChatBridge()
       MangAdmin:OID_Setting_Write(0, guid)
       ma_Obj_guidbutton:SetText(guid)
       MangAdmin:LogAction("OBJECT_GUID_Get id "..guid..".")
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 12,
   })
@@ -97,7 +90,7 @@ function NPCParserService:RegisterChatBridge()
     handler = function(text, frame, entryId)
       ma_Obj_idbutton:SetText(entryId)
       MangAdmin:LogAction("OBJECT_EntryID_Get id "..entryId..".")
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 13,
   })
@@ -114,7 +107,7 @@ function NPCParserService:RegisterChatBridge()
         ma_gobdisplayid:SetText(displayId)
         MangAdmin:LogAction("OBJECT DisplayID"..displayId..".")
       end
-      return true, shouldSuppress()
+      return true, ChatBridge.shouldSuppress()
     end,
     priority = 14,
   })

@@ -136,7 +136,7 @@ end
 -- PopupScrollUpdate - generic replacement for the 500-line original
 -------------------------------------------------------------------------------------------------------------
 
-function PopupScrollUpdate()
+function SearchService.PopupScrollUpdate()
   local typeName, cfg, isFav = getActiveType()
 
   if not cfg then
@@ -196,7 +196,7 @@ function PopupScrollUpdate()
       local dataList = data
       chk:SetScript("OnClick", function()
         dataList[key]["checked"] = not dataList[key]["checked"]
-        PopupScrollUpdate()
+        SearchService.PopupScrollUpdate()
       end)
       chk:SetChecked(entry["checked"])
       chk:Enable()
@@ -240,7 +240,7 @@ function MangAdmin:SearchReset()
   end
   self.db.char.requests.toggle = false
   self.db.account.buffer.counter = 0
-  PopupScrollUpdate()
+  SearchService.PopupScrollUpdate()
 end
 
 function MangAdmin:Favorites(value, searchtype)
@@ -268,11 +268,11 @@ function MangAdmin:Favorites(value, searchtype)
       end
     end
     self:LogAction("Removed some favorited "..searchtype.."s from the list.")
-    PopupScrollUpdate()
+    SearchService.PopupScrollUpdate()
 
   elseif value == "show" then
     self.db.char.requests[cfg.favKey] = true
-    PopupScrollUpdate()
+    SearchService.PopupScrollUpdate()
 
   elseif value == "select" or value == "deselect" then
     local selected = (value == "select")
@@ -284,6 +284,8 @@ function MangAdmin:Favorites(value, searchtype)
       list = self.db.account.buffer[cfg.bufferKey]
     end
     table.foreachi(list, function(k) list[k].checked = selected end)
-    PopupScrollUpdate()
+    SearchService.PopupScrollUpdate()
   end
 end
+
+PopupScrollUpdate = SearchService.PopupScrollUpdate

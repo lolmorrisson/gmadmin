@@ -64,108 +64,33 @@ function GMCommands.ApplyStyleChanges()
   ReloadUI()
 end
 
+local colorPickerConfig = {
+  bg        = { dbKey = "backgrounds", texture = "ma_bgcolorshowbutton_texture" },
+  frm       = { dbKey = "frames",      texture = "ma_frmcolorshowbutton_texture" },
+  btn       = { dbKey = "buttons",     texture = "ma_btncolorshowbutton_texture" },
+  linkifier = { dbKey = "linkifier",   texture = "ma_linkifiercolorbutton_texture" },
+}
+
 function GMCommands.ShowColorPicker(t)
-  if t == "bg" then
-    local r,g,b
-    if MangAdmin.db.account.style.color.buffer.backgrounds then
-      r = MangAdmin.db.account.style.color.buffer.backgrounds.r
-      g = MangAdmin.db.account.style.color.buffer.backgrounds.g
-      b = MangAdmin.db.account.style.color.buffer.backgrounds.b
-    else
-      r = MangAdmin.db.account.style.color.backgrounds.r
-      g = MangAdmin.db.account.style.color.backgrounds.g
-      b = MangAdmin.db.account.style.color.backgrounds.b
-    end
-    ColorPickerFrame.cancelFunc = function(prev)
-      local r,g,b = unpack(prev)
-      ma_bgcolorshowbutton_texture:SetTexture(r,g,b)
-    end
-    ColorPickerFrame.func = function()
-      local r,g,b = ColorPickerFrame:GetColorRGB()
-      ma_bgcolorshowbutton_texture:SetTexture(r,g,b)
-      MangAdmin.db.account.style.color.buffer.backgrounds = {}
-      MangAdmin.db.account.style.color.buffer.backgrounds.r = r
-      MangAdmin.db.account.style.color.buffer.backgrounds.g = g
-      MangAdmin.db.account.style.color.buffer.backgrounds.b = b
-    end
-    ColorPickerFrame:SetColorRGB(r,g,b)
-    ColorPickerFrame.previousValues = {r,g,b}
-  elseif t == "frm" then
-    local r,g,b
-    if MangAdmin.db.account.style.color.buffer.frames then
-      r = MangAdmin.db.account.style.color.buffer.frames.r
-      g = MangAdmin.db.account.style.color.buffer.frames.g
-      b = MangAdmin.db.account.style.color.buffer.frames.b
-    else
-      r = MangAdmin.db.account.style.color.frames.r
-      g = MangAdmin.db.account.style.color.frames.g
-      b = MangAdmin.db.account.style.color.frames.b
-    end
-    ColorPickerFrame.cancelFunc = function(prev)
-      local r,g,b = unpack(prev)
-      ma_frmcolorshowbutton_texture:SetTexture(r,g,b)
-    end
-    ColorPickerFrame.func = function()
-      local r,g,b = ColorPickerFrame:GetColorRGB()
-      ma_frmcolorshowbutton_texture:SetTexture(r,g,b)
-      MangAdmin.db.account.style.color.buffer.frames = {}
-      MangAdmin.db.account.style.color.buffer.frames.r = r
-      MangAdmin.db.account.style.color.buffer.frames.g = g
-      MangAdmin.db.account.style.color.buffer.frames.b = b
-    end
-    ColorPickerFrame:SetColorRGB(r,g,b)
-    ColorPickerFrame.previousValues = {r,g,b}
-  elseif t == "btn" then
-    local r,g,b
-    if MangAdmin.db.account.style.color.buffer.buttons then
-      r = MangAdmin.db.account.style.color.buffer.buttons.r
-      g = MangAdmin.db.account.style.color.buffer.buttons.g
-      b = MangAdmin.db.account.style.color.buffer.buttons.b
-    else
-      r = MangAdmin.db.account.style.color.buttons.r
-      g = MangAdmin.db.account.style.color.buttons.g
-      b = MangAdmin.db.account.style.color.buttons.b
-    end
-    ColorPickerFrame.cancelFunc = function(prev)
-      local r,g,b = unpack(prev)
-      ma_btncolorshowbutton_texture:SetTexture(r,g,b)
-    end
-    ColorPickerFrame.func = function()
-      local r,g,b = ColorPickerFrame:GetColorRGB();
-      ma_btncolorshowbutton_texture:SetTexture(r,g,b)
-      MangAdmin.db.account.style.color.buffer.buttons = {}
-      MangAdmin.db.account.style.color.buffer.buttons.r = r
-      MangAdmin.db.account.style.color.buffer.buttons.g = g
-      MangAdmin.db.account.style.color.buffer.buttons.b = b
-    end
-    ColorPickerFrame:SetColorRGB(r,g,b)
-    ColorPickerFrame.previousValues = {r,g,b}
-  elseif t == "linkifier" then
-    local r,g,b
-    if MangAdmin.db.account.style.color.buffer.linkifier then
-      r = MangAdmin.db.account.style.color.buffer.linkifier.r
-      g = MangAdmin.db.account.style.color.buffer.linkifier.g
-      b = MangAdmin.db.account.style.color.buffer.linkifier.b
-    else
-      r = MangAdmin.db.account.style.color.linkifier.r
-      g = MangAdmin.db.account.style.color.linkifier.g
-      b = MangAdmin.db.account.style.color.linkifier.b
-    end
-    ColorPickerFrame.cancelFunc = function(prev)
-      local r,g,b = unpack(prev)
-      ma_linkifiercolorbutton_texture:SetTexture(r,g,b)
-    end
-    ColorPickerFrame.func = function()
-      local r,g,b = ColorPickerFrame:GetColorRGB();
-      ma_linkifiercolorbutton_texture:SetTexture(r,g,b)
-      MangAdmin.db.account.style.color.buffer.linkifier = {}
-      MangAdmin.db.account.style.color.buffer.linkifier.r = r
-      MangAdmin.db.account.style.color.buffer.linkifier.g = g
-      MangAdmin.db.account.style.color.buffer.linkifier.b = b
-    end
-    ColorPickerFrame:SetColorRGB(r,g,b)
-    ColorPickerFrame.previousValues = {r,g,b}
+  local cfg = colorPickerConfig[t]
+  if not cfg then return end
+
+  local db = MangAdmin.db.account.style.color
+  local src = db.buffer[cfg.dbKey] or db[cfg.dbKey]
+  local r, g, b = src.r, src.g, src.b
+  local tex = getglobal(cfg.texture)
+
+  ColorPickerFrame.cancelFunc = function(prev)
+    local pr, pg, pb = unpack(prev)
+    tex:SetTexture(pr, pg, pb)
   end
+  ColorPickerFrame.func = function()
+    local nr, ng, nb = ColorPickerFrame:GetColorRGB()
+    tex:SetTexture(nr, ng, nb)
+    db.buffer[cfg.dbKey] = { r = nr, g = ng, b = nb }
+  end
+  ColorPickerFrame:SetColorRGB(r, g, b)
+  ColorPickerFrame.previousValues = {r, g, b}
   ColorPickerFrame.hasOpacity = false
   ColorPickerFrame:Show()
 end

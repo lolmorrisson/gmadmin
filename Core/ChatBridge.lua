@@ -14,6 +14,13 @@ ChatBridge = ChatBridge or {}
 ChatBridge.handlers = {}
 ChatBridge._sorted = false
 
+function ChatBridge.shouldSuppress()
+  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
+    return not MangAdmin.db.account.style.showchat
+  end
+  return true
+end
+
 -------------------------------------------------------------------------------------------------------------
 -- Handler Registration
 --

@@ -62,8 +62,8 @@ function GMCommands.OBJNear()
 end
 
 function GMCommands.OBJTarget()
-	if gettingGOBinfo == 0 and gettingGOBinfoinfo == 0 then
-        gettingGOBinfo=1
+	if GOBState.gettingGOBinfo == 0 and GOBState.gettingGOBinfoinfo == 0 then
+        GOBState.gettingGOBinfo=1
         --ma_gobtargetinfo:SetText("|cffffffff")
         --ma_gobinfoinfo:SetText("|cffffffff")
         
@@ -223,40 +223,40 @@ end
 end]]
 
 function GMCommands.DMUP()
-    if cWorking == 0 then
-        cWorking = 1
-        incZ = ma_gobmovedistupdown:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incZ = ma_gobmovedistupdown:GetText()
         SendChatMessage(GPS)
     end
 end
 
 function GMCommands.DMDown()
-    if cWorking == 0 then
-        cWorking = 1
-        incZ = 0 - ma_gobmovedistupdown:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incZ = 0 - ma_gobmovedistupdown:GetText()
         SendChatMessage(GPS)
     end
 end
 
 function GMCommands.DMLeft()
-    if cWorking == 0 then
-        cWorking = 1
-        incY = ma_gobmovedistleftright:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incY = ma_gobmovedistleftright:GetText()
         SendChatMessage(GPS)
     end
 end
 
 function GMCommands.DMRight()
-    if cWorking == 0 then
-        cWorking = 1
-        incY = 0 - ma_gobmovedistleftright:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incY = 0 - ma_gobmovedistleftright:GetText()
         SendChatMessage(GPS)
     end
 end
 
 function GMCommands.DMSS()
-    if cWorking == 0 then
-        cWorking = 1
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
         SendChatMessage(GPS)
     end
 end
@@ -277,17 +277,17 @@ function GMCommands.DMSS2()
 end
 
 function GMCommands.DMFront()
-    if cWorking == 0 then
-        cWorking = 1
-        incX = ma_gobmovedistforwardback:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incX = ma_gobmovedistforwardback:GetText()
         SendChatMessage(GPS)
     end
 end
 
 function GMCommands.DMBack()
-    if cWorking == 0 then
-        cWorking = 1
-        incX = 0 - ma_gobmovedistforwardback:GetText()
+    if GOBState.cWorking == 0 then
+        GOBState.cWorking = 1
+        GOBState.incX = 0 - ma_gobmovedistforwardback:GetText()
         SendChatMessage(GPS)
     end
 end
