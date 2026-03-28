@@ -57,9 +57,9 @@ function Return_enUS()
   return {
 --[[General]]
   --[[Tooltips]]
-    ["ma_IconHint"]                   = "|cffeda55fClick|r to open TrinityAdmin. |cffeda55fShift-Click|r to reload the user interface.",
+    ["ma_IconHint"]                   = "|cffeda55fClick|r to open GMAdmin. |cffeda55fShift-Click|r to reload the user interface.",
     ["tt_Default"]                    = "Move your cursor over an element to toggle the tooltip!",
-    ["tt_LanguageButton"]             = "Change the language and reload TrinityAdmin.",
+    ["tt_LanguageButton"]             = "Change the language and reload GMAdmin.",
   --[[Control Labels]]
     ["ma_LanguageButton"]             = "Change language",
     ["info_revision"]                 = "|cFF00FF00Trinity Revision:|r ",
@@ -68,7 +68,7 @@ function Return_enUS()
     ["info_maxonline"]                = "|cFF00FF00Maximum Online:|r ",
     ["info_uptime"]                   = "|cFF00FF00Uptime:|r ",
   --[[Other]]
-    ["slashcmds"]                     = { "/trinityadmin", "/ta" },
+    ["slashcmds"]                     = { "/gmadmin", "/ta" },
     ["lang"]                          = "English",
     ["realm"]                         = "|cFF00FF00Realm:|r "..GetCVar("realmName"), --do not change this line!
     ["char"]                          = "|cFF00FF00Char:|r "..UnitName("player"), --do not change this line!
@@ -87,7 +87,7 @@ function Return_enUS()
   --[[Name]]
     ["tabmenu_Main"]                  = "GM",
   --[[Tooltips]]
-    ["tt_MainButton"]                 = "Toggle TrinityAdmins Mainframe.",
+    ["tt_MainButton"]                 = "Toggle GMAdmin Mainframe.",
     ["tt_DisplayAccountLevel"]        = "Display your account level",
     ["tt_GMOnButton"]                 = "Activate your GM-mode.",
     ["tt_GMOffButton"]                = "Deactivate your GM-mode.",
@@ -599,7 +599,7 @@ function Return_enUS()
 
 --[[Log Tab]]
     ["tabmenu_log"]                   = "LOG",
-    ["tt_LogButton"]                  = "Show the log of all actions done with TrinityAdmin.",
+    ["tt_LogButton"]                  = "Show the log of all actions done with GMAdmin.",
   --[[Tooltips]]
   --[[Control Labels]]
   --[[Other]]
@@ -691,6 +691,32 @@ function Return_enUS()
   
   
   
+--[[Bots Tab]]
+  --[[Name]]
+    ["tabmenu_bots"]                    = "BOTS",
+    ["tt_BotsButton"]                   = "Toggle a window with bot management commands.",
+  --[[Tooltips]]
+    ["tt_BotsAttackButton"]             = "Commands your bots to attack your current target.",
+    ["tt_BotsRoleButton"]               = "Initialize bot with spec and gear for the given role at your level. [[Parameters: 1=Heal, 2=DPS, 3=Tank]]",
+    ["tt_BotsAddToGroupButton"]         = "Add bots of the specified role to your group (creates group if needed). [[Parameters: Role (1=Heal, 2=DPS, 3=Tank), Amount]]",
+    ["tt_BotAddButton"]                 = "Add bots of the specified role. [[Parameters: Role (1=Heal, 2=DPS, 3=Tank), Amount]]",
+    ["tt_BotsAggressiveOnButton"]       = "Enable aggressive mode for bots.",
+    ["tt_BotsAggressiveOffButton"]      = "Disable aggressive mode for bots.",
+    ["tt_BotsFollowOnButton"]           = "Make bots follow you.",
+    ["tt_BotsFollowOffButton"]          = "Stop bots from following you.",
+  --[[Control Labels]]
+    ["ma_BotsAttackButton"]             = "Attack Target",
+    ["ma_BotsAggressiveOnButton"]       = "Aggressive On",
+    ["ma_BotsAggressiveOffButton"]      = "Aggressive Off",
+    ["ma_BotsFollowOnButton"]           = "Follow On",
+    ["ma_BotsFollowOffButton"]          = "Follow Off",
+    ["ma_BotsRoleButton"]               = "Set Role",
+    ["ma_BotsAddToGroupButton"]         = "Add To Group",
+    ["ma_BotAddButton"]                 = "Add Bot",
+  --[[Other]]
+
+
+
 --[[Deprecated, but may be used again.]]  
     ["ma_LearnAllButton"]             = "All spells",
     ["ma_LearnCraftsButton"]          = "All professions and recipes",

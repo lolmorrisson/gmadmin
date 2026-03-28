@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -40,6 +40,7 @@ function MangAdmin:CreateFrames()
   self:CreateNpcSection()
   self:CreateGOSection()
   self:CreateWhoSection()
+  self:CreateBotsSection()
   
   
   --FrameLib:HandleGroup("bg", function(frame) frame:Hide() end)
@@ -55,5 +56,6 @@ function MangAdmin:CreateFrames()
   FrameLib:HandleGroup("popup", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("popup2", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("who", function(frame) frame:Hide() end)
+  FrameLib:HandleGroup("bots", function(frame) frame:Hide() end)
   ma_mm_revivebutton:Hide()
 end

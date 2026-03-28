@@ -303,6 +303,16 @@ function InitControls()
   MangAdmin:PrepareScript(ma_loadtablebutton      , nil                             , function() ReloadTable(UIDropDownMenu_GetSelectedValue(ma_reloadtabledropdown)) end)
   MangAdmin:PrepareScript(ma_loadscriptsbutton    , nil                             , function() ReloadScripts() end)
 
+--[[Bots Tab]]
+  MangAdmin:PrepareScript(ma_botsattackbutton       , Locale["tt_BotsAttackButton"]       , function() BotsAttack() end)
+  MangAdmin:PrepareScript(ma_botsaggressiveonbutton , Locale["tt_BotsAggressiveOnButton"] , function() BotsAggressiveOn() end)
+  MangAdmin:PrepareScript(ma_botsaggressiveoffbutton, Locale["tt_BotsAggressiveOffButton"], function() BotsAggressiveOff() end)
+  MangAdmin:PrepareScript(ma_botsfollowonbutton     , Locale["tt_BotsFollowOnButton"]    , function() BotsFollowOn() end)
+  MangAdmin:PrepareScript(ma_botsfollowoffbutton    , Locale["tt_BotsFollowOffButton"]   , function() BotsFollowOff() end)
+  MangAdmin:PrepareScript(ma_botsrolebutton         , Locale["tt_BotsRoleButton"]         , function() BotsSetRole(UIDropDownMenu_GetSelectedValue(ma_bots_roledropdown)) end)
+  MangAdmin:PrepareScript(ma_botsaddtogroupbutton   , Locale["tt_BotsAddToGroupButton"]   , function() BotsAddToGroup(UIDropDownMenu_GetSelectedValue(ma_bots_roledropdown), ma_bots_addgroupamounteditbox:GetText()) end)
+  MangAdmin:PrepareScript(ma_botaddbutton           , Locale["tt_BotAddButton"]           , function() BotAdd(UIDropDownMenu_GetSelectedValue(ma_bots_roledropdown), ma_bots_addamounteditbox:GetText()) end)
+
 --[[Log Tab]]
 --[[Who Tab]]
   MangAdmin:PrepareScript(ma_whofilterbotsbutton    , nil                             , function()

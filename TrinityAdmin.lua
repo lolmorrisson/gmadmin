@@ -1,4 +1,4 @@
--------------------------------------------------------------------------------------------------------------
+/-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -35,7 +35,7 @@ gettingGOBinfoinfo=0
 
 MAJOR_VERSION = "TrinityAdmin-4.3.4"
 MINOR_VERSION = "$Revision: 053 $"
-ROOT_PATH     = "Interface\\AddOns\\TrinityAdmin\\"
+ROOT_PATH     = "Interface\\AddOns\\GMAdmin\\"
 local cont = ""
 if not AceLibrary then error(MAJOR_VERSION .. " requires AceLibrary") end
 if not AceLibrary:IsNewVersion(MAJOR_VERSION, MINOR_VERSION) then return end
