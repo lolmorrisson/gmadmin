@@ -902,5 +902,40 @@ function MangAdmin:CreateTeleSection()
     },
     script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
+
+  -- Post-creation restyle: soften the heavy grid appearance
+  local lightFont = GameFontHighlight
+  local dimFont = GameFontDisable
+
+  local prefixes = {
+    { name = "ma_ContScrollBarEntry", count = 12 },
+    { name = "ma_ZoneScrollBarEntry", count = 12 },
+    { name = "ma_SubzoneScrollBarEntry", count = 12 },
+  }
+
+  for _, group in ipairs(prefixes) do
+    for i = 1, group.count do
+      local row = getglobal(group.name .. i)
+      if row then
+        row:SetNormalFontObject(lightFont)
+        row:SetHighlightFontObject(GameFontHighlight)
+        row:SetDisabledFontObject(dimFont)
+
+        local texName = group.name .. i .. "_texture"
+        local tex = getglobal(texName)
+        if tex then
+          tex:Hide()
+        end
+
+        local hltex = row._hltex
+        if not hltex then
+          hltex = row:CreateTexture(nil, "HIGHLIGHT")
+          hltex:SetTexture(1, 1, 1, 0.08)
+          hltex:SetAllPoints(row)
+          row._hltex = hltex
+        end
+      end
+    end
+  end
   
 end

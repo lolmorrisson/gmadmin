@@ -89,7 +89,7 @@ function TeleScrollUpdate()
     if zoneCount > 0 and lineplusoffset <= zoneCount then
       local teleobj = TeleTable[lineplusoffset]
       if MangAdmin.db.char.selectedZone == teleobj.name then
-        row:SetText("|cffff3333"..teleobj.name.."|r")
+        row:SetText("|cff21a4d2"..teleobj.name.."|r")
       else
         row:SetText(teleobj.name)
       end
