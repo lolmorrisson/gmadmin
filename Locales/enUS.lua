@@ -73,6 +73,7 @@ function Return_enUS()
     ["realm"]                         = "|cFF00FF00Realm:|r "..GetCVar("realmName"), --do not change this line!
     ["char"]                          = "|cFF00FF00Char:|r "..UnitName("player"), --do not change this line!
     ["guid"]                          = "|cFF00FF00Guid:|r ",
+    ["gmlevel"]                       = " |cFF00FF00GM Level:|r ",
     ["tickets"]                       = "|cFF00FF00Tickets:|r ",
     ["selectionerror1"]               = "Please select only yourself, another player or nothing!",
     ["selectionerror2"]               = "Please select only yourself or nothing!",

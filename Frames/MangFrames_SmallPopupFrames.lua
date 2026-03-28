@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -24,15 +24,11 @@
 
 function MangAdmin:CreateSmallPopupFrames()
   local transparency = {
-    bg = MangAdmin.db.account.style.transparency.backgrounds,
-    btn = MangAdmin.db.account.style.transparency.buttons,
-    frm = MangAdmin.db.account.style.transparency.frames
+    bg = TAConfig:GetTransparency("backgrounds"),
+    btn = TAConfig:GetTransparency("buttons"),
+    frm = TAConfig:GetTransparency("frames")
   }
-  local color = {
-    bg = MangAdmin.db.account.style.color.backgrounds,
-    btn = MangAdmin.db.account.style.color.buttons,
-    frm = MangAdmin.db.account.style.color.frames
-  }
+  local color = TAConfig:GetStyleColors()
   
   -- [[popup2 Frame]]
   FrameLib:BuildFrame({

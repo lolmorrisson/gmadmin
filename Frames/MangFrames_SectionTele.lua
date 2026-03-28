@@ -24,17 +24,11 @@
 
 function MangAdmin:CreateTeleSection()
   local transparency = {
-    bg = MangAdmin.db.account.style.transparency.backgrounds,
-    btn = MangAdmin.db.account.style.transparency.buttons,
-    frm = MangAdmin.db.account.style.transparency.frames
+    bg = TAConfig:GetTransparency("backgrounds"),
+    btn = TAConfig:GetTransparency("buttons"),
+    frm = TAConfig:GetTransparency("frames")
   }
-  local function n(v) v = tonumber(v) or 0; if v > 1 then return v/255 end; return v end
-  local rawBtn = MangAdmin.db.account.style.color.buttons
-  local color = {
-    bg = MangAdmin.db.account.style.color.backgrounds,
-    btn = { r = n(rawBtn.r), g = n(rawBtn.g), b = n(rawBtn.b) },
-    frm = MangAdmin.db.account.style.color.frames
-  }
+  local color = TAConfig:GetStyleColors()
   
   FrameLib:BuildFontString({
     name = "ma_teleconttext",

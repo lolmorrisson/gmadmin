@@ -17,12 +17,14 @@
 -- Subversion Repository: http://trinityadmin.googlecode.com/svn/
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
-function Announce(value)
+GMCommands = GMCommands or {}
+
+function GMCommands.Announce(value)
   MangAdmin:ChatMsg(".announce "..value)
   MangAdmin:LogAction("Announced message: "..value)
 end
 
-function Shutdown(value)
+function GMCommands.Shutdown(value)
   if value == "" then
     MangAdmin:ChatMsg(".server shutdown 0")
     MangAdmin:LogAction("Shut down server instantly.")
@@ -32,7 +34,7 @@ function Shutdown(value)
   end
 end
 
-function ReloadTable(tablename)
+function GMCommands.ReloadTable(tablename)
   if not (tablename == "") then
     MangAdmin:ChatMsg(".reload "..tablename)
     if tablename == "all" then
@@ -43,7 +45,13 @@ function ReloadTable(tablename)
   end
 end
 
-function ReloadScripts()
+function GMCommands.ReloadScripts()
   MangAdmin:ChatMsg(".reload smart_scripts")
   MangAdmin:LogAction("Reload Smart Scripts.")
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+Announce = GMCommands.Announce
+Shutdown = GMCommands.Shutdown
+ReloadTable = GMCommands.ReloadTable
+ReloadScripts = GMCommands.ReloadScripts

@@ -17,7 +17,10 @@
 -- Subversion Repository: http://trinityadmin.googlecode.com/svn/
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
-function ShowTicketTab()
+
+GMCommands = GMCommands or {}
+
+function GMCommands.ShowTicketTab()
   if TicketService and TicketService.ResetTicketList then
     TicketService:ResetTicketList()
     TicketService:SetActionButtonsEnabled(false)
@@ -35,7 +38,7 @@ function ShowTicketTab()
  --  RefreshTickets()
 end
 
-function RefreshOnlineTickets()
+function GMCommands.RefreshOnlineTickets()
     ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
     if TicketService and TicketService.SetRequestActive then
@@ -56,7 +59,7 @@ function RefreshOnlineTickets()
     
 end
 
-function RefreshTickets()
+function GMCommands.RefreshTickets()
 
     ma_ticketscrollframe:SetScript("OnVerticalScroll", InlineScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate()) end)
     ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
@@ -77,7 +80,7 @@ function RefreshTickets()
     getglobal("ma_showonlineticketsbutton"):Hide()
 end
 
-function ResetTickets()
+function GMCommands.ResetTickets()
     if TicketService and TicketService.ResetTicketList then
       TicketService:ResetTicketList()
       TicketService:SetRequestActive(true)
@@ -99,7 +102,7 @@ function ResetTickets()
     
 end
 
-function ShowTickets()
+function GMCommands.ShowTickets()
  InlineScrollUpdate()
 end
 
@@ -148,7 +151,7 @@ end]]
   end
 end]]
 
-function Ticket(value)
+function GMCommands.Ticket(value)
   local ticket = MangAdmin.db.account.tickets.selected
   if value == "delete" then
     MangAdmin:ChatMsg(".ticket close "..ma_ticketid:GetText())
@@ -193,7 +196,7 @@ end
 end]]
 
 
-function InlineScrollUpdate()
+function GMCommands.InlineScrollUpdate()
     MangAdmin:LogAction("Showing tickets.")
     local ticketCount = 0
     table.foreachi(MangAdmin.db.account.buffer.tickets, function() ticketCount = ticketCount + 1 end)
@@ -234,7 +237,7 @@ function InlineScrollUpdate()
 --MangAdmin.db.char.requests.ticket = false
 end
 
-function ReadTicket(tNumber, tChar)
+function GMCommands.ReadTicket(tNumber, tChar)
      if TicketService and TicketService.SetRequestActive then
        TicketService:SetRequestActive(false)
        TicketService:SetActionButtonsEnabled(true)
@@ -268,3 +271,13 @@ function ReadTicket(tNumber, tChar)
     --ma_ticketdetail:SetText("Hello")
 
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+ShowTicketTab = GMCommands.ShowTicketTab
+RefreshOnlineTickets = GMCommands.RefreshOnlineTickets
+RefreshTickets = GMCommands.RefreshTickets
+ResetTickets = GMCommands.ResetTickets
+ShowTickets = GMCommands.ShowTickets
+Ticket = GMCommands.Ticket
+InlineScrollUpdate = GMCommands.InlineScrollUpdate
+ReadTicket = GMCommands.ReadTicket

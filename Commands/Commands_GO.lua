@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -18,50 +18,50 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
+GMCommands = GMCommands or {}
 
-
-function OBJGo()
+function GMCommands.OBJGo()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     MangAdmin:ChatMsg(".go object "..obj)
     MangAdmin:LogAction("Go Object for player "..player..".")
 end
 
-function OBJAdd()
+function GMCommands.OBJAdd()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_idbutton:GetText()
     MangAdmin:ChatMsg(".gobject add "..obj)
     MangAdmin:LogAction("Object Add for player "..player..".")
 end
 
-function OBJMove()
+function GMCommands.OBJMove()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     MangAdmin:ChatMsg(".gobject move "..obj)
     MangAdmin:LogAction("Object Move for player "..player..".")
 end
 
-function OBJTurn()
+function GMCommands.OBJTurn()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     MangAdmin:ChatMsg(".gobject turn "..obj)
     MangAdmin:LogAction("Object Turn for player "..player..".")
 end
 
-function OBJDel()
+function GMCommands.OBJDel()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     MangAdmin:ChatMsg(".gobject delete "..obj)
     MangAdmin:LogAction("Object Delete for player "..player..".")
 end
 
-function OBJNear()
+function GMCommands.OBJNear()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".gobject near")
     MangAdmin:LogAction("Object Near for player "..player..".")
 end
 
-function OBJTarget()
+function GMCommands.OBJTarget()
 	if gettingGOBinfo == 0 and gettingGOBinfoinfo == 0 then
         gettingGOBinfo=1
         --ma_gobtargetinfo:SetText("|cffffffff")
@@ -76,26 +76,26 @@ function OBJTarget()
     end
 end
 
-function OBJActivate()
+function GMCommands.OBJActivate()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".gobject activate "..ma_Obj_guidbutton:GetText())
     MangAdmin:LogAction("Object "..ma_Obj_guidbutton:GetText().." activated for player "..player..".")
 end
 
-function OBJAddTemp()
+function GMCommands.OBJAddTemp()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_idbutton:GetText()
     MangAdmin:ChatMsg(".gobject add temp "..obj)
     MangAdmin:LogAction("Object Add(Temp) for player "..player..".")
 end
 
-function OBJInfo()
+function GMCommands.OBJInfo()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".gobject info")
     MangAdmin:LogAction("Object "..ma_Obj_guidbutton:GetText().." info obtained for player "..player..".")
 end
 
-function OBJSetPhase()
+function GMCommands.OBJSetPhase()
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     local phase = ma_gobsetphaseinput:GetText()
@@ -103,7 +103,7 @@ function OBJSetPhase()
     MangAdmin:LogAction("Object "..obj.." phase set to "..phase.." for player "..player..".")
 end
 
-function ShowGobModel()
+function GMCommands.ShowGobModel()
     local Scale = UIParent:GetEffectiveScale();
     local Hypotenuse = ( ( GetScreenWidth() * Scale ) ^ 2 + ( GetScreenHeight() * Scale ) ^ 2 ) ^ 0.5;
     local CoordRight = ( ma_gobjectmodel:GetRight() - ma_gobjectmodel:GetLeft() ) / Hypotenuse 
@@ -125,13 +125,13 @@ function ShowGobModel()
     end
 end
 
-function GobModelRotateLeft()
+function GMCommands.GobModelRotateLeft()
   ma_gobjectmodel.rotation = ma_gobjectmodel.rotation - 0.3
   ma_gobjectmodel:SetRotation(ma_gobjectmodel.rotation)
   PlaySound("igInventoryRotateCharacter")
 end
 
-function GobModelRotateRight()
+function GMCommands.GobModelRotateRight()
   ma_gobjectmodel.rotation = ma_gobjectmodel.rotation + 0.3
   ma_gobjectmodel:SetRotation(ma_gobjectmodel.rotation)
   PlaySound("igInventoryRotateCharacter")
@@ -139,7 +139,7 @@ end
 
 --ma_gobjectmodel:SetRotation((RotValSlider:GetValue() * Radian))
 
-function InitGobModelFrame()
+function GMCommands.InitGobModelFrame()
   ma_gobjectmodel:SetScript("OnUpdate", function() MangAdminModelOnUpdate(arg1) end)
   ma_gobjectmodel.rotation = 0.61
   ma_gobjectmodel:SetRotation(0.61)
@@ -147,14 +147,14 @@ function InitGobModelFrame()
   
 end  
 
-function GobModelZoomIn()
+function GMCommands.GobModelZoomIn()
     --ma_gobjectmodel:SetCamera(0)
     ma_gobjectmodel:SetModelScale(ma_gobjectmodel:GetModelScale() + .1)
     --ma_modelframe:SetPosition(1,ma_modelframe:GetModelScale()*3,0)
     --ma_modelframe:RefreshUnit()
 end
 
-function GobModelZoomOut()
+function GMCommands.GobModelZoomOut()
     --ma_gobjectmodel:SetCamera(1)
     --ma_gobjectmodel:RefreshUnit()
    -- ma_modelframe:SetCamera(2)
@@ -199,7 +199,7 @@ end
     end
 end ]]
 
-function CheckToggle(action)
+function GMCommands.CheckToggle(action)
     if action == "spawn" then
         ma_moveonmovecheck:SetChecked(false)
     elseif action == "move" then
@@ -222,7 +222,7 @@ end
     end
 end]]
 
-function DMUP()
+function GMCommands.DMUP()
     if cWorking == 0 then
         cWorking = 1
         incZ = ma_gobmovedistupdown:GetText()
@@ -230,7 +230,7 @@ function DMUP()
     end
 end
 
-function DMDown()
+function GMCommands.DMDown()
     if cWorking == 0 then
         cWorking = 1
         incZ = 0 - ma_gobmovedistupdown:GetText()
@@ -238,7 +238,7 @@ function DMDown()
     end
 end
 
-function DMLeft()
+function GMCommands.DMLeft()
     if cWorking == 0 then
         cWorking = 1
         incY = ma_gobmovedistleftright:GetText()
@@ -246,7 +246,7 @@ function DMLeft()
     end
 end
 
-function DMRight()
+function GMCommands.DMRight()
     if cWorking == 0 then
         cWorking = 1
         incY = 0 - ma_gobmovedistleftright:GetText()
@@ -254,14 +254,14 @@ function DMRight()
     end
 end
 
-function DMSS()
+function GMCommands.DMSS()
     if cWorking == 0 then
         cWorking = 1
         SendChatMessage(GPS)
     end
 end
 
-function DMSS2()
+function GMCommands.DMSS2()
         isChecked = ma_spawnonmovecheck:GetChecked()
         isChecked2 = ma_moveonmovecheck:GetChecked()
         if isChecked == 1 then  --AddonMove
@@ -276,7 +276,7 @@ function DMSS2()
         OBJTarget()
 end
 
-function DMFront()
+function GMCommands.DMFront()
     if cWorking == 0 then
         cWorking = 1
         incX = ma_gobmovedistforwardback:GetText()
@@ -284,10 +284,38 @@ function DMFront()
     end
 end
 
-function DMBack()
+function GMCommands.DMBack()
     if cWorking == 0 then
         cWorking = 1
         incX = 0 - ma_gobmovedistforwardback:GetText()
         SendChatMessage(GPS)
     end
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+OBJGo = GMCommands.OBJGo
+OBJAdd = GMCommands.OBJAdd
+OBJMove = GMCommands.OBJMove
+OBJTurn = GMCommands.OBJTurn
+OBJDel = GMCommands.OBJDel
+OBJNear = GMCommands.OBJNear
+OBJTarget = GMCommands.OBJTarget
+OBJActivate = GMCommands.OBJActivate
+OBJAddTemp = GMCommands.OBJAddTemp
+OBJInfo = GMCommands.OBJInfo
+OBJSetPhase = GMCommands.OBJSetPhase
+ShowGobModel = GMCommands.ShowGobModel
+GobModelRotateLeft = GMCommands.GobModelRotateLeft
+GobModelRotateRight = GMCommands.GobModelRotateRight
+InitGobModelFrame = GMCommands.InitGobModelFrame
+GobModelZoomIn = GMCommands.GobModelZoomIn
+GobModelZoomOut = GMCommands.GobModelZoomOut
+CheckToggle = GMCommands.CheckToggle
+DMUP = GMCommands.DMUP
+DMDown = GMCommands.DMDown
+DMLeft = GMCommands.DMLeft
+DMRight = GMCommands.DMRight
+DMSS = GMCommands.DMSS
+DMSS2 = GMCommands.DMSS2
+DMFront = GMCommands.DMFront
+DMBack = GMCommands.DMBack

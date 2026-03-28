@@ -23,36 +23,11 @@
 
 function MangAdmin:CreateMainSection()
   local transparency = {
-    bg = MangAdmin.db.account.style.transparency.backgrounds,
-    btn = MangAdmin.db.account.style.transparency.buttons,
-    frm = MangAdmin.db.account.style.transparency.frames
+    bg = TAConfig:GetTransparency("backgrounds"),
+    btn = TAConfig:GetTransparency("buttons"),
+    frm = TAConfig:GetTransparency("frames")
   }
-  local color = {
-    bg = MangAdmin.db.account.style.color.backgrounds,
-    btn = MangAdmin.db.account.style.color.buttons,
-    frm = MangAdmin.db.account.style.color.frames
-  }
-  
-  FrameLib:BuildButton({
-    name = "ma_displaylevelbutton",
-    group = "main",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_displaylevelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-      --file = "Interface\\Buttons\\UI-Panel-Button-Up"
-    },
-    size = {
-      width = 164,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -10
-    },
-    text = Locale["ma_displaylevelbutton"]
-  })
+  local color = TAConfig:GetStyleColors()
   
   FrameLib:BuildButton({
     name = "ma_gmonbutton",
@@ -1298,48 +1273,5 @@ function MangAdmin:CreateMainSection()
     },
     text = Locale["ma_teledelbutton"]
     })
-
-  -- Reflow the right-side command grid to fixed columns so labels don't overlap.
-  local function ReflowMainGridButton(frameName)
-    local frame = getglobal(frameName)
-    if frame then
-      local p, relTo, relP, x, y = frame:GetPoint(1)
-      if p then
-        local newX = x or 0
-        local newW = 86
-        -- Map each legacy column anchor to a fixed, spaced column.
-        if x >= 660 then
-          newX = 716
-          newW = 74
-        elseif x >= 578 then
-          newX = 619
-          newW = 92
-        elseif x >= 497 then
-          newX = 526
-          newW = 88
-        elseif x >= 415 then
-          newX = 433
-          newW = 88
-        else
-          newX = 340
-          newW = 88
-        end
-        frame:ClearAllPoints()
-        frame:SetPoint(p, relTo or frame:GetParent(), relP or p, newX, y or 0)
-        frame:SetWidth(newW)
-      end
-    end
-  end
-
-  local rightGridButtons = {
-    "ma_acctcreatebutton", "ma_acctdeletebutton", "ma_acctaddonbutton", "ma_acctgmlvlbutton", "ma_acctpasswdbutton", "ma_gmnotifybutton", "ma_teleaddbutton", "ma_teledelbutton",
-    "ma_castbutton", "ma_castbackbutton", "ma_castdistbutton", "ma_castselfbutton", "ma_casttargetbutton", "ma_listitembutton",
-    "ma_lookuptaxibutton", "ma_gotaxinodebutton", "ma_gotriggerbutton", "ma_goxybutton", "ma_goxyzbutton", "ma_gozonexybutton", "ma_lookupzonebutton",
-    "ma_petcreatebutton", "ma_petlearnbutton", "ma_petunlearnbutton", "ma_pettpbutton", "ma_gmclearbutton",
-    "ma_screenshotbutton", "ma_bankbutton", "ma_dismountbutton", "ma_setjail_a_button", "ma_setjail_h_button"
-  }
-  for _, frameName in ipairs(rightGridButtons) do
-    ReflowMainGridButton(frameName)
-  end
 
 end

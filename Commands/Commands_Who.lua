@@ -18,7 +18,9 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
-function WhoUpdate()
+GMCommands = GMCommands or {}
+
+function GMCommands.WhoUpdate()
     local whoTabVisible = ma_showwhobutton and ma_showwhobutton:IsVisible()
     if not whoTabVisible then
       if ma_whoscrollframe then
@@ -89,7 +91,7 @@ function WhoUpdate()
 --MangAdmin.db.char.requests.ticket = false
 end
 
-function WhoDetail(tAcc, tChar, tMap, tZone)
+function GMCommands.WhoDetail(tAcc, tChar, tMap, tZone)
 --     MangAdmin.db.char.requests.ticket = false
 --   MangAdmin:ChatMsg(tNumber)
 --     tNumber=string.gsub(tNumber, "00", "")
@@ -110,7 +112,7 @@ function WhoDetail(tAcc, tChar, tMap, tZone)
 --    local ticketdetail = MangAdmin.db.account.buffer.ticketsfull
 end
 
-function ResetWho()
+function GMCommands.ResetWho()
     if WhoService and WhoService.ResetBuffer then
       WhoService:ResetBuffer()
     else
@@ -121,7 +123,7 @@ function ResetWho()
     WhoUpdate()
 end
 
-function Who(value)
+function GMCommands.Who(value)
   if value == "delete" then
     MangAdmin:ChatMsg(".kick "..ma_who:GetText())
     MangAdmin:LogAction("Kicked: "..ma_who:GetText())
@@ -180,3 +182,9 @@ function Who(value)
 
 
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+WhoUpdate = GMCommands.WhoUpdate
+WhoDetail = GMCommands.WhoDetail
+ResetWho = GMCommands.ResetWho
+Who = GMCommands.Who

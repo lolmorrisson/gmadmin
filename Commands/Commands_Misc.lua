@@ -1,4 +1,4 @@
-﻿-------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
 -- TrinityAdmin is a derivative of MangAdmin.
@@ -17,7 +17,9 @@
 -- Subversion Repository: http://trinityadmin.googlecode.com/svn/
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
-function ApplyStyleChanges()
+GMCommands = GMCommands or {}
+
+function GMCommands.ApplyStyleChanges()
   if MangAdmin.db.account.style.color.buffer.backgrounds then
     MangAdmin.db.account.style.color.backgrounds = MangAdmin.db.account.style.color.buffer.backgrounds
   end
@@ -62,7 +64,7 @@ function ApplyStyleChanges()
   ReloadUI()
 end
 
-function ShowColorPicker(t)
+function GMCommands.ShowColorPicker(t)
   if t == "bg" then
     local r,g,b
     if MangAdmin.db.account.style.color.buffer.backgrounds then
@@ -168,9 +170,14 @@ function ShowColorPicker(t)
   ColorPickerFrame:Show()
 end
 
-function ChangeWeather(status)
+function GMCommands.ChangeWeather(status)
   if not (status == "") then
     MangAdmin:ChatMsg(".wchange "..status)
     MangAdmin:LogAction("Changed weather ("..status..").")
   end
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+ApplyStyleChanges = GMCommands.ApplyStyleChanges
+ShowColorPicker = GMCommands.ShowColorPicker
+ChangeWeather = GMCommands.ChangeWeather

@@ -1,29 +1,31 @@
-function BotsAggressiveOn()
+GMCommands = GMCommands or {}
+
+function GMCommands.BotsAggressiveOn()
   MangAdmin:ChatMsg(".bots aggressive 1")
   MangAdmin:LogAction("Enabled aggressive mode for bots.")
 end
 
-function BotsAggressiveOff()
+function GMCommands.BotsAggressiveOff()
   MangAdmin:ChatMsg(".bots aggressive 0")
   MangAdmin:LogAction("Disabled aggressive mode for bots.")
 end
 
-function BotsFollowOn()
+function GMCommands.BotsFollowOn()
   MangAdmin:ChatMsg(".bots follow 1")
   MangAdmin:LogAction("Enabled bot follow mode.")
 end
 
-function BotsFollowOff()
+function GMCommands.BotsFollowOff()
   MangAdmin:ChatMsg(".bots follow 0")
   MangAdmin:LogAction("Disabled bot follow mode.")
 end
 
-function BotsAttack()
+function GMCommands.BotsAttack()
   MangAdmin:ChatMsg(".bots attack")
   MangAdmin:LogAction("Commanded bots to attack current target.")
 end
 
-function BotsSetRole(role)
+function GMCommands.BotsSetRole(role)
   if role == "" then
     MangAdmin:Print("Please enter a role: 1=Heal, 2=DPS, 3=Tank")
     return
@@ -32,7 +34,7 @@ function BotsSetRole(role)
   MangAdmin:LogAction("Set bot role to "..role..".")
 end
 
-function BotsAddToGroup(role, amount)
+function GMCommands.BotsAddToGroup(role, amount)
   if role == "" or amount == "" then
     MangAdmin:Print("Please enter both a role (1=Heal, 2=DPS, 3=Tank) and an amount.")
     return
@@ -41,7 +43,7 @@ function BotsAddToGroup(role, amount)
   MangAdmin:LogAction("Added "..amount.." bots of role "..role.." to group.")
 end
 
-function BotAdd(role, amount)
+function GMCommands.BotAdd(role, amount)
   if role == "" or amount == "" then
     MangAdmin:Print("Please enter both a role (1=Heal, 2=DPS, 3=Tank) and an amount.")
     return
@@ -49,3 +51,13 @@ function BotAdd(role, amount)
   MangAdmin:ChatMsg(".bot add "..role.." "..amount)
   MangAdmin:LogAction("Added "..amount.." bot(s) of role "..role..".")
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+BotsAggressiveOn = GMCommands.BotsAggressiveOn
+BotsAggressiveOff = GMCommands.BotsAggressiveOff
+BotsFollowOn = GMCommands.BotsFollowOn
+BotsFollowOff = GMCommands.BotsFollowOff
+BotsAttack = GMCommands.BotsAttack
+BotsSetRole = GMCommands.BotsSetRole
+BotsAddToGroup = GMCommands.BotsAddToGroup
+BotAdd = GMCommands.BotAdd

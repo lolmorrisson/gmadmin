@@ -21,6 +21,21 @@ end
 function ServerService:Initialize()
   if not ChatBridge or not ChatBridge.Register then return end
 
+  ChatBridge:Register("account_level", {
+    patterns = {
+      "[Yy]our account.-level.-:%s*(%d+)",
+      "[Ss]ecurity level.-:%s*(%d+)",
+      "[Aa]ccount level.-:%s*(%d+)",
+    },
+    handler = function(text, frame, level)
+      if ma_top2text and Locale then
+        ma_top2text:SetText(Locale["realm"]..Locale["gmlevel"]..level)
+      end
+      return true, shouldSuppress()
+    end,
+    priority = 39,
+  })
+
   ChatBridge:Register("server_revision", {
     patterns = { "TrinityCore Rev: (%d+)" },
     handler = function(text, frame, revision)

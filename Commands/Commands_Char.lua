@@ -18,19 +18,21 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
-function ModelRotateLeft()
+GMCommands = GMCommands or {}
+
+function GMCommands.ModelRotateLeft()
   ma_modelframe.rotation = ma_modelframe.rotation - 0.03
   ma_modelframe:SetRotation(ma_modelframe.rotation)
   PlaySound("igInventoryRotateCharacter")
 end
 
-function ModelRotateRight()
+function GMCommands.ModelRotateRight()
   ma_modelframe.rotation = ma_modelframe.rotation + 0.03
   ma_modelframe:SetRotation(ma_modelframe.rotation)
   PlaySound("igInventoryRotateCharacter")
 end
 
-function InitModelFrame()
+function GMCommands.InitModelFrame()
   ma_modelframe:SetScript("OnUpdate", function(self, elapsed) MangAdminModelOnUpdate(self, elapsed) end)
   ma_modelframe.rotation = 0.61;
   ma_modelframe:SetRotation(ma_modelframe.rotation)
@@ -38,7 +40,7 @@ function InitModelFrame()
   
 end
 
-function MangAdminModelOnUpdate(self, elapsedTime)
+function GMCommands.MangAdminModelOnUpdate(self, elapsedTime)
   if ( ma_modelrotatelbutton:GetButtonState() == "PUSHED" ) then
     self.rotation = self.rotation + (elapsedTime * 2 * PI * ROTATIONS_PER_SECOND)
     if ( self.rotation < 0 ) then
@@ -55,7 +57,7 @@ function MangAdminModelOnUpdate(self, elapsedTime)
   end
 end
 
-function ModelChanged()
+function GMCommands.ModelChanged()
   if not MangAdmin:Selection("none") then
     ma_modelframe:SetUnit("target")
   else
@@ -64,7 +66,7 @@ function ModelChanged()
   ma_modelframe:RefreshUnit()
 end
 
-function RevivePlayer()
+function GMCommands.RevivePlayer()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".revive")
@@ -74,7 +76,7 @@ function RevivePlayer()
   end
 end
 
-function SavePlayer()
+function GMCommands.SavePlayer()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".save")
@@ -84,7 +86,7 @@ function SavePlayer()
   end
 end
 
-function KickPlayer()
+function GMCommands.KickPlayer()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".kick")
@@ -94,7 +96,7 @@ function KickPlayer()
   end
 end
 
-function Cooldown()
+function GMCommands.Cooldown()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".cooldown")
@@ -104,13 +106,13 @@ function Cooldown()
   end
 end
 
-function ShowGUID()
+function GMCommands.ShowGUID()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".guid")
     MangAdmin:LogAction("Got GUID for player "..player..".")
 end
 
-function Pinfo()
+function GMCommands.Pinfo()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".pinfo")
@@ -120,13 +122,13 @@ function Pinfo()
   end
 end
 
-function Distance()
+function GMCommands.Distance()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".distance")
     MangAdmin:LogAction("Got distance to player "..player..".")
 end
 
-function Recall()
+function GMCommands.Recall()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".recall")
@@ -136,13 +138,13 @@ function Recall()
   end
 end
 
-function Demorph()
+function GMCommands.Demorph()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".demorph")
     MangAdmin:LogAction("Demorphed player "..player..".")
 end
 
-function ToggleMapsChar(value)
+function GMCommands.ToggleMapsChar(value)
   MangAdmin:ChatMsg(".explorecheat "..value)
   if value == 1 then
     MangAdmin:LogAction("Revealed all maps for selected player.")
@@ -151,7 +153,7 @@ function ToggleMapsChar(value)
   end
 end
 
-function GPS()
+function GMCommands.GPS()
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".gps")
@@ -161,7 +163,7 @@ function GPS()
   end
 end
 
-function LearnSpell(value, state)
+function GMCommands.LearnSpell(value, state)
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     local class = UnitClass("target") or UnitClass("player")
@@ -202,7 +204,7 @@ function LearnSpell(value, state)
   end
 end
 
-function Modify(case, value) 
+function GMCommands.Modify(case, value) 
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     if case == "money" then
@@ -274,7 +276,7 @@ function Modify(case, value)
   end
 end
 
-function Reset(value)
+function GMCommands.Reset(value)
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".reset "..value)
@@ -285,7 +287,7 @@ function Reset(value)
 end
 
   -- LEARN LANG
-function LearnLangDropDownInitialize()
+function GMCommands.LearnLangDropDownInitialize()
     local level = 1
     local info = UIDropDownMenu_CreateInfo()
     local buttons = {
@@ -318,7 +320,7 @@ function LearnLangDropDownInitialize()
 end  
 
   -- MODIFY
-function ModifyDropDownInitialize()
+function GMCommands.ModifyDropDownInitialize()
     local level = 1
     local info = UIDropDownMenu_CreateInfo()
     local buttons = {
@@ -357,7 +359,7 @@ function ModifyDropDownInitialize()
 end  
 
   -- RESET
-function ResetDropDownInitialize()
+function GMCommands.ResetDropDownInitialize()
     local level = 1
     local info = UIDropDownMenu_CreateInfo()
     local buttons = {
@@ -382,14 +384,14 @@ function ResetDropDownInitialize()
     UIDropDownMenu_SetSelectedValue(ma_resetdropdown, "talents")
 end  
 
-function CharModelZoomIn()
+function GMCommands.CharModelZoomIn()
     ma_modelframe:SetCamera(0)
     --ma_modelframe:SetModelScale(ma_modelframe:GetModelScale() + .1)
     --ma_modelframe:SetPosition(1,ma_modelframe:GetModelScale()*3,0)
     --ma_modelframe:RefreshUnit()
 end
 
-function CharModelZoomOut()
+function GMCommands.CharModelZoomOut()
     ma_modelframe:SetCamera(1)
     ma_modelframe:RefreshUnit()
    -- ma_modelframe:SetCamera(2)
@@ -398,97 +400,97 @@ function CharModelZoomOut()
     --ma_modelframe:RefreshUnit()
 end
 
-function CharBindSight()
+function GMCommands.CharBindSight()
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".bindsight")
     MangAdmin:LogAction("Sight bound to "..cname)
 end
 
-function CharUnBindSight()
+function GMCommands.CharUnBindSight()
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".unbindsight")
     MangAdmin:LogAction("Sight unbound to "..cname)
 end
 
-function CharRename() 
+function GMCommands.CharRename() 
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".character rename")
     MangAdmin:LogAction("Forced rename of "..cname)
 end
 
-function CharCustomize()
+function GMCommands.CharCustomize()
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".character customize")
     MangAdmin:LogAction("Forced customization of "..cname)
 end
 
-function CharChangeRace()
+function GMCommands.CharChangeRace()
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".character changerace")
     MangAdmin:LogAction("Forced race change of "..cname)
 end
 
-function CharChangeFaction()
+function GMCommands.CharChangeFaction()
     local cname = ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".character changefaction")
     MangAdmin:LogAction("Forced faction change of "..cname)
 end
 
-function CharCombatStop()
+function GMCommands.CharCombatStop()
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".combatstop")
     MangAdmin:LogAction("Forced combat stop on "..player)
 end
 
-function CharMaxSkill() 
+function GMCommands.CharMaxSkill() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".maxskill")
     MangAdmin:LogAction("Set player MaxSkill for "..player)
 end
 
-function CharFreeze() 
+function GMCommands.CharFreeze() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".freeze")
     MangAdmin:LogAction("Set Freeze for "..player)
 end
 
-function CharUnFreeze() 
+function GMCommands.CharUnFreeze() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".unfreeze")
     MangAdmin:LogAction("UnFroze "..player)
 end
 
-function CharListFreeze() 
+function GMCommands.CharListFreeze() 
     MangAdmin:ChatMsg(".listfreeze")
     MangAdmin:LogAction("Listed Frozen players")
 end
 
-function CharPossess() 
+function GMCommands.CharPossess() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".possess")
     MangAdmin:LogAction("Possessed "..player)
 end
 
-function CharUnPossess() 
+function GMCommands.CharUnPossess() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".unpossess")
     MangAdmin:LogAction("UnPossessed "..player)
 end
 
-function CharRecall() 
+function GMCommands.CharRecall() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".recall")
     MangAdmin:LogAction("Recalled "..player)
 end
 
-function CharRepair() 
+function GMCommands.CharRepair() 
     local player = UnitName("target") or UnitName("player")
     MangAdmin:ChatMsg(".repairitems")
     MangAdmin:LogAction("Repaired  "..player.."'s items")
 end
 
 --[[CHAR2 TAB Copy Over]]
-function BanButton()
+function GMCommands.BanButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".ban "..cname)
@@ -496,7 +498,7 @@ function BanButton()
 
 end
 
-function GoNameButton()
+function GMCommands.GoNameButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".appear "..cname)
@@ -504,7 +506,7 @@ function GoNameButton()
 
 end
 
-function CreateGuildButton()
+function GMCommands.CreateGuildButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".guild create "..cname)
@@ -512,7 +514,7 @@ function CreateGuildButton()
 
 end
 
-function BanInfoButton()
+function GMCommands.BanInfoButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".baninfo "..cname)
@@ -520,7 +522,7 @@ function BanInfoButton()
 
 end
 
-function GroupGoButton()
+function GMCommands.GroupGoButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".groupsummon "..cname)
@@ -528,7 +530,7 @@ function GroupGoButton()
 
 end
 
-function GuildInviteButton()
+function GMCommands.GuildInviteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".guild invite "..cname)
@@ -536,7 +538,7 @@ function GuildInviteButton()
 
 end
 
-function BanlistButton()
+function GMCommands.BanlistButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".banlist "..cname)
@@ -544,7 +546,7 @@ function BanlistButton()
 
 end
 
-function NameGoButton()
+function GMCommands.NameGoButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".summon "..cname)
@@ -552,7 +554,7 @@ function NameGoButton()
 
 end
 
-function GuildRankButton()
+function GMCommands.GuildRankButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".guild rank "..cname)
@@ -560,7 +562,7 @@ function GuildRankButton()
 
 end
 
-function TeleGroupButton()
+function GMCommands.TeleGroupButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".tele group "..cname)
@@ -568,7 +570,7 @@ function TeleGroupButton()
 
 end
 
-function UnBanButton()
+function GMCommands.UnBanButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".unban "..cname)
@@ -576,7 +578,7 @@ function UnBanButton()
 
 end
 
-function GuildDeleteButton()
+function GMCommands.GuildDeleteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".guild delete "..cname)
@@ -584,7 +586,7 @@ function GuildDeleteButton()
 
 end
 
-function GuildUninviteButton()
+function GMCommands.GuildUninviteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".guild uninvite "..cname)
@@ -592,7 +594,7 @@ function GuildUninviteButton()
 
 end
 
-function TeleNameButton()
+function GMCommands.TeleNameButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
     self:ChatMsg(".tele name "..cname)
@@ -600,7 +602,7 @@ function TeleNameButton()
 
 end
 
-function MuteButton()
+function GMCommands.MuteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".mute "..cname)
@@ -608,7 +610,7 @@ function MuteButton()
 
 end
 
-function CharMorphButton()
+function GMCommands.CharMorphButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".modify morph "..cname)
@@ -616,7 +618,7 @@ function CharMorphButton()
 
 end
 
-function CharAuraButton()
+function GMCommands.CharAuraButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".aura "..cname)
@@ -624,7 +626,7 @@ function CharAuraButton()
 
 end
 
-function CharUnAuraButton()
+function GMCommands.CharUnAuraButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".unaura "..cname)
@@ -632,14 +634,14 @@ function CharUnAuraButton()
 
 end
 
-function JailA()
+function GMCommands.JailA()
     cname=ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".tele name "..cname.." ma_AllianceJail")
     MangAdmin:LogAction("Jailed player "..cname..".")
     MangAdmin:ChatMsg(".notify "..cname.." has been found guilty and jailed.")
 end
 
-function JailH()
+function GMCommands.JailH()
     cname=ma_charactertarget:GetText()
     --self:ChatMsg("Selected "..cname)
     MangAdmin:ChatMsg(".tele name "..cname.." ma_HordeJail")
@@ -647,14 +649,14 @@ function JailH()
     MangAdmin:ChatMsg(".notify "..cname.." has been found guilty and jailed.")
 end
 
-function UnJail()
+function GMCommands.UnJail()
     cname=ma_charactertarget:GetText()
     MangAdmin:ChatMsg(".recall "..cname)
     MangAdmin:LogAction("UnJailed player "..cname..".")
     MangAdmin:ChatMsg(".notify "..cname.." has been pardoned and released from jail.")
 end
 
-function UnMuteButton()
+function GMCommands.UnMuteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".unmute "..cname)
@@ -662,7 +664,7 @@ function UnMuteButton()
 
 end
 
-function QuestAddButton()
+function GMCommands.QuestAddButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".quest add "..cname)
@@ -670,7 +672,7 @@ function QuestAddButton()
 
 end
 
-function QuestCompleteButton()
+function GMCommands.QuestCompleteButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".quest complete "..cname)
@@ -678,7 +680,7 @@ function QuestCompleteButton()
 
 end
 
-function QuestRemoveButton()
+function GMCommands.QuestRemoveButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".quest remove "..cname)
@@ -686,7 +688,7 @@ function QuestRemoveButton()
 
 end
 
-function DamageButton ()
+function GMCommands.DamageButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".damage "..cname)
@@ -694,30 +696,101 @@ function DamageButton ()
 
 end
 
-function HideAreaButton()
+function GMCommands.HideAreaButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".hidearea "..cname)
   MangAdmin:LogAction(".hidearea "..cname..".")
 end
 
-function ShowAreaButton()
+function GMCommands.ShowAreaButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".showarea "..cname)
   MangAdmin:LogAction(".showarea "..cname..".")
 end
 
-function HonorAddButton()
+function GMCommands.HonorAddButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".honor add "..cname)
   MangAdmin:LogAction(".honor add "..cname..".")
 end
 
-function HonorUpdateButton()
+function GMCommands.HonorUpdateButton()
   local cname = ma_charactertarget:GetText()
   local npccname = ma_npccharactertarget:GetText()
   MangAdmin:ChatMsg(".honor update ")
   MangAdmin:LogAction(".honor update.")
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+ModelRotateLeft = GMCommands.ModelRotateLeft
+ModelRotateRight = GMCommands.ModelRotateRight
+InitModelFrame = GMCommands.InitModelFrame
+MangAdminModelOnUpdate = GMCommands.MangAdminModelOnUpdate
+ModelChanged = GMCommands.ModelChanged
+RevivePlayer = GMCommands.RevivePlayer
+SavePlayer = GMCommands.SavePlayer
+KickPlayer = GMCommands.KickPlayer
+Cooldown = GMCommands.Cooldown
+ShowGUID = GMCommands.ShowGUID
+Pinfo = GMCommands.Pinfo
+Distance = GMCommands.Distance
+Recall = GMCommands.Recall
+Demorph = GMCommands.Demorph
+ToggleMapsChar = GMCommands.ToggleMapsChar
+GPS = GMCommands.GPS
+LearnSpell = GMCommands.LearnSpell
+Modify = GMCommands.Modify
+Reset = GMCommands.Reset
+LearnLangDropDownInitialize = GMCommands.LearnLangDropDownInitialize
+ModifyDropDownInitialize = GMCommands.ModifyDropDownInitialize
+ResetDropDownInitialize = GMCommands.ResetDropDownInitialize
+CharModelZoomIn = GMCommands.CharModelZoomIn
+CharModelZoomOut = GMCommands.CharModelZoomOut
+CharBindSight = GMCommands.CharBindSight
+CharUnBindSight = GMCommands.CharUnBindSight
+CharRename = GMCommands.CharRename
+CharCustomize = GMCommands.CharCustomize
+CharChangeRace = GMCommands.CharChangeRace
+CharChangeFaction = GMCommands.CharChangeFaction
+CharCombatStop = GMCommands.CharCombatStop
+CharMaxSkill = GMCommands.CharMaxSkill
+CharFreeze = GMCommands.CharFreeze
+CharUnFreeze = GMCommands.CharUnFreeze
+CharListFreeze = GMCommands.CharListFreeze
+CharPossess = GMCommands.CharPossess
+CharUnPossess = GMCommands.CharUnPossess
+CharRecall = GMCommands.CharRecall
+CharRepair = GMCommands.CharRepair
+BanButton = GMCommands.BanButton
+GoNameButton = GMCommands.GoNameButton
+CreateGuildButton = GMCommands.CreateGuildButton
+BanInfoButton = GMCommands.BanInfoButton
+GroupGoButton = GMCommands.GroupGoButton
+GuildInviteButton = GMCommands.GuildInviteButton
+BanlistButton = GMCommands.BanlistButton
+NameGoButton = GMCommands.NameGoButton
+GuildRankButton = GMCommands.GuildRankButton
+TeleGroupButton = GMCommands.TeleGroupButton
+UnBanButton = GMCommands.UnBanButton
+GuildDeleteButton = GMCommands.GuildDeleteButton
+GuildUninviteButton = GMCommands.GuildUninviteButton
+TeleNameButton = GMCommands.TeleNameButton
+MuteButton = GMCommands.MuteButton
+CharMorphButton = GMCommands.CharMorphButton
+CharAuraButton = GMCommands.CharAuraButton
+CharUnAuraButton = GMCommands.CharUnAuraButton
+JailA = GMCommands.JailA
+JailH = GMCommands.JailH
+UnJail = GMCommands.UnJail
+UnMuteButton = GMCommands.UnMuteButton
+QuestAddButton = GMCommands.QuestAddButton
+QuestCompleteButton = GMCommands.QuestCompleteButton
+QuestRemoveButton = GMCommands.QuestRemoveButton
+DamageButton = GMCommands.DamageButton
+HideAreaButton = GMCommands.HideAreaButton
+ShowAreaButton = GMCommands.ShowAreaButton
+HonorAddButton = GMCommands.HonorAddButton
+HonorUpdateButton = GMCommands.HonorUpdateButton

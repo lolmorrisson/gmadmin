@@ -23,7 +23,6 @@
 
 function InitControls()
 --[[GM Tab]]
-  MangAdmin:PrepareScript(ma_displaylevelbutton   , Locale["tt_DisplayAccountLvl"]  , function() DisplayAccountLevel() end)
   MangAdmin:PrepareScript(ma_gmonbutton           , Locale["tt_GMOnButton"]         , function() ToggleGMMode("on") end)
   MangAdmin:PrepareScript(ma_gmoffbutton          , Locale["tt_GMOffButton"]        , function() ToggleGMMode("off") end)
   MangAdmin:PrepareScript(ma_flyonbutton          , Locale["tt_FlyOnButton"]        , function() ToggleFlyMode("on") end)

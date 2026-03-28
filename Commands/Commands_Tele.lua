@@ -18,10 +18,12 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
+GMCommands = GMCommands or {}
+
 local ROW_COUNT = 12
 local ROW_HEIGHT = 16
 
-function SelectCont(selectedCont)
+function GMCommands.SelectCont(selectedCont)
   if TeleService and TeleService.SetSelectedCont then
     TeleService:SetSelectedCont(selectedCont)
   else
@@ -33,7 +35,7 @@ function SelectCont(selectedCont)
   SubzoneScrollUpdate()
 end
 
-function TeleScrollUpdate()
+function GMCommands.TeleScrollUpdate()
   if not ma_ZoneScrollBar then return end
 
   local selectedCont = cont
@@ -115,7 +117,7 @@ function TeleScrollUpdate()
   end
 end
 
-function SubzoneScrollUpdate()
+function GMCommands.SubzoneScrollUpdate()
   if not ma_SubzoneScrollBar then return end
 
   local selectedCont = cont
@@ -180,3 +182,8 @@ function SubzoneScrollUpdate()
     end
   end
 end
+
+-- Global aliases for backwards compatibility with FunctionInit.lua
+SelectCont = GMCommands.SelectCont
+TeleScrollUpdate = GMCommands.TeleScrollUpdate
+SubzoneScrollUpdate = GMCommands.SubzoneScrollUpdate
