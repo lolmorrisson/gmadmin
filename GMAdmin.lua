@@ -442,9 +442,8 @@ end
 -------------------------------------------------------------------------------------------------------------
 -- Chat message hook (AddMessage)
 --
--- The ChatBridge router handles all known server message patterns via
--- registered handlers in Services/. Only ticket body continuation and
--- the final pass-through remain here.
+-- ChatBridge handles all server message patterns via Services/.
+-- Only ticket body continuation (multi-line stateful) remains here.
 -------------------------------------------------------------------------------------------------------------
 function MangAdmin:AddMessage(frame, text, r, g, b, id)
   if ChatBridge and ChatBridge.Route then
@@ -458,95 +457,53 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
     end
   end
 
-  local catchedSth = false
-  local output = MangAdmin.db.account.style.showchat
-  local isPrimaryChatFrame = (frame == DEFAULT_CHAT_FRAME)
+  local isPrimary = (frame == DEFAULT_CHAT_FRAME)
     or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
 
-  local parseAsServerMessage = isPrimaryChatFrame and ((id == 1) or false)
-  if isPrimaryChatFrame and not parseAsServerMessage then
-    if string.find(text, "[Ee]mucoach rev") or
-       string.find(text, "[Aa]ctive connections:") or
-       string.find(text, "[Ss]erver uptime:") or
-       string.find(text, "[Uu]pdate time diff:") or
-       string.find(text, "[Dd]ev [Ii]nfo") or
-       string.find(text, "[Cc]haracters [Oo]nline") or
-       string.find(text, "[Mm]ap:%s*.-[Aa]rea:%s*.-[Zz]one:%s*.-[Pp]hase:%s*%d+") or
-       string.find(text, "=====") then
-      parseAsServerMessage = true
-    end
-  end
-  if isPrimaryChatFrame and not parseAsServerMessage then
-    if self.db.char.requests.toggle then
-      parseAsServerMessage = true
-    end
-  end
-  if isPrimaryChatFrame and not parseAsServerMessage then
-    for _ in string.gmatch(text, Strings["ma_GmatchWho"]) do parseAsServerMessage = true; break end
-    if not parseAsServerMessage then
-      for _ in string.gmatch(text, Strings["ma_GmatchAccountInfo"]) do parseAsServerMessage = true; break end
-    end
-    if not parseAsServerMessage then
-      for _ in string.gmatch(text, Strings["ma_GmatchAccountInfo2"]) do parseAsServerMessage = true; break end
-    end
-    if not parseAsServerMessage then
-      for _ in string.gmatch(text, Strings["ma_GmatchOnlinePlayers"]) do parseAsServerMessage = true; break end
-    end
-    if not parseAsServerMessage then
-      for _ in string.gmatch(text, Strings["ma_GmatchRevision"]) do parseAsServerMessage = true; break end
-    end
+  if isPrimary and self.db.char.requests.toggle and not ma_popupframe:IsVisible() then
+    self.db.char.requests.toggle = false
   end
 
-  if parseAsServerMessage then
-    if self.db.char.requests.toggle and not ma_popupframe:IsVisible() then
-      self.db.char.requests.toggle = false
-    end
-
-    -- Ticket body continuation (multi-line stateful, not easily migrated to single-pattern ChatBridge)
-    if MangAdmin.db.account.buffer.ticketread == true then
-      for msg in string.gmatch(text, "(.*)]|r") do
-        local object = MangAdmin.db.account.buffer.ticketsfull[1]
-        local t_msg = object["tMsg"]
-        t_msg = t_msg.." ".."|cffffffff"..msg
-        table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
-        table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = t_msg})
-        MangAdmin.db.account.buffer.ticketread = false
+  if isPrimary and self.db.account.buffer.ticketread == true then
+    local caught = false
+    for msg in string.gmatch(text, "(.*)]|r") do
+      local object = self.db.account.buffer.ticketsfull and self.db.account.buffer.ticketsfull[1]
+      if object then
+        local t_msg = object["tMsg"].." |cffffffff"..msg
+        table.remove(self.db.account.buffer.ticketsfull, 1)
+        table.insert(self.db.account.buffer.ticketsfull, {tMsg = t_msg})
+        self.db.account.buffer.ticketread = false
         ma_ticketdetail:SetText("|cffffffff"..t_msg)
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
-      end
-      for msg in string.gmatch(text, "(.*)") do
-        local object = MangAdmin.db.account.buffer.ticketsfull[1]
-        local t_msg = object["tMsg"]
-        t_msg = t_msg.." ".."|cffffffff"..msg
-        table.remove(MangAdmin.db.account.buffer.ticketsfull, 1)
-        table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = t_msg})
-        catchedSth = true
-        output = MangAdmin.db.account.style.showchat
+        caught = true
       end
     end
-
-    if catchedSth then
-      if output == false then
-        -- suppress
-      elseif output == true then
+    for msg in string.gmatch(text, "(.*)") do
+      local object = self.db.account.buffer.ticketsfull and self.db.account.buffer.ticketsfull[1]
+      if object then
+        local t_msg = object["tMsg"].." |cffffffff"..msg
+        table.remove(self.db.account.buffer.ticketsfull, 1)
+        table.insert(self.db.account.buffer.ticketsfull, {tMsg = t_msg})
+        caught = true
+      end
+    end
+    if caught then
+      if self.db.account.style.showchat then
         text = MangLinkifier_Decompose(text)
         self.hooks[frame].AddMessage(frame, text, r, g, b, id)
       end
-    else
-      text = MangLinkifier_Decompose(text)
-      self.hooks[frame].AddMessage(frame, text, r, g, b, id)
+      return
     end
-  else
-    text = MangLinkifier_Decompose(text)
-    self.hooks[frame].AddMessage(frame, text, r, g, b, id)
   end
+
+  text = MangLinkifier_Decompose(text)
+  self.hooks[frame].AddMessage(frame, text, r, g, b, id)
 end
 
 -------------------------------------------------------------------------------------------------------------
 -- PrepareScript - wires button actions and tooltips
 -------------------------------------------------------------------------------------------------------------
 function MangAdmin:PrepareScript(object, text, script)
+  if not object then return end
   local function WrapLegacyScript(handler)
     if type(handler) ~= "function" then return handler end
     return function(self, ...)
