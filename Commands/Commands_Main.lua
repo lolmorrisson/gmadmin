@@ -27,13 +27,9 @@ function GMCommands.ToggleGMMode(value)
 end
 
 function GMCommands.ToggleFlyMode(value)
-  --if self:Selection("player") or self:Selection("self") or self:Selection("none") then
-    local player = UnitName("target") or UnitName("player")
-    MangAdmin:ChatMsg(".gm fly "..value)
-    MangAdmin:LogAction("Turned Fly-mode "..value.." for "..player..".")
-  --[[else
-    self:Print(Locale["selectionerror1"])
-  end]]
+  local player = UnitName("target") or UnitName("player")
+  MangAdmin:ChatMsg(".gm fly "..value)
+  MangAdmin:LogAction("Turned Fly-mode "..value.." for "..player..".")
 end
 
 function GMCommands.ToggleHoverMode(value)
@@ -98,9 +94,6 @@ function GMCommands.SetSpeed()
   local value = string.format("%.1f", ma_speedslider:GetValue())
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
-    --self:ChatMsg(".modify speed "..value)
-    --self:ChatMsg(".modify fly "..value)
-    --self:ChatMsg(".modify swim "..value)
     MangAdmin:ChatMsg(".modify speed "..value)
     MangAdmin:LogAction("Set speed of "..player.." to "..value..".")
   else
@@ -141,26 +134,21 @@ function GMCommands.DismountPlayer()
   end
 end
 
+local function SetJailLocation(teleName, logName)
+  MangAdmin:ChatMsg(".tele del "..teleName)
+  for i = 1, 99 do
+    MangAdmin:ChatMsg(".")
+  end
+  MangAdmin:ChatMsg(".tele add "..teleName)
+  MangAdmin:LogAction("Set location of "..logName)
+end
+
 function GMCommands.SetJail_A()
-    MangAdmin:ChatMsg(".tele del ma_AllianceJail")
-    local i = 1
-    while i<100 do
-        i=i+1
-        MangAdmin:ChatMsg(".")
-    end
-    MangAdmin:ChatMsg(".tele add ma_AllianceJail")
-    MangAdmin:LogAction("Set location of Alliance Jail")
+  SetJailLocation("ma_AllianceJail", "Alliance Jail")
 end
 
 function GMCommands.SetJail_H()
-    MangAdmin:ChatMsg(".tele del ma_HordeJail")
-    local i = 1
-    while i<100 do
-        i=i+1
-        MangAdmin:ChatMsg(".")
-    end
-    MangAdmin:ChatMsg(".tele add ma_HordeJail")
-    MangAdmin:LogAction("Set location of Horde Jail")
+  SetJailLocation("ma_HordeJail", "Horde Jail")
 end
 
 function GMCommands.GridNavigate(x, y)
@@ -224,154 +212,44 @@ function GMCommands.PetCreate()
   MangAdmin:LogAction("Created a pet.")
 end
 
-function GMCommands.PetLearn()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".pet learn "..param)
-  MangAdmin:LogAction("Taught pet spell "..param)
-end
+local paramCommands = {
+  { "PetLearn",     ".pet learn ",           "Taught pet spell " },
+  { "PetUnLearn",   ".pet unlearn ",         "Un-taught pet spell " },
+  { "PetTP",        ".pet tp ",              "Modified pet training points by " },
+  { "LookupTaxi",   ".lookup taxi ",         "Looked up Taxinode " },
+  { "GoTaxiNode",   ".go taxinode ",         "Teleported to TaxiNode " },
+  { "GoTrigger",    ".go trigger ",          "Teleported to Trigger " },
+  { "GoXY",         ".go xy ",              "Teleported to XY " },
+  { "GoXYZ",        ".go xyz ",             "Teleported to XYZ " },
+  { "GoZoneXY",     ".go zonexy ",          "Teleported to ZoneXY " },
+  { "LookupZone",   ".lookup area ",        "Looked up Zone " },
+  { "Cast",         ".cast ",               "Cast spell " },
+  { "CastBack",     ".cast back ",          "Cast Back spell " },
+  { "CastDist",     ".cast dist ",          "Cast Dist spell " },
+  { "CastSelf",     ".cast self ",          "Cast Self spell " },
+  { "CastTarget",   ".cast target ",        "Cast Target spell " },
+  { "ListItem",     ".list item ",          "Listed Item " },
+  { "AcctCreate",   ".account create ",     "Created account: " },
+  { "AcctDelete",   ".account delete ",     "Deleted account: " },
+  { "AcctAddon",    ".account set addon ",  "Set account addon: " },
+  { "AcctGMLvl",    ".account set gmlevel ","Set account gmlevel: " },
+  { "AcctPasswd",   ".account set password ","Set account password: " },
+  { "GMNotify",     ".gmnotify ",           "GM Notify: " },
+  { "TeleAddButton",".tele add ",           "Added .tele location: " },
+  { "TeleDelButton",".tele del ",           "Deleted .tele location: " },
+}
 
-function GMCommands.PetUnLearn()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".pet unlearn "..param)
-  MangAdmin:LogAction("Un-taught pet spell "..param)
-end
-
-function GMCommands.PetTP()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".pet tp "..param)
-  MangAdmin:LogAction("Modified pet training points by "..param)
-end
-
-function GMCommands.LookupTaxi()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".lookup taxi  "..param)
-  MangAdmin:LogAction("Looked up Taxinode "..param)
-end
-
-function GMCommands.GoTaxiNode()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".go taxinode "..param)
-  MangAdmin:LogAction("Teleported to TaxiNode "..param)
-end
-
-function GMCommands.GoTrigger()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".go trigger "..param)
-  MangAdmin:LogAction("Teleported to Trigger "..param)
-end
-
-function GMCommands.GoXY()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".go xy "..param)
-  MangAdmin:LogAction("Teleported to XY "..param)
-end
-
-function GMCommands.GoXYZ()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".go xyz "..param)
-  MangAdmin:LogAction("Teleported to XYZ "..param)
-end
-
-function GMCommands.GoZoneXY()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".go zonexy "..param)
-  MangAdmin:LogAction("Teleported to ZoneXY "..param)
-end
-
-function GMCommands.LookupZone()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".lookup area "..param)
-  MangAdmin:LogAction("Looked up Zone "..param)
-end
-
-function GMCommands.Cast()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".cast "..param)
-  MangAdmin:LogAction("Cast spell "..param)
-end
-
-function GMCommands.CastBack()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".cast back "..param)
-  MangAdmin:LogAction("Cast Back spell "..param)
-end
-
-function GMCommands.CastDist()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".cast dist "..param)
-  MangAdmin:LogAction("Cast Dist spell "..param)
-end
-
-function GMCommands.CastSelf()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".cast self "..param)
-  MangAdmin:LogAction("Cast Self spell "..param)
-end
-
-function GMCommands.CastTarget()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".cast target "..param)
-  MangAdmin:LogAction("Cast Target spell "..param)
-end
-
-function GMCommands.ListItem()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".list item "..param)
-  MangAdmin:LogAction("Listed Item "..param)
+for _, def in ipairs(paramCommands) do
+  local name, cmd, logPrefix = def[1], def[2], def[3]
+  GMCommands[name] = function()
+    local param = ma_parameter:GetText()
+    MangAdmin:ChatMsg(cmd..param)
+    MangAdmin:LogAction(logPrefix..param)
+  end
 end
 
 function GMCommands.GmClear()
   ma_parameter:SetText("")
-end
-
-function GMCommands.AcctCreate()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".account create "..param)
-  MangAdmin:LogAction("Created account: "..param)
-end
-
-function GMCommands.AcctDelete()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".account delete "..param)
-  MangAdmin:LogAction("Deleted account: "..param)
-end
-
-function GMCommands.AcctAddon()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".account set addon "..param)
-  MangAdmin:LogAction("Set account addon: "..param)
-end
-
-function GMCommands.AcctGMLvl()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".account set gmlevel "..param)
-  MangAdmin:LogAction("Set account gmlevel: "..param)
-end
-
-function GMCommands.AcctPasswd()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".account set password "..param)
-  MangAdmin:LogAction("Set account password: "..param)
-end
-
-function GMCommands.GMNotify()
-  local param = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".gmnotify "..param)
-  MangAdmin:LogAction("GM Notify: "..param)
-end
-
-function GMCommands.TeleAddButton()
-  local cname = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".tele add "..cname)
-  MangAdmin:LogAction("Added .tele location: "..cname..".")
-
-end
-
-function GMCommands.TeleDelButton()
-  local cname = ma_parameter:GetText()
-  MangAdmin:ChatMsg(".tele del "..cname)
-  MangAdmin:LogAction("Deleted .tele location: "..cname..".")
-
 end
 
 function GMCommands.ResetSpeed()

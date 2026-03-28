@@ -91,8 +91,8 @@ MangAdmin.consoleOpts = {
       func = function() MangAdmin:ToggleTooltips() end
     },
     minimenu = {
-      name = "tooltips",
-      desc = "Toogle the toolbar/minimenu",
+      name = "minimenu",
+      desc = "Toggle the toolbar/minimenu",
       type = 'execute',
       func = function() MangAdmin:ToggleMinimenu() end
     }
@@ -140,7 +140,6 @@ function MangAdmin:OnInitialize()
   ma_gobmovedistforwardback:SetText("1")
   ma_gobmovedistleftright:SetText("1")
   ma_gobmovedistupdown:SetText("1")
-  MangAdmin.db.account.buffer.who = {}
   self.db.account.style.color.buffer = {}
   MangLinkifier_SetItemRef_Original = SetItemRef
   SetItemRef = MangLinkifier_SetItemRef
@@ -630,140 +629,74 @@ end
 -------------------------------------------------------------------------------------------------------------
 -- DropDown initialization
 -------------------------------------------------------------------------------------------------------------
-function MangAdmin:InitDropDowns()
-  local function ReloadTableDropDownInitialize()
-    local level = 1
+local function BuildDropDown(dropdown, buttons, defaultValue, width)
+  local function initializer()
     local info = UIDropDownMenu_CreateInfo()
-    local buttons = {
-      {"All","all"}, {"All gossips","all gossips"}, {"All item","all item"},
-      {"All locales","all locales"}, {"All loot","all loot"}, {"All_npc","all npc"},
-      {"All_quest","all quest"}, {"All scripts","all scripts"}, {"All spell","all spell"},
-      {"areatrigger_tavern","areatrigger_tavern"}, {"areatrigger_teleport","areatrigger_teleport"},
-      {"autobroadcast","autobroadcast"}, {"command","command"}, {"conditions","conditions"},
-      {"config","config"}, {"creature_linked_respawn","creature_linked_respawn"},
-      {"creature_onkill_reputation","creature_onkill_reputation"}, {"creature_template","creature_template"},
-      {"creature_text","creature_text"}, {"disables","disables"},
-      {"game_graveyard_zone","game_graveyard_zone"}, {"game_tele","game_tele"},
-      {"gm_tickets","gm_tickets"}, {"item_set_names","item_set_names"},
-      {"lfg_dungeon_encounters","lfg_dungeon_encounters"}, {"lfg_dungeon_rewards","lfg_dungeon_rewards"},
-      {"reserved_name","reserved_name"}, {"skill_discovery_template","skill_discovery_template"},
-      {"skill_extra_item_template","skill_extra_item_template"},
-      {"skill_fishing_base_level","skill_fishing_base_level"}, {"trinity_string","trinity_string"},
-    }
-    for k, v in pairs(buttons) do
+    for _, v in ipairs(buttons) do
       info.text = v[1]; info.value = v[2]; info.checked = nil
-      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_reloadtabledropdown, self.value) end
+      info.func = function(self) UIDropDownMenu_SetSelectedValue(dropdown, self.value) end
       info.icon = nil; info.keepShownOnClick = nil
-      UIDropDownMenu_AddButton(info, level)
+      UIDropDownMenu_AddButton(info, 1)
     end
-    UIDropDownMenu_SetSelectedValue(ma_reloadtabledropdown, "all")
+    UIDropDownMenu_SetSelectedValue(dropdown, defaultValue)
   end
-  UIDropDownMenu_Initialize(ma_reloadtabledropdown, ReloadTableDropDownInitialize)
-  UIDropDownMenu_SetWidth(ma_reloadtabledropdown, 100)
-  UIDropDownMenu_SetButtonWidth(ma_reloadtabledropdown, 20)
+  UIDropDownMenu_Initialize(dropdown, initializer)
+  UIDropDownMenu_SetWidth(dropdown, width or 100)
+  UIDropDownMenu_SetButtonWidth(dropdown, 20)
+end
 
-  local function WeatherDropDownInitialize()
-    local level = 1
-    local info = UIDropDownMenu_CreateInfo()
-    local buttons = {
-      {Locale["ma_WeatherFine"],"0 0"}, {Locale["ma_WeatherFog"],"0 1"},
-      {Locale["ma_WeatherRain"],"1 1"}, {Locale["ma_WeatherSnow"],"2 1"},
-      {Locale["ma_WeatherSand"],"3 1"}
-    }
-    for k, v in pairs(buttons) do
-      info.text = v[1]; info.value = v[2]
-      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_weatherdropdown, self.value) end
-      info.checked = nil; info.icon = nil; info.keepShownOnClick = nil
-      UIDropDownMenu_AddButton(info, level)
-    end
-    UIDropDownMenu_SetSelectedValue(ma_weatherdropdown, "0 0")
-  end
-  UIDropDownMenu_Initialize(ma_weatherdropdown, WeatherDropDownInitialize)
-  UIDropDownMenu_SetWidth(ma_weatherdropdown, 100)
-  UIDropDownMenu_SetButtonWidth(ma_weatherdropdown, 20)
+function MangAdmin:InitDropDowns()
+  BuildDropDown(ma_reloadtabledropdown, {
+    {"All","all"}, {"All gossips","all gossips"}, {"All item","all item"},
+    {"All locales","all locales"}, {"All loot","all loot"}, {"All_npc","all npc"},
+    {"All_quest","all quest"}, {"All scripts","all scripts"}, {"All spell","all spell"},
+    {"areatrigger_tavern","areatrigger_tavern"}, {"areatrigger_teleport","areatrigger_teleport"},
+    {"autobroadcast","autobroadcast"}, {"command","command"}, {"conditions","conditions"},
+    {"config","config"}, {"creature_linked_respawn","creature_linked_respawn"},
+    {"creature_onkill_reputation","creature_onkill_reputation"}, {"creature_template","creature_template"},
+    {"creature_text","creature_text"}, {"disables","disables"},
+    {"game_graveyard_zone","game_graveyard_zone"}, {"game_tele","game_tele"},
+    {"gm_tickets","gm_tickets"}, {"item_set_names","item_set_names"},
+    {"lfg_dungeon_encounters","lfg_dungeon_encounters"}, {"lfg_dungeon_rewards","lfg_dungeon_rewards"},
+    {"reserved_name","reserved_name"}, {"skill_discovery_template","skill_discovery_template"},
+    {"skill_extra_item_template","skill_extra_item_template"},
+    {"skill_fishing_base_level","skill_fishing_base_level"}, {"trinity_string","trinity_string"},
+  }, "all")
 
-  local function NpcEmoteDropDownInitialize()
-    local level = 1
-    local info = UIDropDownMenu_CreateInfo()
-    local buttons = {
-      {"None","0"},{"Talk","1"},{"Bow","2"},{"Wave","3"},{"Cheer","4"},
-      {"Exclamation","5"},{"Question","6"},{"Eat","7"},{"Dance","10"},{"Laugh","11"},
-      {"Sleep","12"},{"Rude","14"},{"Roar","15"},{"Kneel","16"},{"Kiss","17"},
-      {"Cry","18"},{"Chicken","19"},{"Beg","20"},{"Applaud","21"},{"Shout","22"},
-      {"Flex","23"},{"Shy","24"},{"Point","25"},{"Stand","26"},{"ReadyUnarmed","27"},
-      {"Work","28"},{"Point","29"},{"None","30"},{"Wound","33"},{"WoundCritical","34"},
-      {"AttackUnarmed","35"},{"Attack1H","36"},{"Attack2H","37"},
-    }
-    for k, v in pairs(buttons) do
-      info.text = v[1]; info.value = v[2]
-      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown, self.value) end
-      info.checked = nil; info.icon = nil; info.keepShownOnClick = nil
-      UIDropDownMenu_AddButton(info, level)
-    end
-    UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown, Locale:GetLocale())
-  end
-  UIDropDownMenu_Initialize(ma_npcemotedropdown, NpcEmoteDropDownInitialize)
-  UIDropDownMenu_SetWidth(ma_npcemotedropdown, 100)
-  UIDropDownMenu_SetButtonWidth(ma_npcemotedropdown, 20)
+  BuildDropDown(ma_weatherdropdown, {
+    {Locale["ma_WeatherFine"],"0 0"}, {Locale["ma_WeatherFog"],"0 1"},
+    {Locale["ma_WeatherRain"],"1 1"}, {Locale["ma_WeatherSnow"],"2 1"},
+    {Locale["ma_WeatherSand"],"3 1"},
+  }, "0 0")
 
-  local function NpcEmoteDropDownInitialize_A()
-    local level = 1
-    local info = UIDropDownMenu_CreateInfo()
-    local buttons = {
-      {"None","0"},{"Attack2H","38"},{"ParryUnarmed","39"},{"ParryShield","43"},
-      {"ReadyUnarmed","44"},{"Ready1H","45"},{"ReadyBow","48"},{"SpellCast","51"},
-      {"Battleroar","53"},{"SpecialAttack1H","54"},{"Kick","60"},{"AttackThrow","61"},
-      {"Stun","64"},{"Salute","66"},{"UseStand","69"},{"CheerArmed","71"},
-      {"EatArmed","92"},{"StunArmed","93"},{"Dance","94"},{"SaluteArmed","113"},
-      {"UseArmed","133"},{"LaughArmed","153"},{"WorkArmed","173"},{"ReadyRifle","213"},
-      {"MineArmed","233"},{"ChopArmed","234"},{"GolfClap","253"},{"Yes","273"},
-      {"No","274"},{"Train","275"},{"Ready1H","333"},{"AtEase","313"},{"SpellKneel","353"}
-    }
-    for k, v in pairs(buttons) do
-      info.text = v[1]; info.value = v[2]
-      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown_a, self.value) end
-      info.checked = nil; info.icon = nil; info.keepShownOnClick = nil
-      UIDropDownMenu_AddButton(info, level)
-    end
-    UIDropDownMenu_SetSelectedValue(ma_npcemotedropdown_a, Locale:GetLocale())
-  end
-  UIDropDownMenu_Initialize(ma_npcemotedropdown_a, NpcEmoteDropDownInitialize_A)
-  UIDropDownMenu_SetWidth(ma_npcemotedropdown_a, 100)
-  UIDropDownMenu_SetButtonWidth(ma_npcemotedropdown_a, 20)
+  BuildDropDown(ma_npcemotedropdown, {
+    {"None","0"},{"Talk","1"},{"Bow","2"},{"Wave","3"},{"Cheer","4"},
+    {"Exclamation","5"},{"Question","6"},{"Eat","7"},{"Dance","10"},{"Laugh","11"},
+    {"Sleep","12"},{"Rude","14"},{"Roar","15"},{"Kneel","16"},{"Kiss","17"},
+    {"Cry","18"},{"Chicken","19"},{"Beg","20"},{"Applaud","21"},{"Shout","22"},
+    {"Flex","23"},{"Shy","24"},{"Point","25"},{"Stand","26"},{"ReadyUnarmed","27"},
+    {"Work","28"},{"Point","29"},{"None","30"},{"Wound","33"},{"WoundCritical","34"},
+    {"AttackUnarmed","35"},{"Attack1H","36"},{"Attack2H","37"},
+  }, "0")
 
-  local function LangDropDownInitialize()
-    local level = 1
-    local info = UIDropDownMenu_CreateInfo()
-    local buttons = {{"English","enUS"}}
-    for k, v in pairs(buttons) do
-      info.text = v[1]; info.value = v[2]
-      info.func = function(self) UIDropDownMenu_SetSelectedValue(ma_languagedropdown, self.value) end
-      info.checked = nil; info.icon = nil; info.keepShownOnClick = nil
-      UIDropDownMenu_AddButton(info, level)
-    end
-    UIDropDownMenu_SetSelectedValue(ma_languagedropdown, Locale:GetLocale())
-  end
-  UIDropDownMenu_Initialize(ma_languagedropdown, LangDropDownInitialize)
-  UIDropDownMenu_SetWidth(ma_languagedropdown, 100)
-  UIDropDownMenu_SetButtonWidth(ma_languagedropdown, 20)
+  BuildDropDown(ma_npcemotedropdown_a, {
+    {"None","0"},{"Attack2H","38"},{"ParryUnarmed","39"},{"ParryShield","43"},
+    {"ReadyUnarmed","44"},{"Ready1H","45"},{"ReadyBow","48"},{"SpellCast","51"},
+    {"Battleroar","53"},{"SpecialAttack1H","54"},{"Kick","60"},{"AttackThrow","61"},
+    {"Stun","64"},{"Salute","66"},{"UseStand","69"},{"CheerArmed","71"},
+    {"EatArmed","92"},{"StunArmed","93"},{"Dance","94"},{"SaluteArmed","113"},
+    {"UseArmed","133"},{"LaughArmed","153"},{"WorkArmed","173"},{"ReadyRifle","213"},
+    {"MineArmed","233"},{"ChopArmed","234"},{"GolfClap","253"},{"Yes","273"},
+    {"No","274"},{"Train","275"},{"Ready1H","333"},{"AtEase","313"},{"SpellKneel","353"},
+  }, "0")
 
-  local botRoleButtons = {{"Healer","1"},{"DPS","2"},{"Tank","3"}}
-  local function InitBotRoleDropDown(dropdown)
-    return function()
-      local level = 1
-      local info = UIDropDownMenu_CreateInfo()
-      for k, v in pairs(botRoleButtons) do
-        info.text = v[1]; info.value = v[2]
-        info.func = function(self) UIDropDownMenu_SetSelectedValue(dropdown, self.value) end
-        info.checked = nil; info.icon = nil; info.keepShownOnClick = nil
-        UIDropDownMenu_AddButton(info, level)
-      end
-      UIDropDownMenu_SetSelectedValue(dropdown, "2")
-    end
-  end
-  UIDropDownMenu_Initialize(ma_bots_roledropdown, InitBotRoleDropDown(ma_bots_roledropdown))
-  UIDropDownMenu_SetWidth(ma_bots_roledropdown, 100)
-  UIDropDownMenu_SetButtonWidth(ma_bots_roledropdown, 20)
+  BuildDropDown(ma_languagedropdown, {
+    {"English","enUS"},
+  }, Locale:GetLocale())
+
+  BuildDropDown(ma_bots_roledropdown, {
+    {"Healer","1"},{"DPS","2"},{"Tank","3"},
+  }, "2")
 end
 
 -------------------------------------------------------------------------------------------------------------

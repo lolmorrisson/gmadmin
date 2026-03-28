@@ -64,15 +64,10 @@ end
 function GMCommands.OBJTarget()
 	if GOBState.gettingGOBinfo == 0 and GOBState.gettingGOBinfoinfo == 0 then
         GOBState.gettingGOBinfo=1
-        --ma_gobtargetinfo:SetText("|cffffffff")
-        --ma_gobinfoinfo:SetText("|cffffffff")
-        
         local player =  UnitName("player")
         MangAdmin:ChatMsg(".gobject target")
         MangAdmin:LogAction("Object Target for player "..player..".")
-        --gettingGOBinfoinfo=1
         MangAdmin:ChatMsg(".gobject info")
-        --ShowGobModel()
     end
 end
 
@@ -137,67 +132,19 @@ function GMCommands.GobModelRotateRight()
   PlaySound("igInventoryRotateCharacter")
 end
 
---ma_gobjectmodel:SetRotation((RotValSlider:GetValue() * Radian))
-
 function GMCommands.InitGobModelFrame()
   ma_gobjectmodel:SetScript("OnUpdate", function() MangAdminModelOnUpdate(arg1) end)
   ma_gobjectmodel.rotation = 0.61
   ma_gobjectmodel:SetRotation(0.61)
-  --ma_gobjectmodel:SetUnit("player") 
-  
-end  
+end
 
 function GMCommands.GobModelZoomIn()
-    --ma_gobjectmodel:SetCamera(0)
-    ma_gobjectmodel:SetModelScale(ma_gobjectmodel:GetModelScale() + .1)
-    --ma_modelframe:SetPosition(1,ma_modelframe:GetModelScale()*3,0)
-    --ma_modelframe:RefreshUnit()
+  ma_gobjectmodel:SetModelScale(ma_gobjectmodel:GetModelScale() + .1)
 end
 
 function GMCommands.GobModelZoomOut()
-    --ma_gobjectmodel:SetCamera(1)
-    --ma_gobjectmodel:RefreshUnit()
-   -- ma_modelframe:SetCamera(2)
-    ma_gobjectmodel:SetModelScale(ma_gobjectmodel:GetModelScale() - .1)
-    --ma_modelframe:SetPosition(0,0,0)
-    --ma_modelframe:RefreshUnit()
+  ma_gobjectmodel:SetModelScale(ma_gobjectmodel:GetModelScale() - .1)
 end
-
---[[function CHAT_MSG_SYSTEM()
-
-    if string.find(arg1,"Selected object") ~= nil then
-        if fID == 1 then
-            SendChatMessage('.gob info')
-            fID = 2
-        end
-    end
-    if string.find(arg1,"GUID:") ~= nil then
-        if fID == 2 then
-            WorkString = string.gsub(arg1, '(|.........)', '')
-            WorkString = string.gsub(WorkString, 'GUID:', '')
-            ObjectIDTxT:SetText(WorkString)
-            fID = 3
-        end        
-    end
-    if string.find(arg1,"Model:") ~= nil then
-        if fID == 3 then
-            WorkString = string.gsub(arg1, '(|.........)', '')
-            WorkString = string.gsub(WorkString, 'Model:', '')
-            ObjectMTxt:SetText(WorkString)
-            fID = 0
-        end        
-    end
-    if string.find(arg1,"Model:") ~= nil then
-        WorkString = string.gsub(arg1, '(|.........)', '')
-        WorkString = string.match(WorkString, '%d*%d')
-        --ObjectPlay:LoadModel(WorkString)
-    end
-    if string.find(arg1,"No inrange GameObject") ~= nil then
-        if fID == 1 then
-            fID = 0
-        end        
-    end
-end ]]
 
 function GMCommands.CheckToggle(action)
     if action == "spawn" then
@@ -207,20 +154,7 @@ function GMCommands.CheckToggle(action)
     else
     end
 
---[[    isChecked = ma_spawnonmovecheck:GetChecked()
-    if isChecked == 1 then
-        ma_spawnonmovecheck:SetChecked(false)
-    else
-        ma_spawnonmovecheck:SetChecked(true)
-    end]]
 end
-
---[[function GetOID()
-    if fID == 0 then
-        fID = 1
-        SendChatMessage('.gob near')
-    end
-end]]
 
 function GMCommands.DMUP()
     if GOBState.cWorking == 0 then

@@ -107,50 +107,6 @@ function GMCommands.ShowTickets()
 end
 
 
---[[function MangAdmin:LoadTickets(number)
-  self.db.char.newTicketQueue = {}
-  --self.db.account.tickets.requested = 0
-  if number then
-    if tonumber(number) > 0 then
-      self.db.account.tickets.count = tonumber(number)
-      if self.db.char.requests.ticket then
-        self:LogAction("Load of tickets requested. Found "..number.." tickets!")
-        self:RequestTickets()
-        self:SetIcon(ROOT_PATH.."Textures\\icon.tga")
-        --ma_resetsearchbutton:Enable()
-      end
-    else
-      --ma_resetsearchbutton:Disable()
-      self:NoResults("ticket")
-    end
-  else
-    self.db.char.requests.ticket = true
-    self.db.account.tickets.count = 0
-    self.db.account.buffer.tickets = {}
-    --self:ChatMsg(".ticket list")
-    --self:LogAction("Requesting ticket numberz!")
-  end
-  InlineScrollUpdate()
-end]]
-
---[[function MangAdmin:RequestTickets()
-  self.db.char.requests.ticket = true
-  local ticketCount = 0
-  table.foreachi(self.db.account.buffer.tickets, function() ticketCount = ticketCount + 1 end)
-  --ma_lookupresulttext:SetText(Locale["ma_TicketCount"]..count)
-  ma_top2text:SetText(Locale["realm"].." "..Locale["tickets"]..self.db.account.tickets.count)
-  local tnumber = self.db.account.tickets.count - ticketCount
-  --self:LogAction("tNumber = "..tnumber..", Tc = "..ticketCount)
-  if tnumber > 0 then
-    self:ChatMsg(".ticket "..tnumber)
-    --self:LogAction(".ticket "..tnumber)
-    self:LogAction("Loading ticket "..tnumber.."...")
-  else
-    self:LogAction("Loaded all available tickets! No more to load...")
-    ma_resetsearchbutton:Disable()
-  end
-end]]
-
 function GMCommands.Ticket(value)
   local ticket = MangAdmin.db.account.tickets.selected
   if value == "delete" then
@@ -158,43 +114,26 @@ function GMCommands.Ticket(value)
     MangAdmin:LogAction("Closed ticket with number: "..ma_ticketid:GetText())
     wipe(MangAdmin.db.account.buffer.tickets)
     MangAdmin.db.account.buffer.tickets={}
---    MangAdmin:ChatMsg(".ticket delete"..ma_ticketid:GetText())
---    MangAdmin:LogAction("Deleted ticket with number: "..ma_ticketid:GetText())
     ShowTicketTab()
     ResetTickets()
-    --InlineScrollUpdate()
   elseif value == "gochar" then
     MangAdmin:ChatMsg(".appear "..ma_ticketwho:GetText())
   elseif value == "getchar" then
     MangAdmin:ChatMsg(".summon "..ma_ticketwho:GetText())
   elseif value == "answer" then
---    MangAdmin:TogglePopup("mail", {recipient = ma_ticketwho:GetText(), subject = "Ticket("..ma_ticketid:GetText()..")"})
     MangAdmin:TogglePopup("mail", {recipient = ma_ticketwho:GetText(), subject = "Ticket("..ma_ticketid:GetText()..")"})
---    MangAdmin:TogglePopup("mail", {recipient = ma_ticketwho:GetText(), subject = "Ticket("..ma_ticketid:GetText()..")", body = ma_ticketdetail:GetText()})
     ma_maileditbox:SetText(ma_ticketdetail:GetText())
   elseif value == "whisper" then
---    ChatFrameEditBox:Show()
---    ChatFrameEditBox:Insert("/w "..ma_ticketwho:GetText().." ");
-       local editbox = ChatFrame1EditBox
-       if not editbox then
-         -- Support for 3.3.5 and newer
-         editbox = ChatEdit_GetActiveWindow()
-       end 
-       ChatEdit_ActivateChat(editbox);
-       if editbox then
-         editbox:Insert("/w "..ma_ticketwho:GetText().." ");
-       end 
+    local editbox = ChatFrame1EditBox or ChatEdit_GetActiveWindow()
+    ChatEdit_ActivateChat(editbox)
+    if editbox then
+      editbox:Insert("/w "..ma_ticketwho:GetText().." ")
+    end
 
   elseif value == "goticket" then
     MangAdmin:ChatMsg(".go ticket "..ma_ticketid:GetText())
   end
 end
-
---[[function MangAdmin:ToggleTickets(value)
-  MangAdmin:ChatMsg(".ticket "..value)
-  MangAdmin:LogAction("Turned receiving new tickets "..value..".")
-end]]
-
 
 function GMCommands.InlineScrollUpdate()
     MangAdmin:LogAction("Showing tickets.")
