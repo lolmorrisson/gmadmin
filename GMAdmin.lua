@@ -33,8 +33,8 @@ fID = 0
 gettingGOBinfo=0
 gettingGOBinfoinfo=0
 
-MAJOR_VERSION = "TrinityAdmin-4.3.4"
-MINOR_VERSION = "$Revision: 053 $"
+MAJOR_VERSION = "GMAdmin-1.0"
+MINOR_VERSION = 1
 ROOT_PATH     = "Interface\\AddOns\\GMAdmin\\"
 local cont = ""
 if not AceLibrary then error(MAJOR_VERSION .. " requires AceLibrary") end

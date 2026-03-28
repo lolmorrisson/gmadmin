@@ -185,7 +185,7 @@ function MangAdmin:CreateStartFrames()
     name = "ma_revtext",
     group = "bg",
     parent = ma_topframe,
-    text = MAJOR_VERSION.." "..MINOR_VERSION,
+    text = MAJOR_VERSION.." v"..MINOR_VERSION,
     setpoint = {
       pos = "BOTTOMLEFT",
       offX = 28, --Original 15
