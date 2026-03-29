@@ -100,7 +100,7 @@ function MangAdmin:CreateStartFrames()
     },
     size = {
       width = 790,
-      height = 254
+      height = 299
     },
     setpoint = {
       pos = "TOP",
@@ -118,12 +118,12 @@ function MangAdmin:CreateStartFrames()
     },
     size = {
       width = 790,
-      height = 100
+      height = 55
     },
     setpoint = {
       pos = "TOP",
       offX = 0,
-      offY = -338
+      offY = -383
     },
     inherits = nil
   })
@@ -170,6 +170,7 @@ function MangAdmin:CreateStartFrames()
     }
   })
   
+  -- Row 1: Players Online, Maximum Online, Refresh button
   FrameLib:BuildFontString({
     name = "ma_infoonlinetext",
     group = "bg",
@@ -178,10 +179,10 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -10
+      offY = -8
     }
   })
-  
+
   FrameLib:BuildFontString({
     name = "ma_infomaxonlinetext",
     group = "bg",
@@ -190,50 +191,10 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "TOPLEFT",
       offX = 180,
-      offY = -10
+      offY = -8
     }
   })
-  
-  FrameLib:BuildFontString({
-    name = "ma_infouptimetext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "Server Uptime: ...",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -32
-    }
-  })
-  
-  FrameLib:BuildFontString({
-    name = "ma_inforevisiontext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "TrinityCore Revision: ...",
-    nonSpaceWrap = true,
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -52
-    }
-  })
-  -- Keep long revision text inside the panel by allowing wrapping.
-  ma_inforevisiontext:SetWidth(375)
-  ma_inforevisiontext:SetJustifyH("LEFT")
-  
---  FrameLib:BuildFontString({
---    name = "ma_infoplatformtext",
---    group = "bg",
---    parent = ma_rightframe,
---    text = "Server Platform: ...",
---    setpoint = {
---      pos = "TOPLEFT",
---      offX = 10,
---      offY = -70
---    }
---  })
-  
+
   FrameLib:BuildButton({
     name = "ma_inforefreshbutton",
     group = "bg",
@@ -249,9 +210,37 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "TOPRIGHT",
       offX = -10,
-      offY = -10
+      offY = -5
     },
     text = "Refresh"
   })
+
+  -- Row 2: Uptime (left), Revision (right)
+  FrameLib:BuildFontString({
+    name = "ma_infouptimetext",
+    group = "bg",
+    parent = ma_rightframe,
+    text = "Server Uptime: ...",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10,
+      offY = -28
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_inforevisiontext",
+    group = "bg",
+    parent = ma_rightframe,
+    text = "TrinityCore Revision: ...",
+    nonSpaceWrap = true,
+    setpoint = {
+      pos = "TOPRIGHT",
+      offX = -10,
+      offY = -28
+    }
+  })
+  ma_inforevisiontext:SetWidth(450)
+  ma_inforevisiontext:SetJustifyH("RIGHT")
 
 end
