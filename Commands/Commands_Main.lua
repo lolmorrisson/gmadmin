@@ -26,6 +26,30 @@ function GMCommands.ToggleGMMode(value)
   MangAdmin:LogAction("Turned Gm-Chat to "..value..".")
 end
 
+function GMCommands.ToggleGodMode(value)
+  MangAdmin:ChatMsg(".cheat god "..value)
+  MangAdmin:LogAction("Turned God-mode to "..value..".")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
+end
+
+function GMCommands.ToggleCooldownCheat(value)
+  MangAdmin:ChatMsg(".cheat cooldown "..value)
+  MangAdmin:LogAction("Turned Cooldown-cheat to "..value..".")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
+end
+
+function GMCommands.ToggleCastTimeCheat(value)
+  MangAdmin:ChatMsg(".cheat casttime "..value)
+  MangAdmin:LogAction("Turned CastTime-cheat to "..value..".")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
+end
+
+function GMCommands.TogglePowerCheat(value)
+  MangAdmin:ChatMsg(".cheat power "..value)
+  MangAdmin:LogAction("Turned Power-cheat to "..value..".")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
+end
+
 function GMCommands.ToggleFlyMode(value)
   local player = UnitName("target") or UnitName("player")
   MangAdmin:ChatMsg(".gm fly "..value)
@@ -60,12 +84,13 @@ end
 function GMCommands.ToggleTaxicheat(value)
   if MangAdmin:Selection("player") or MangAdmin:Selection("self") or MangAdmin:Selection("none") then
     local player = UnitName("target") or UnitName("player")
-    MangAdmin:ChatMsg(".taxicheat "..value)
+    MangAdmin:ChatMsg(".cheat taxi "..value)
     if value == 1 then
       MangAdmin:LogAction("Activated taxicheat to "..player..".")
     else
       MangAdmin:LogAction("Disabled taxicheat to "..player..".")
     end
+    if CheatStatusService then CheatStatusService:RequestStatus() end
   else
     MangAdmin:Print(Locale["selectionerror1"])
   end
@@ -190,6 +215,7 @@ end
 function GMCommands.ToggleWaterwalk(value)
   MangAdmin:ChatMsg(".waterwalk "..value)
   MangAdmin:LogAction("Turned Waterwalk to "..value..".")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
 end
 
 function GMCommands.ToggleAccountlock(value)
@@ -267,6 +293,10 @@ end
 
 -- Global aliases for backwards compatibility with FunctionInit.lua
 ToggleGMMode = GMCommands.ToggleGMMode
+ToggleGodMode = GMCommands.ToggleGodMode
+ToggleCooldownCheat = GMCommands.ToggleCooldownCheat
+ToggleCastTimeCheat = GMCommands.ToggleCastTimeCheat
+TogglePowerCheat = GMCommands.TogglePowerCheat
 ToggleFlyMode = GMCommands.ToggleFlyMode
 ToggleHoverMode = GMCommands.ToggleHoverMode
 ToggleWhisper = GMCommands.ToggleWhisper

@@ -40,23 +40,32 @@ function MangAdmin:CreateMainSection()
     })
   end
 
-  -- Left column: on/off toggle pairs (120+40 wide)
+  -- Left column: label + on/off toggle pairs
+  local onLabel = Locale["ma_OnButton"]
   local offLabel = Locale["ma_OffButton"]
   local togglePairs = {
-    { "ma_gmon",        -30,  Locale["ma_GMOnButton"] },
-    { "ma_fly",         -50,  Locale["ma_FlyOnButton"] },
-    { "ma_hover",       -70,  Locale["ma_HoverOnButton"] },
-    { "ma_whisper",     -90,  Locale["ma_WhisperOnButton"] },
-    { "ma_invisible",   -110, Locale["ma_InvisOnButton"] },
-    { "ma_taxicheat",   -130, Locale["ma_TaxiOnButton"] },
-    { "ma_maps",        -150, Locale["ma_mapsbutton"] },
-    { "ma_waterwalk",   -170, Locale["ma_waterwalkbutton"] },
-    { "ma_accountlock", -190, Locale["ma_accountlockbutton"] },
+    { "ma_gm",          -10,  Locale["ma_GMLabel"] },
+    { "ma_god",         -30,  Locale["ma_GodLabel"] },
+    { "ma_cooldown",    -50,  Locale["ma_CooldownLabel"] },
+    { "ma_casttime",    -70,  Locale["ma_CastTimeLabel"] },
+    { "ma_power",       -90,  Locale["ma_PowerLabel"] },
+    { "ma_fly",         -110, Locale["ma_FlyLabel"] },
+    { "ma_hover",       -130, Locale["ma_HoverLabel"] },
+    { "ma_whisper",     -150, Locale["ma_WhisperLabel"] },
+    { "ma_invisible",   -170, Locale["ma_InvisLabel"] },
+    { "ma_taxicheat",   -190, Locale["ma_TaxiLabel"] },
+    { "ma_waterwalk",   -210, Locale["ma_WaterwalkLabel"] },
+    { "ma_accountlock", -230, Locale["ma_AccountLockLabel"] },
   }
   for _, def in ipairs(togglePairs) do
     local base, offY, label = def[1], def[2], def[3]
-    BuildBtn(base.."onbutton",  120, 20, "TOPLEFT", 10,  offY, label)
-    BuildBtn(base.."offbutton",  40, 20, "TOPLEFT", 134, offY, offLabel)
+    FrameLib:BuildFontString({
+      name = base.."_label", group = "main", parent = ma_midframe,
+      text = label,
+      setpoint = { pos = "TOPLEFT", offX = 10, offY = offY - 3 },
+    })
+    BuildBtn(base.."onbutton",  35, 20, "TOPLEFT", 100, offY, onLabel)
+    BuildBtn(base.."offbutton", 35, 20, "TOPLEFT", 139, offY, offLabel)
   end
 
   -- Grid buttons (80×20) — { offX, offY, name, text }
@@ -94,6 +103,7 @@ function MangAdmin:CreateMainSection()
     { 660, -54,  "ma_dismountbutton",    Locale["ma_DismountButton"] },
     { 660, -75,  "ma_setjail_a_button",  Locale["ma_SetJail_A_Button"] },
     { 660, -97,  "ma_setjail_h_button",  Locale["ma_SetJail_H_Button"] },
+    { 660, -119, "ma_mapsonbutton",      Locale["ma_MapsLabel"] },
   }
   for _, def in ipairs(gridButtons) do
     BuildBtn(def[3], 80, 20, "TOPLEFT", def[1], def[2], def[4])

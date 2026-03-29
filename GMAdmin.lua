@@ -157,6 +157,7 @@ function MangAdmin:OnEnable()
   self:ChatMsg(".server info")
   self:ChatMsg(".account")
   self:ChatMsg(".account onlinelist")
+  if CheatStatusService then CheatStatusService:RequestStatus() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("UNIT_MODEL_CHANGED")
   self:RegisterEvent("PLAYER_DEAD")
@@ -311,6 +312,9 @@ function MangAdmin:InstantGroupToggle(group)
   if group == "who" then
     MangAdmin:ChatMsg(".account onlinelist")
     ResetWho()
+  end
+  if group == "main" and CheatStatusService then
+    CheatStatusService:RequestStatus()
   end
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
