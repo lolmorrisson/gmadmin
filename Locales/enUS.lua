@@ -568,6 +568,11 @@ function Return_enUS()
   --[[Name]]
     ["tabmenu_Misc"]                  = "MISC",
     ["tt_MiscButton"]                 = "Toggle a window with miscellaneous actions.",
+
+--[[Settings Tab]]
+  --[[Name]]
+    ["tabmenu_Settings"]              = "SETTINGS",
+    ["tt_SettingsButton"]             = "Toggle addon settings (colors, transparency, tooltips, etc).",
   --[[Tooltips]]
     ["tt_FrmTrSlider"]                = "Change frame transparency.",
     ["tt_BtnTrSlider"]                = "Change button transparency.",

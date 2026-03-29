@@ -41,7 +41,7 @@ function MangAdmin:CreateMiniMenu()
     draggable = true,
     size = {
       width = 28,
-      height = 292
+      height = 310
     },
     setpoint = {
       pos = "RIGHT"
@@ -58,7 +58,7 @@ function MangAdmin:CreateMiniMenu()
     },
     size = {
       width = 24,
-      height = 288
+      height = 306
     },
     setpoint = {
       pos = "TOPLEFT",
@@ -348,6 +348,28 @@ function MangAdmin:CreateMiniMenu()
       offY = -2
     },
     text = "Bo"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_mm_settingsbutton",
+    group = "minimenu",
+    parent = ma_miniframe,
+    texture = {
+      name = "ma_mm_settingsbutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      relTo = "ma_mm_botsbutton",
+      relPos = "BOTTOMLEFT",
+      offX = 0,
+      offY = -2
+    },
+    text = "St"
   })
   
   FrameLib:BuildButton({ --This button shops up in the center of the screen when you die!

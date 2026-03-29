@@ -346,6 +346,32 @@ function MangAdmin:CreateTabs()
     text = Locale["tabmenu_bots"]
   })
 
+  FrameLib:BuildButton({
+    name = "ma_tabbutton_settings",
+    group = "tabbuttons",
+    parent = ma_topframe,
+    texture = {
+      name = "ma_tabbutton_settings_texture",
+      color = {color.bg.r, color.bg.g, color.bg.b, transparency.bg},
+      gradient = {
+        orientation = "vertical",
+        min = {102,102,102,0},
+        max = {color.bg.r, color.bg.g, color.bg.b, transparency.bg}
+      }
+    },
+    size = {
+      width = 62,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      relTo = "ma_tabbutton_bots",
+      relPos = "TOPRIGHT",
+      offX = 4
+    },
+    text = Locale["tabmenu_Settings"]
+  })
+
 --  FrameLib:BuildButton({
 --    name = "ma_tabbutton_changelog",
 --    group = "tabbuttons",

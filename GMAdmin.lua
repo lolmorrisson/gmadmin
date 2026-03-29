@@ -318,7 +318,7 @@ function MangAdmin:InstantGroupToggle(group)
 end
 
 function MangAdmin:HideAllGroups()
-  local groups = {"main", "char", "npc", "go", "tele", "ticket", "server", "misc", "log", "who", "search", "bots"}
+  local groups = {"main", "char", "npc", "go", "tele", "ticket", "server", "misc", "log", "who", "search", "bots", "settings"}
   for _, g in ipairs(groups) do
     FrameLib:HandleGroup(g, function(frame) frame:Hide() end)
   end
@@ -546,7 +546,8 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_tabbutton_log,    Locale["tt_LogButton"],    function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_tabbutton_who,    nil,                       function() MangAdmin:InstantGroupToggle("who") end)
   self:PrepareScript(ma_tabbutton_search, Locale["tt_SearchButton"], function() MangAdmin:InstantGroupToggle("search") end)
-  self:PrepareScript(ma_tabbutton_bots,   Locale["tt_BotsButton"],   function() MangAdmin:InstantGroupToggle("bots") end)
+  self:PrepareScript(ma_tabbutton_bots,     Locale["tt_BotsButton"],     function() MangAdmin:InstantGroupToggle("bots") end)
+  self:PrepareScript(ma_tabbutton_settings, Locale["tt_SettingsButton"], function() MangAdmin:InstantGroupToggle("settings") end)
   -- Mini-menu buttons
   self:PrepareScript(ma_mm_logoframe,     nil,                       function() MangAdmin:OnClick() end)
   self:PrepareScript(ma_mm_mainbutton,    Locale["tt_MainButton"],   function() MangAdmin:InstantGroupToggle("main") end)
@@ -560,7 +561,8 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_mm_logbutton,     Locale["tt_LogButton"],    function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_mm_whobutton,     nil,                       function() MangAdmin:InstantGroupToggle("who") end)
   self:PrepareScript(ma_mm_searchbutton,  Locale["tt_SearchButton"], function() MangAdmin:InstantGroupToggle("search") end)
-  self:PrepareScript(ma_mm_botsbutton,    Locale["tt_BotsButton"],   function() MangAdmin:InstantGroupToggle("bots") end)
+  self:PrepareScript(ma_mm_botsbutton,      Locale["tt_BotsButton"],     function() MangAdmin:InstantGroupToggle("bots") end)
+  self:PrepareScript(ma_mm_settingsbutton,  Locale["tt_SettingsButton"], function() MangAdmin:InstantGroupToggle("settings") end)
   -- Popup / search buttons
   self:PrepareScript(ma_languagebutton,    Locale["tt_LanguageButton"], function() MangAdmin:ChangeLanguage(UIDropDownMenu_GetSelectedValue(ma_languagedropdown)) end)
   self:PrepareScript(ma_itembutton,        Locale["tt_ItemButton"],     function() MangAdmin:TogglePopup("search", {type = "item"}) end)

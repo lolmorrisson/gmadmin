@@ -41,7 +41,7 @@ function MangAdmin:CreateFrames()
   self:CreateGOSection()
   self:CreateWhoSection()
   self:CreateBotsSection()
-  
+  self:CreateSettingsSection()
   
   --FrameLib:HandleGroup("bg", function(frame) frame:Hide() end)
   --FrameLib:HandleGroup("main", function(frame) frame:Hide() end)
@@ -58,5 +58,6 @@ function MangAdmin:CreateFrames()
   FrameLib:HandleGroup("who", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("search", function(frame) frame:Hide() end)
   FrameLib:HandleGroup("bots", function(frame) frame:Hide() end)
+  FrameLib:HandleGroup("settings", function(frame) frame:Hide() end)
   ma_mm_revivebutton:Hide()
 end

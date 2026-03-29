@@ -92,4 +92,5 @@ Frames\MangFrames_SectionNpc2.lua
 Frames\MangFrames_SectionGO.lua
 Frames\MangFrames_SectionWho.lua
 Frames\MangFrames_SectionBots.lua
+Frames\MangFrames_SectionSettings.lua
 MangFrames.lua

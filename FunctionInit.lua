@@ -292,12 +292,16 @@ function InitControls()
 
   --[[ Misc Tab ]]
   BindButtons({
+    { ma_changeweatherbutton,  nil,                               function() ChangeWeather(UIDropDownMenu_GetSelectedValue(ma_weatherdropdown)) end },
+  })
+
+  --[[ Settings Tab ]]
+  BindButtons({
     { ma_bgcolorshowbutton,    nil,                               function() ShowColorPicker("bg") end },
     { ma_frmcolorshowbutton,   nil,                               function() ShowColorPicker("frm") end },
     { ma_btncolorshowbutton,   nil,                               function() ShowColorPicker("btn") end },
     { ma_linkifiercolorbutton, nil,                               function() ShowColorPicker("linkifier") end },
     { ma_applystylebutton,     nil,                               function() ApplyStyleChanges() end },
-    { ma_changeweatherbutton,  nil,                               function() ChangeWeather(UIDropDownMenu_GetSelectedValue(ma_weatherdropdown)) end },
   })
 
   --[[ Server Tab ]]
