@@ -2525,9 +2525,12 @@ function Tablet:Register(parent, ...)
 			Dewdrop = AceLibrary("Dewdrop-2.0")
 		end
 		local script = parent:GetScript("OnEnter")
-		parent:SetScript("OnEnter", function(...)
+		parent:SetScript("OnEnter", function(_f, ...)
 			if script then
-				script(...)
+				local oldThis = _G.this
+				_G.this = _f
+				script(_f, ...)
+				_G.this = oldThis
 			end
 			if self.registry[parent] then
 				if (not data or not detachedData.detached) and (Dewdrop and not Dewdrop:IsOpen(parent)) then
@@ -2537,9 +2540,12 @@ function Tablet:Register(parent, ...)
 		end)
 		if parent:HasScript("OnMouseDown") then
 			local script = parent:GetScript("OnMouseDown")
-			parent:SetScript("OnMouseDown", function(...)
+			parent:SetScript("OnMouseDown", function(_f, ...)
 				if script then
-					script(...)
+					local oldThis = _G.this
+					_G.this = _f
+					script(_f, ...)
+					_G.this = oldThis
 				end
 				if self.registry[parent] and self.registry[parent].tooltip and self.registry[parent].tooltip == self.tooltip then
 					self.tooltip:Hide()
@@ -2548,9 +2554,12 @@ function Tablet:Register(parent, ...)
 		end
 		if parent:HasScript("OnMouseWheel") then
 			local script = parent:GetScript("OnMouseWheel")
-			parent:SetScript("OnMouseWheel", function(...)
+			parent:SetScript("OnMouseWheel", function(_f, ...)
 				if script then
-					script(...)
+					local oldThis = _G.this
+					_G.this = _f
+					script(_f, ...)
+					_G.this = oldThis
 				end
 				if self.registry[parent] and self.registry[parent].tooltip then
 					self.registry[parent].tooltip:Scroll(arg1 < 0)

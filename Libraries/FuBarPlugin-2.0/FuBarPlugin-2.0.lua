@@ -415,7 +415,7 @@ function FuBarPlugin:RegisterTablet()
 			func(...)
 
 			if FuBar and FuBar.IsHidingTooltipsInCombat and FuBar:IsHidingTooltipsInCombat() and InCombatLockdown() then
-				local frame = this.self.frame
+				local frame = self.frame
 				if self.blizzardTooltip then
 					if GameTooltip:IsOwned(self:IsMinimapAttached() and self.minimapFrame or self.frame) then
 						GameTooltip:Hide()
@@ -913,8 +913,9 @@ function FuBarPlugin:CreateBasicPluginFrame(name)
 	frame:SetPoint("CENTER", UIParent, "CENTER")
 	frame.self = self
 	if not frame_OnEnter then
-		function frame_OnEnter()
-			local self = this.self
+		function frame_OnEnter(_f)
+			_f = _f or this
+			local self = _f.self
 			if self.blizzardTooltip then
 				GameTooltip:SetOwner(self:IsMinimapAttached() and self.minimapFrame or self.frame, "ANCHOR_CURSOR")
 				self:UpdateTooltip()
@@ -926,8 +927,9 @@ function FuBarPlugin:CreateBasicPluginFrame(name)
 	end
 	frame:SetScript("OnEnter", frame_OnEnter)
 	if not frame_OnLeave then
-		function frame_OnLeave()
-			local self = this.self
+		function frame_OnLeave(_f)
+			_f = _f or this
+			local self = _f.self
 			if type(self.OnLeave) == "function" then
 				self:OnLeave()
 			end
@@ -938,48 +940,57 @@ function FuBarPlugin:CreateBasicPluginFrame(name)
 	end
 	frame:SetScript("OnLeave", frame_OnLeave)
 	if not frame_OnClick then
-	function frame_OnClick()
-			if this.self:IsMinimapAttached() and this.dragged then return end
-			if type(this.self.OnClick) == "function" then
-				this.self:OnClick(arg1)
+	function frame_OnClick(_f, _button)
+			_f = _f or this
+			_button = _button or arg1
+			if _f.self:IsMinimapAttached() and _f.dragged then return end
+			if type(_f.self.OnClick) == "function" then
+				_f.self:OnClick(_button)
 			end
 		end
 	end
 	frame:SetScript("OnClick", frame_OnClick)
 	if not frame_OnDoubleClick then
-		function frame_OnDoubleClick()
-			if type(this.self.OnDoubleClick) == "function" then
-				this.self:OnDoubleClick(arg1)
+		function frame_OnDoubleClick(_f, _button)
+			_f = _f or this
+			_button = _button or arg1
+			if type(_f.self.OnDoubleClick) == "function" then
+				_f.self:OnDoubleClick(_button)
 			end
 		end
 	end
 	frame:SetScript("OnDoubleClick", frame_OnDoubleClick)
 	if not frame_OnMouseDown then
-		function frame_OnMouseDown()
-			if arg1 == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
-				this.self:OpenMenu()
+		function frame_OnMouseDown(_f, _button)
+			_f = _f or this
+			_button = _button or arg1
+			if _button == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
+				_f.self:OpenMenu()
 				return
 			else
 				HideDropDownMenu(1)
-				if type(this.self.OnMouseDown) == "function" then
-					this.self:OnMouseDown(arg1)
+				if type(_f.self.OnMouseDown) == "function" then
+					_f.self:OnMouseDown(_button)
 				end
 			end
 		end
 	end
 	frame:SetScript("OnMouseDown", frame_OnMouseDown)
 	if not frame_OnMouseUp then
-		function frame_OnMouseUp()
-			if type(this.self.OnMouseUp) == "function" then
-				this.self:OnMouseUp(arg1)
+		function frame_OnMouseUp(_f, _button)
+			_f = _f or this
+			_button = _button or arg1
+			if type(_f.self.OnMouseUp) == "function" then
+				_f.self:OnMouseUp(_button)
 			end
 		end
 	end
 	frame:SetScript("OnMouseUp", frame_OnMouseUp)
 	if not frame_OnReceiveDrag then
-		function frame_OnReceiveDrag()
-			if (this.self:IsMinimapAttached() and not this.dragged) and type(this.self.OnReceiveDrag) == "function" then
-				this.self:OnReceiveDrag()
+		function frame_OnReceiveDrag(_f)
+			_f = _f or this
+			if (_f.self:IsMinimapAttached() and not _f.dragged) and type(_f.self.OnReceiveDrag) == "function" then
+				_f.self:OnReceiveDrag()
 			end
 		end
 	end
@@ -999,26 +1010,29 @@ function FuBarPlugin:CreatePluginChildFrame(frameType, name, parent)
 	end
 	child.self = self
 	if not child_OnEnter then
-		function child_OnEnter(...)
-			if this.self.frame:GetScript("OnEnter") then
-				this.self.frame:GetScript("OnEnter")(...)
+		function child_OnEnter(_f, ...)
+			_f = _f or this
+			if _f.self.frame:GetScript("OnEnter") then
+				_f.self.frame:GetScript("OnEnter")(_f, ...)
 			end
 		end
 	end
 	child:SetScript("OnEnter", child_OnEnter)
 	if not child_OnLeave then
-		function child_OnLeave(...)
-			if this.self.frame:GetScript("OnLeave") then
-				this.self.frame:GetScript("OnLeave")(...)
+		function child_OnLeave(_f, ...)
+			_f = _f or this
+			if _f.self.frame:GetScript("OnLeave") then
+				_f.self.frame:GetScript("OnLeave")(_f, ...)
 			end
 		end
 	end
 	child:SetScript("OnLeave", child_OnLeave)
 	if child:HasScript("OnClick") then
 		if not child_OnClick then
-			function child_OnClick(...)
-				if this.self.frame:HasScript("OnClick") and this.self.frame:GetScript("OnClick") then
-					this.self.frame:GetScript("OnClick")(...)
+			function child_OnClick(_f, ...)
+				_f = _f or this
+				if _f.self.frame:HasScript("OnClick") and _f.self.frame:GetScript("OnClick") then
+					_f.self.frame:GetScript("OnClick")(_f, ...)
 				end
 			end
 		end
@@ -1026,34 +1040,38 @@ function FuBarPlugin:CreatePluginChildFrame(frameType, name, parent)
 	end
 	if child:HasScript("OnDoubleClick") then
 		if not child_OnDoubleClick then
-			function child_OnDoubleClick(...)
-				if this.self.frame:HasScript("OnDoubleClick") and this.self.frame:GetScript("OnDoubleClick") then
-					this.self.frame:GetScript("OnDoubleClick")(...)
+			function child_OnDoubleClick(_f, ...)
+				_f = _f or this
+				if _f.self.frame:HasScript("OnDoubleClick") and _f.self.frame:GetScript("OnDoubleClick") then
+					_f.self.frame:GetScript("OnDoubleClick")(_f, ...)
 				end
 			end
 		end
 		child:SetScript("OnDoubleClick", child_OnDoubleClick)
 	end
 	if not child_OnMouseDown then
-		function child_OnMouseDown(...)
-			if this.self.frame:HasScript("OnMouseDown") and this.self.frame:GetScript("OnMouseDown") then
-				this.self.frame:GetScript("OnMouseDown")(...)
+		function child_OnMouseDown(_f, ...)
+			_f = _f or this
+			if _f.self.frame:HasScript("OnMouseDown") and _f.self.frame:GetScript("OnMouseDown") then
+				_f.self.frame:GetScript("OnMouseDown")(_f, ...)
 			end
 		end
 	end
 	child:SetScript("OnMouseDown", child_OnMouseDown)
 	if not child_OnMouseUp then
-		function child_OnMouseUp(...)
-			if this.self.frame:HasScript("OnMouseUp") and this.self.frame:GetScript("OnMouseUp") then
-				this.self.frame:GetScript("OnMouseUp")(...)
+		function child_OnMouseUp(_f, ...)
+			_f = _f or this
+			if _f.self.frame:HasScript("OnMouseUp") and _f.self.frame:GetScript("OnMouseUp") then
+				_f.self.frame:GetScript("OnMouseUp")(_f, ...)
 			end
 		end
 	end
 	child:SetScript("OnMouseUp", child_OnMouseUp)
 	if not child_OnReceiveDrag then
-		function child_OnReceiveDrag(this)
-			if this.self.frame:HasScript("OnReceiveDrag") and this.self.frame:GetScript("OnReceiveDrag") then
-				this.self.frame:GetScript("OnReceiveDrag")()
+		function child_OnReceiveDrag(_f)
+			_f = _f or this
+			if _f.self.frame:HasScript("OnReceiveDrag") and _f.self.frame:GetScript("OnReceiveDrag") then
+				_f.self.frame:GetScript("OnReceiveDrag")()
 			end
 		end
 	end
@@ -1509,81 +1527,92 @@ function MinimapContainer:AddPlugin(plugin)
 
 		frame.self = plugin
 		if not frame_OnEnter then
-			function frame_OnEnter()
-				if type(this.self.OnEnter) == "function" then
-					this.self:OnEnter()
+			function frame_OnEnter(_f)
+				_f = _f or this
+				if type(_f.self.OnEnter) == "function" then
+					_f.self:OnEnter()
 				end
 			end
 		end
 		frame:SetScript("OnEnter", frame_OnEnter)
 		if not frame_OnLeave then
-			function frame_OnLeave()
-				if type(this.self.OnLeave) == "function" then
-					this.self:OnLeave()
+			function frame_OnLeave(_f)
+				_f = _f or this
+				if type(_f.self.OnLeave) == "function" then
+					_f.self:OnLeave()
 				end
 			end
 		end
 		frame:SetScript("OnLeave", frame_OnLeave)
 		if not frame_OnClick then
-			function frame_OnClick()
-				if this.self:IsMinimapAttached() and this.dragged then return end
-				if type(this.self.OnClick) == "function" then
-					this.self:OnClick(arg1)
+			function frame_OnClick(_f, _button)
+				_f = _f or this
+				_button = _button or arg1
+				if _f.self:IsMinimapAttached() and _f.dragged then return end
+				if type(_f.self.OnClick) == "function" then
+					_f.self:OnClick(_button)
 				end
 			end
 		end
 		frame:SetScript("OnClick", frame_OnClick)
 		if not frame_OnDoubleClick then
-			function frame_OnDoubleClick()
-				if type(this.self.OnDoubleClick) == "function" then
-					this.self:OnDoubleClick(arg1)
+			function frame_OnDoubleClick(_f, _button)
+				_f = _f or this
+				_button = _button or arg1
+				if type(_f.self.OnDoubleClick) == "function" then
+					_f.self:OnDoubleClick(_button)
 				end
 			end
 		end
 		frame:SetScript("OnDoubleClick", frame_OnDoubleClick)
 		if not frame_OnReceiveDrag then
-			function frame_OnReceiveDrag()
-				if (this.self:IsMinimapAttached() and not this.dragged) and type(this.self.OnReceiveDrag) == "function" then
-					this.self:OnReceiveDrag()
+			function frame_OnReceiveDrag(_f)
+				_f = _f or this
+				if (_f.self:IsMinimapAttached() and not _f.dragged) and type(_f.self.OnReceiveDrag) == "function" then
+					_f.self:OnReceiveDrag()
 				end
 			end
 		end
 		frame:SetScript("OnReceiveDrag", frame_OnReceiveDrag)
 		if not minimap_OnMouseDown then
-			function minimap_OnMouseDown()
-				this.dragged = false
-				if arg1 == "LeftButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
+			function minimap_OnMouseDown(_f, _button)
+				_f = _f or this
+				_button = _button or arg1
+				_f.dragged = false
+				if _button == "LeftButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
 					HideDropDownMenu(1)
-					if type(this.self.OnMouseDown) == "function" then
-						this.self:OnMouseDown(arg1)
+					if type(_f.self.OnMouseDown) == "function" then
+						_f.self:OnMouseDown(_button)
 					end
-				elseif arg1 == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
-					this.self:OpenMenu(this)
+				elseif _button == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
+					_f.self:OpenMenu(_f)
 				else
 					HideDropDownMenu(1)
-					if type(this.self.OnMouseDown) == "function" then
-						this.self:OnMouseDown(arg1)
+					if type(_f.self.OnMouseDown) == "function" then
+						_f.self:OnMouseDown(_button)
 					end
 				end
-				if this.self.OnClick or this.self.OnMouseDown or this.self.OnMouseUp or this.self.OnDoubleClick then
-					if this.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
-						this.self.minimapIcon:SetTexCoord(0.14, 0.86, 0.14, 0.86)
+				if _f.self.OnClick or _f.self.OnMouseDown or _f.self.OnMouseUp or _f.self.OnDoubleClick then
+					if _f.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
+						_f.self.minimapIcon:SetTexCoord(0.14, 0.86, 0.14, 0.86)
 					else
-						this.self.minimapIcon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+						_f.self.minimapIcon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
 					end
 				end
 			end
 		end
 		frame:SetScript("OnMouseDown", minimap_OnMouseDown)
 		if not minimap_OnMouseUp then
-			function minimap_OnMouseUp()
-				if not this.dragged and type(this.self.OnMouseUp) == "function" then
-					this.self:OnMouseUp(arg1)
+			function minimap_OnMouseUp(_f, _button)
+				_f = _f or this
+				_button = _button or arg1
+				if not _f.dragged and type(_f.self.OnMouseUp) == "function" then
+					_f.self:OnMouseUp(_button)
 				end
-				if this.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
-					this.self.minimapIcon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+				if _f.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
+					_f.self.minimapIcon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
 				else
-					this.self.minimapIcon:SetTexCoord(0, 1, 0, 1)
+					_f.self.minimapIcon:SetTexCoord(0, 1, 0, 1)
 				end
 			end
 		end
@@ -1738,23 +1767,26 @@ function MinimapContainer:GetPluginSide(plugin)
 	return "MINIMAP"
 end
 
-function MinimapContainer.OnDragStart()
-	this.dragged = true
-	this:LockHighlight()
-	this:SetScript("OnUpdate", MinimapContainer.OnUpdate)
-	if this.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
-		this.self.minimapIcon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+function MinimapContainer.OnDragStart(_f)
+	_f = _f or this
+	_f.dragged = true
+	_f:LockHighlight()
+	_f:SetScript("OnUpdate", MinimapContainer.OnUpdate)
+	if _f.self.minimapIcon:GetTexture():sub(1, 16) == "Interface\\Icons\\" then
+		_f.self.minimapIcon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
 	else
-		this.self.minimapIcon:SetTexCoord(0, 1, 0, 1)
+		_f.self.minimapIcon:SetTexCoord(0, 1, 0, 1)
 	end
 end
 
-function MinimapContainer.OnDragStop()
-	this:SetScript("OnUpdate", nil)
-	this:UnlockHighlight()
+function MinimapContainer.OnDragStop(_f)
+	_f = _f or this
+	_f:SetScript("OnUpdate", nil)
+	_f:UnlockHighlight()
 end
 
-function MinimapContainer.OnUpdate()
+function MinimapContainer.OnUpdate(_f)
+	_f = _f or this
 	if not IsAltKeyDown() then
 		local mx, my = Minimap:GetCenter()
 		local px, py = GetCursorPosition()
@@ -1766,34 +1798,34 @@ function MinimapContainer.OnUpdate()
 		elseif position > 360 then
 			position = position - 360
 		end
-		if this.self.db then
-			this.self.db.profile.minimapPosition = position
-			this.self.db.profile.minimapPositionX = nil
-			this.self.db.profile.minimapPositionY = nil
-			this.self.db.profile.minimapPositionWild = nil
+		if _f.self.db then
+			_f.self.db.profile.minimapPosition = position
+			_f.self.db.profile.minimapPositionX = nil
+			_f.self.db.profile.minimapPositionY = nil
+			_f.self.db.profile.minimapPositionWild = nil
 		else
-			this.self.minimapPosition = position
-			this.self.minimapPositionX = nil
-			this.self.minimapPositionY = nil
-			this.self.minimapPositionWild = nil
+			_f.self.minimapPosition = position
+			_f.self.minimapPositionX = nil
+			_f.self.minimapPositionY = nil
+			_f.self.minimapPositionWild = nil
 		end
 	else
 		local px, py = GetCursorPosition()
 		local scale = UIParent:GetEffectiveScale()
 		px, py = px / scale, py / scale
-		if this.self.db then
-			this.self.db.profile.minimapPositionX = px
-			this.self.db.profile.minimapPositionY = py
-			this.self.db.profile.minimapPosition = nil
-			this.self.db.profile.minimapPositionWild = true
+		if _f.self.db then
+			_f.self.db.profile.minimapPositionX = px
+			_f.self.db.profile.minimapPositionY = py
+			_f.self.db.profile.minimapPosition = nil
+			_f.self.db.profile.minimapPositionWild = true
 		else
-			this.self.minimapPositionX = px
-			this.self.minimapPositionY = py
-			this.self.minimapPosition = nil
-			this.self.minimapPositionWild = true
+			_f.self.minimapPositionX = px
+			_f.self.minimapPositionY = py
+			_f.self.minimapPosition = nil
+			_f.self.minimapPositionWild = true
 		end
 	end
-	MinimapContainer:ReadjustLocation(this.self)
+	MinimapContainer:ReadjustLocation(_f.self)
 end
 
 local function activate(self, oldLib, oldDeactivate)
