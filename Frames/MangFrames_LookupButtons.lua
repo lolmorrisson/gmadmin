@@ -42,20 +42,20 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     text = "Search for:",
-    setpoint = { pos = "TOPLEFT", offX = 35, offY = -6 }
+    setpoint = { pos = "TOPLEFT", offX = 35, offY = -11 }
   })
 
   local typeButtons = {
-    { name = "ma_itembutton",       text = Locale["ma_ItemButton"],       offY = -22  },
-    { name = "ma_itemsetbutton",    text = Locale["ma_ItemSetButton"],    offY = -46  },
-    { name = "ma_spellbutton",      text = Locale["ma_SpellButton"],      offY = -70  },
-    { name = "ma_skillbutton",      text = Locale["ma_SkillButton"],      offY = -94  },
-    { name = "ma_questbutton",      text = Locale["ma_QuestButton"],      offY = -118 },
-    { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -142 },
-    { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -166 },
-    { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -190 },
-    { name = "ma_eventbutton",      text = Locale["ma_EventButton"],      offY = -214 },
-    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -238 },
+    { name = "ma_itembutton",       text = Locale["ma_ItemButton"],       offY = -32  },
+    { name = "ma_itemsetbutton",    text = Locale["ma_ItemSetButton"],    offY = -56  },
+    { name = "ma_spellbutton",      text = Locale["ma_SpellButton"],      offY = -80  },
+    { name = "ma_skillbutton",      text = Locale["ma_SkillButton"],      offY = -104 },
+    { name = "ma_questbutton",      text = Locale["ma_QuestButton"],      offY = -128 },
+    { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -152 },
+    { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -176 },
+    { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -200 },
+    { name = "ma_eventbutton",      text = Locale["ma_EventButton"],      offY = -224 },
+    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -248 },
   }
 
   for _, btn in ipairs(typeButtons) do
@@ -108,6 +108,17 @@ function MangAdmin:CreateLookupButtons()
     text = Locale["ma_ResetButton"]
   })
 
+  FrameLib:BuildButton({
+    name = "ma_srch_activeevtbtn",
+    group = "search",
+    parent = ma_midframe,
+    texture = { name = "ma_srch_activeevtbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -82 },
+    text = "Active Events"
+  })
+  ma_srch_activeevtbtn:Hide()
+
   FrameLib:BuildFontString({
     name = "ma_srch_var1text",
     group = "search",
@@ -155,7 +166,7 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     text = Locale["searchResults"].."0",
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -175 }
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -218 }
   })
 
   FrameLib:BuildButton({
@@ -164,7 +175,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_favbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -195 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -238 },
     text = "Favorites"
   })
 
@@ -174,7 +185,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_addfavbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -219 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -262 },
     text = Locale["ma_FavAdd"]
   })
 
@@ -184,7 +195,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_selectallbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -243 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -286 },
     text = Locale["ma_SelectAllButton"]
   })
 
@@ -194,7 +205,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_deselectbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -267 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -310 },
     text = Locale["ma_DeselectAllButton"]
   })
 

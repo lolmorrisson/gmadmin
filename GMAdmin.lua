@@ -313,6 +313,18 @@ end
 -------------------------------------------------------------------------------------------------------------
 -- Tab / content group navigation
 -------------------------------------------------------------------------------------------------------------
+local searchTypeButtons = {
+  item     = "ma_itembutton",
+  itemset  = "ma_itemsetbutton",
+  spell    = "ma_spellbutton",
+  skill    = "ma_skillbutton",
+  quest    = "ma_questbutton",
+  creature = "ma_creaturebutton",
+  object   = "ma_objectbutton",
+  tele     = "ma_telesearchbutton",
+  event    = "ma_eventbutton",
+}
+
 function MangAdmin:ToggleTabButton(group)
   FrameLib:HandleGroup("tabbuttons",
   function(button)
@@ -342,14 +354,22 @@ function MangAdmin:InstantGroupToggle(group)
   end
   if group == "server" then
     self:ChatMsg(".server info")
-    if ServerService and ServerService.RequestEvents then
-      ServerService:RequestEvents()
-    end
   end
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
   MangAdmin:ToggleContentGroup(group)
   if group == "search" then
+    if ma_srch_activeevtbtn then ma_srch_activeevtbtn:Hide() end
+    if ma_srch_var1text then ma_srch_var1text:Hide() end
+    if ma_srch_var1box then ma_srch_var1box:Hide() end
+    if ma_srch_var2text then ma_srch_var2text:Hide() end
+    if ma_srch_var2box then ma_srch_var2box:Hide() end
+    local clr = TAConfig:GetStyleColors()
+    local bTr = TAConfig:GetTransparency("buttons")
+    for _, btnName in pairs(searchTypeButtons) do
+      local tex = getglobal(btnName.."_texture")
+      if tex then tex:SetTexture(clr.btn.r, clr.btn.g, clr.btn.b, bTr) end
+    end
     SearchService.PopupScrollUpdate()
   end
 end
@@ -370,10 +390,29 @@ function MangAdmin:SetSearchType(searchType)
 
   SearchService._activeType = searchType
 
+  local color = TAConfig:GetStyleColors()
+  local btnTr = TAConfig:GetTransparency("buttons")
+  for sType, btnName in pairs(searchTypeButtons) do
+    local tex = getglobal(btnName.."_texture")
+    if tex then
+      if sType == searchType then
+        tex:SetTexture(1.0, 0.82, 0.0, 0.6)
+      else
+        tex:SetTexture(color.btn.r, color.btn.g, color.btn.b, btnTr)
+      end
+    end
+  end
+
   ma_srch_var1text:Hide()
   ma_srch_var1box:Hide()
   ma_srch_var2text:Hide()
   ma_srch_var2box:Hide()
+
+  if searchType == "event" and ma_srch_activeevtbtn then
+    ma_srch_activeevtbtn:Show()
+  elseif ma_srch_activeevtbtn then
+    ma_srch_activeevtbtn:Hide()
+  end
 
   local function doSearch()
     local query = ma_srch_editbox:GetText()
@@ -593,6 +632,10 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_objectbutton,      Locale["tt_ObjectButton"],     function() MangAdmin:SetSearchType("object") end)
   self:PrepareScript(ma_telesearchbutton,  Locale["ma_TeleSearchButton"], function() MangAdmin:SetSearchType("tele") end)
   self:PrepareScript(ma_eventbutton,       Locale["tt_EventButton"],      function() MangAdmin:SetSearchType("event") end)
+  self:PrepareScript(ma_srch_activeevtbtn, "Load currently active server events into results", function()
+    MangAdmin:SetSearchType("event")
+    if ServerService then ServerService:RequestActiveEvents() end
+  end)
   self:PrepareScript(ma_sendmailbutton,    Locale["ma_Mail"],             function() MangAdmin:TogglePopup("mail", {}) end)
   self:PrepareScript(ma_srch_searchbtn,    nil, function() MangAdmin:SearchStart("item", ma_srch_editbox:GetText()) end)
   self:PrepareScript(ma_srch_resetbtn,     nil, function() MangAdmin:SearchReset() end)
@@ -600,7 +643,7 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_popupclosebutton,  nil, function() MangAdmin:CloseButton("popup") end)
   self:PrepareScript(ma_popup2closebutton, nil, function() MangAdmin:CloseButton("popup2") end)
   self:PrepareScript(ma_inforefreshbutton, nil, function() MangAdmin:ChatMsg(".server info") end)
-  self:PrepareScript(ma_evt_refreshbtn, nil, function() if ServerService then ServerService:RequestEvents() end end)
+  
   self:PrepareScript(ma_frmtrslider, Locale["tt_FrmTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("frames") end}, {"OnValueChanged", function() ma_frmtrsliderText:SetText(string.format("%.2f", ma_frmtrslider:GetValue())) end}})
   self:PrepareScript(ma_btntrslider, Locale["tt_BtnTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("buttons") end}, {"OnValueChanged", function() ma_btntrsliderText:SetText(string.format("%.2f", ma_btntrslider:GetValue())) end}})
   self:PrepareScript(ma_mm_revivebutton, nil, function() SendChatMessage(".revive", "GUILD", nil, nil) end)
@@ -698,8 +741,7 @@ end
 function MangAdmin:InitScrollFrames()
   ma_srch_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 40, SearchService.PopupScrollUpdate) end)
   ma_srch_scrollbar:SetScript("OnShow", function() SearchService.PopupScrollUpdate() end)
-  ma_evt_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 27, ServerService.EventScrollUpdate) end)
-  ma_evt_scrollbar:SetScript("OnShow", function() ServerService.EventScrollUpdate() end)
+  
   ma_ZoneScrollBar:SetScript("OnVerticalScroll", TeleScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, TeleScrollUpdate()) end)
   ma_ZoneScrollBar:SetScript("OnShow", function() TeleScrollUpdate() end)
   ma_SubzoneScrollBar:SetScript("OnVerticalScroll", SubzoneScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, SubzoneScrollUpdate()) end)

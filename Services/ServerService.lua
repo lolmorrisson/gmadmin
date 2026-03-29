@@ -10,69 +10,21 @@
 -------------------------------------------------------------------------------------------------------------
 
 ServerService = ServerService or {}
-ServerService.events = {}
 ServerService._collectingEvents = false
 ServerService._evtCollectStart = 0
-
-local EVT_ROWS = 8
 
 function ServerService:StopCollecting()
   ServerService._collectingEvents = false
 end
 
-function ServerService:RequestEvents()
-  ServerService.events = {}
+function ServerService:RequestActiveEvents()
+  if not MangAdmin or not MangAdmin.db then return end
   ServerService._collectingEvents = true
   ServerService._evtCollectStart = GetTime()
+  MangAdmin.db.char.requests.toggle = true
+  MangAdmin.db.char.requests.event = true
+  MangAdmin.db.account.buffer.events = {}
   MangAdmin:ChatMsg(".event activelist")
-end
-
-function ServerService.EventScrollUpdate()
-  local data = ServerService.events
-  local count = #data
-
-  if count == 0 then
-    if ma_eventslabel then
-      ma_eventslabel:SetText("Game Events (0)")
-    end
-    for i = 1, EVT_ROWS do
-      local row = getglobal("ma_evt_row"..i)
-      if row then row:Hide() end
-      local start = getglobal("ma_evt_start"..i)
-      if start then start:Hide() end
-      local stop = getglobal("ma_evt_stop"..i)
-      if stop then stop:Hide() end
-    end
-    return
-  end
-
-  if ma_eventslabel then
-    ma_eventslabel:SetText("Game Events ("..count..")")
-  end
-
-  FauxScrollFrame_Update(ma_evt_scrollbar, count, EVT_ROWS, 27)
-
-  for line = 1, EVT_ROWS do
-    local idx = line + FauxScrollFrame_GetOffset(ma_evt_scrollbar)
-    local row = getglobal("ma_evt_row"..line)
-    local startBtn = getglobal("ma_evt_start"..line)
-    local stopBtn = getglobal("ma_evt_stop"..line)
-
-    if idx <= count then
-      local evt = data[idx]
-      row:SetText("  "..evt.id.."  "..evt.name..(evt.active and "  "..TAConfig:GetColorCode("labeltext").."[Active]|r" or ""))
-      row:Show()
-
-      startBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event start "..evt.id) end)
-      startBtn:Show()
-      stopBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event stop "..evt.id) end)
-      stopBtn:Show()
-    else
-      row:Hide()
-      startBtn:Hide()
-      stopBtn:Hide()
-    end
-  end
 end
 
 function ServerService:Initialize()
@@ -234,12 +186,14 @@ function ServerService:Initialize()
       name = string.gsub(name, "^%s+", "")
       name = string.gsub(name, "%s+$", "")
       if name == "" then name = "Event "..id end
-      table.insert(ServerService.events, {
-        id = id,
-        name = name,
-        active = isActive or false,
-      })
-      ServerService.EventScrollUpdate()
+      if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer then
+        table.insert(MangAdmin.db.account.buffer.events, {
+          evId = id,
+          evName = name,
+          checked = false,
+        })
+        PopupScrollUpdate()
+      end
       return true, ChatBridge.shouldSuppress()
     end,
     priority = 24,
@@ -269,7 +223,7 @@ function ServerService:Initialize()
     precondition = evtPrecondition,
     handler = function()
       ServerService._collectingEvents = false
-      ServerService.EventScrollUpdate()
+      PopupScrollUpdate()
       return true, ChatBridge.shouldSuppress()
     end,
     priority = 22,

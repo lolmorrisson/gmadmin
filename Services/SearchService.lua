@@ -26,7 +26,7 @@ SearchService.types = {
     nameField   = "itName",
     lookupCmd   = ".lookup item ",
     hasIcon     = true,
-    formatRow   = function(e) return "Id: |cffffffff"..e["itId"].."|r Name: |cffffffff"..e["itName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["itId"].."|r: |cFFFFFFFF"..e["itName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:AddItem(e["itId"], btn) end,
     onEnter     = function(self, e) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..e["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end,
     onLeave     = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:Hide() end,
@@ -38,7 +38,7 @@ SearchService.types = {
     idField     = "isId",
     nameField   = "isName",
     lookupCmd   = ".lookup setitem ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["isId"].."|r Name: |cffffffff"..e["isName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["isId"].."|r: |cFFFFFFFF"..e["isName"].."|r" end,
     onClick     = function(e) MangAdmin:AddItemSet(e["isId"]) end,
   },
   spell = {
@@ -48,7 +48,7 @@ SearchService.types = {
     idField     = "spId",
     nameField   = "spName",
     lookupCmd   = ".lookup spell ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["spId"].."|r Name: |cffffffff"..e["spName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["spId"].."|r: |cFFFFFFFF"..e["spName"].."|r" end,
     onClick     = function(e, btn) LearnSpell(e["spId"], btn) end,
   },
   skill = {
@@ -58,7 +58,7 @@ SearchService.types = {
     idField     = "skId",
     nameField   = "skName",
     lookupCmd   = ".lookup skill ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["skId"].."|r Name: |cffffffff"..e["skName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["skId"].."|r: |cFFFFFFFF"..e["skName"].."|r" end,
     onClick     = function(e) MangAdmin:SetSkill(e["skId"], nil, nil) end,
   },
   quest = {
@@ -68,7 +68,7 @@ SearchService.types = {
     idField     = "qsId",
     nameField   = "qsName",
     lookupCmd   = ".lookup quest ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["qsId"].."|r Name: |cffffffff"..e["qsName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["qsId"].."|r: |cFFFFFFFF"..e["qsName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:Quest(e["qsId"], btn) end,
   },
   creature = {
@@ -78,7 +78,7 @@ SearchService.types = {
     idField     = "crId",
     nameField   = "crName",
     lookupCmd   = ".lookup creature ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["crId"].."|r Name: |cffffffff"..e["crName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["crId"].."|r: |cFFFFFFFF"..e["crName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:Creature(e["crId"], btn) end,
   },
   object = {
@@ -88,7 +88,7 @@ SearchService.types = {
     idField     = "objId",
     nameField   = "objName",
     lookupCmd   = ".lookup object ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["objId"].."|r Name: |cffffffff"..e["objName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["objId"].."|r: |cFFFFFFFF"..e["objName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:AddObject(e["objId"], btn) end,
   },
   tele = {
@@ -98,7 +98,7 @@ SearchService.types = {
     idField     = nil,
     nameField   = "tName",
     lookupCmd   = ".lookup tele ",
-    formatRow   = function(e) return "Name: |cffffffff"..e["tName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFFFF"..e["tName"].."|r" end,
     onClick     = function(e) MangAdmin:ChatMsg(".tele "..e["tName"]) end,
   },
   event = {
@@ -108,7 +108,7 @@ SearchService.types = {
     idField     = "evId",
     nameField   = "evName",
     lookupCmd   = ".lookup event ",
-    formatRow   = function(e) return "Id: |cffffffff"..e["evId"].."|r Name: |cffffffff"..e["evName"].."|r" end,
+    formatRow   = function(e) return "|cFFFFFF00"..e["evId"].."|r: |cFFFFFFFF"..e["evName"].."|r" end,
     onClick     = function(e, btn)
       if btn == "RightButton" then
         MangAdmin:ChatMsg(".event stop "..e["evId"])
@@ -285,6 +285,7 @@ function MangAdmin:SearchReset()
   end
   self.db.char.requests.toggle = false
   self.db.account.buffer.counter = 0
+  if ma_srch_activeevtbtn then ma_srch_activeevtbtn:Hide() end
   SearchService.PopupScrollUpdate()
 end
 
