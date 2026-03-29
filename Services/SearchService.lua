@@ -37,7 +37,7 @@ SearchService.types = {
     favKey      = "favitemset",
     idField     = "isId",
     nameField   = "isName",
-    lookupCmd   = ".lookup itemset ",
+    lookupCmd   = ".lookup setitem ",
     formatRow   = function(e) return "Id: |cffffffff"..e["isId"].."|r Name: |cffffffff"..e["isName"].."|r" end,
     onClick     = function(e) MangAdmin:AddItemSet(e["isId"]) end,
   },

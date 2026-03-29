@@ -349,6 +349,9 @@ function MangAdmin:InstantGroupToggle(group)
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
   MangAdmin:ToggleContentGroup(group)
+  if group == "search" then
+    SearchService.PopupScrollUpdate()
+  end
 end
 
 function MangAdmin:HideAllGroups()

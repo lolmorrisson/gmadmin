@@ -37,16 +37,24 @@ function MangAdmin:CreateLookupButtons()
   ---------------------------------------------------------------------------
   -- LEFT COLUMN: search type buttons (120px wide, stacked vertically)
   ---------------------------------------------------------------------------
+  FrameLib:BuildFontString({
+    name = "ma_srch_typelabel",
+    group = "search",
+    parent = ma_midframe,
+    text = "Search for:",
+    setpoint = { pos = "TOPLEFT", offX = 35, offY = -6 }
+  })
+
   local typeButtons = {
-    { name = "ma_itembutton",       text = Locale["ma_ItemButton"],       offY = -10  },
-    { name = "ma_itemsetbutton",    text = Locale["ma_ItemSetButton"],    offY = -34  },
-    { name = "ma_spellbutton",      text = Locale["ma_SpellButton"],      offY = -58  },
-    { name = "ma_skillbutton",      text = Locale["ma_SkillButton"],      offY = -82  },
-    { name = "ma_questbutton",      text = Locale["ma_QuestButton"],      offY = -106 },
-    { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -130 },
-    { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -154 },
-    { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -178 },
-    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -202 },
+    { name = "ma_itembutton",       text = Locale["ma_ItemButton"],       offY = -22  },
+    { name = "ma_itemsetbutton",    text = Locale["ma_ItemSetButton"],    offY = -46  },
+    { name = "ma_spellbutton",      text = Locale["ma_SpellButton"],      offY = -70  },
+    { name = "ma_skillbutton",      text = Locale["ma_SkillButton"],      offY = -94  },
+    { name = "ma_questbutton",      text = Locale["ma_QuestButton"],      offY = -118 },
+    { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -142 },
+    { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -166 },
+    { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -190 },
+    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -214 },
   }
 
   for _, btn in ipairs(typeButtons) do

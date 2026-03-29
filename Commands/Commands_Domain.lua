@@ -116,7 +116,7 @@ end
 function MangAdmin:AddItemSet(value)
   if self:Selection("player") or self:Selection("self") or self:Selection("none") then
     local player = UnitName("target") or UnitName("player")
-    self:ChatMsg(".additemset "..value)
+    self:ChatMsg(".itemset "..value)
     self:LogAction("Added itemset with id "..value.." to "..player..".")
   else
     self:Print(Locale["selectionerror1"])
