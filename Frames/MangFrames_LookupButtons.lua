@@ -214,19 +214,26 @@ function MangAdmin:CreateLookupButtons()
   FrameLib:BuildButton({
     name = "ma_closebutton",
     group = "bg",
-    parent = ma_rightframe,
+    parent = ma_topframe,
     texture = {
-      name = "ma_languagebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      name = "ma_closebutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn},
+      gradient = {
+        orientation = "vertical",
+        min = {102,102,102,1},
+        max = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      }
     },
     size = {
-      width = 10,
-      height = 10
+      width = 20,
+      height = 20
     },
     setpoint = {
-      pos = "BOTTOMRIGHT",
-      offX = -10,
-      offY = 10
+      pos = "TOPRIGHT",
+      relTo = "ma_menubgframe",
+      relPos = "TOPRIGHT",
+      offX = 0,
+      offY = -1
     },
     text = "X"
   })
