@@ -347,7 +347,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
   
   FrameLib:BuildButton({
@@ -369,7 +369,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
   
   FrameLib:BuildButton({
@@ -391,7 +391,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -413,7 +413,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -435,7 +435,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -457,7 +457,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -479,7 +479,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -501,7 +501,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -523,7 +523,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -545,7 +545,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -567,7 +567,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -589,7 +589,7 @@ function MangAdmin:CreateTicketSection()
       width = 440,
       height = 16
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
 end

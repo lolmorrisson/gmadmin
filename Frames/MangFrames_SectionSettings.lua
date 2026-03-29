@@ -252,6 +252,68 @@ function MangAdmin:CreateSettingsSection()
   })
 
   FrameLib:BuildButton({
+    name = "ma_drowcolorshowbutton",
+    group = "settings",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_drowcolorshowbutton_texture",
+      color = {color.drow.r, color.drow.g, color.drow.b, 1.0}
+    },
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10,
+      offY = -186
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_drowcolorshowtext",
+    group = "settings",
+    parent = ma_midframe,
+    text = "Data Row color",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 35,
+      offY = -186
+    }
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_lblcolorshowbutton",
+    group = "settings",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_lblcolorshowbutton_texture",
+      color = {color.lbl.r, color.lbl.g, color.lbl.b, 1.0}
+    },
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10,
+      offY = -210
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_lblcolorshowtext",
+    group = "settings",
+    parent = ma_midframe,
+    text = "Label Text color",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 35,
+      offY = -210
+    }
+  })
+
+  FrameLib:BuildButton({
     name = "ma_linkifiercolorbutton",
     group = "settings",
     parent = ma_midframe,
@@ -266,7 +328,7 @@ function MangAdmin:CreateSettingsSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -186
+      offY = -234
     }
   })
 
@@ -278,7 +340,7 @@ function MangAdmin:CreateSettingsSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 35,
-      offY = -186
+      offY = -234
     }
   })
 
@@ -297,7 +359,7 @@ function MangAdmin:CreateSettingsSection()
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,
-      offY = -225
+      offY = -260
     },
     text = "Update Changes"
   })

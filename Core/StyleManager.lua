@@ -78,7 +78,7 @@ function MangAdmin:NoResults(var)
   elseif var == "search" then
     ma_srch_resulttext:SetText(Locale["searchResults"].."0")
     local rows = SearchService and SearchService.INLINE_ROWS or 8
-    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 30)
+    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 40)
     for line = 1, rows do
       getglobal("ma_srch_icon"..line):Hide()
       getglobal("ma_srch_row"..line):Disable()
@@ -94,7 +94,7 @@ function MangAdmin:NoResults(var)
   elseif var == "favorites" then
     ma_srch_resulttext:SetText(Locale["favoriteResults"].."0")
     local rows = SearchService and SearchService.INLINE_ROWS or 8
-    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 30)
+    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 40)
     for line = 1, rows do
       getglobal("ma_srch_icon"..line):Hide()
       getglobal("ma_srch_row"..line):Disable()

@@ -204,14 +204,14 @@ function MangAdmin:CreateLookupButtons()
   })
 
   local INLINE_ROWS = 8
-  local ROW_HEIGHT  = 30
-  local ROW_GAP     = 8
+  local ROW_HEIGHT  = 38
+  local ROW_GAP     = 2
 
   for i = 1, INLINE_ROWS do
     local prevName = (i == 1) and nil or ("ma_srch_row"..tostring(i - 1))
     local sp
     if i == 1 then
-      sp = { pos = "TOPLEFT", relTo = "ma_srch_scrollbar", relPos = "TOPLEFT", offX = 10, offY = -8 }
+      sp = { pos = "TOPLEFT", relTo = "ma_srch_scrollbar", relPos = "TOPLEFT", offX = 10, offY = -6 }
     else
       sp = { pos = "TOPLEFT", relTo = prevName, relPos = "BOTTOMLEFT", offY = -ROW_GAP }
     end
@@ -225,15 +225,15 @@ function MangAdmin:CreateLookupButtons()
         name = "ma_srch_row"..i.."_texture",
         color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
       },
-      size = { width = 440, height = ROW_HEIGHT },
-      script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+      size = { width = 450, height = ROW_HEIGHT },
+      script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
     })
 
     FrameLib:BuildButton({
       name = "ma_srch_icon"..i,
       group = "search",
       parent = getglobal("ma_srch_row"..i),
-      setpoint = { pos = "LEFT", offX = -2 },
+      setpoint = { pos = "LEFT", offX = 2 },
       size = { width = 37, height = 37 },
       inherits = "ItemButtonTemplate"
     })

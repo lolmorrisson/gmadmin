@@ -160,7 +160,7 @@ function SearchService.PopupScrollUpdate()
 
   local rows = SearchService.INLINE_ROWS
   ma_srch_resulttext:SetText(Locale["searchResults"]..count)
-  FauxScrollFrame_Update(ma_srch_scrollbar, count, rows, 30)
+  FauxScrollFrame_Update(ma_srch_scrollbar, count, rows, 40)
 
   for line = 1, rows do
     local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_srch_scrollbar)
@@ -180,6 +180,11 @@ function SearchService.PopupScrollUpdate()
       end
 
       local row = getglobal("ma_srch_row"..line)
+      local rowTex = getglobal("ma_srch_row"..line.."_texture")
+      if rowTex then
+        local dr, dg, db = TAConfig:GetColor("datarows")
+        rowTex:SetTexture(dr, dg, db, 0.4)
+      end
       row:SetText(cfg.formatRow(entry))
       row:SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
       if cfg.onEnter then
@@ -223,6 +228,7 @@ function MangAdmin:SearchStart(var, value)
     return
   end
 
+  if ServerService then ServerService:StopCollecting() end
   self.db.char.requests.toggle = true
   self.db.char.requests[cfg.requestKey] = true
   self.db.account.buffer[cfg.bufferKey] = {}

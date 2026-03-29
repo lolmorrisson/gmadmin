@@ -307,6 +307,8 @@ function InitControls()
     { ma_bgcolorshowbutton,    nil,                               function() ShowColorPicker("bg") end },
     { ma_frmcolorshowbutton,   nil,                               function() ShowColorPicker("frm") end },
     { ma_btncolorshowbutton,   nil,                               function() ShowColorPicker("btn") end },
+    { ma_drowcolorshowbutton,  nil,                               function() ShowColorPicker("drow") end },
+    { ma_lblcolorshowbutton,   nil,                               function() ShowColorPicker("lbl") end },
     { ma_linkifiercolorbutton, nil,                               function() ShowColorPicker("linkifier") end },
     { ma_applystylebutton,     nil,                               function() ApplyStyleChanges() end },
   })

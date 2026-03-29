@@ -29,6 +29,12 @@ function GMCommands.ApplyStyleChanges()
   if MangAdmin.db.account.style.color.buffer.buttons then
     MangAdmin.db.account.style.color.buttons = MangAdmin.db.account.style.color.buffer.buttons
   end
+  if MangAdmin.db.account.style.color.buffer.datarows then
+    MangAdmin.db.account.style.color.datarows = MangAdmin.db.account.style.color.buffer.datarows
+  end
+  if MangAdmin.db.account.style.color.buffer.labeltext then
+    MangAdmin.db.account.style.color.labeltext = MangAdmin.db.account.style.color.buffer.labeltext
+  end
   if MangAdmin.db.account.style.color.buffer.linkifier then
     MangAdmin.db.account.style.color.linkifier = MangAdmin.db.account.style.color.buffer.linkifier
   end
@@ -68,6 +74,8 @@ local colorPickerConfig = {
   bg        = { dbKey = "backgrounds", texture = "ma_bgcolorshowbutton_texture" },
   frm       = { dbKey = "frames",      texture = "ma_frmcolorshowbutton_texture" },
   btn       = { dbKey = "buttons",     texture = "ma_btncolorshowbutton_texture" },
+  drow      = { dbKey = "datarows",    texture = "ma_drowcolorshowbutton_texture" },
+  lbl       = { dbKey = "labeltext",   texture = "ma_lblcolorshowbutton_texture" },
   linkifier = { dbKey = "linkifier",   texture = "ma_linkifiercolorbutton_texture" },
 }
 

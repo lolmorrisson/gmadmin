@@ -202,7 +202,7 @@ end
 function MangAdmin:UpdateMailBytesLeft()
   local bleft = 246 - strlen(ma_searcheditbox:GetText()) - strlen(ma_var1editbox:GetText()) - strlen(ma_maileditbox:GetText())
   if bleft >= 0 then
-    ma_lookupresulttext:SetText(Locale["ma_MailBytesLeft"].."|cff00ff00"..bleft.."|r")
+    ma_lookupresulttext:SetText(Locale["ma_MailBytesLeft"]..TAConfig:GetColorCode("labeltext")..bleft.."|r")
   else
     ma_lookupresulttext:SetText(Locale["ma_MailBytesLeft"].."|cffff0000"..bleft.."|r")
   end

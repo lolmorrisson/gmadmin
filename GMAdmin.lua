@@ -149,8 +149,32 @@ function MangAdmin:OnInitialize()
   end
 end
 
+function MangAdmin:RefreshLabelColors()
+  local defaultCode = "|cFF00FF00"
+  local newCode = TAConfig:GetColorCode("labeltext")
+  if defaultCode == newCode then return end
+  local AceLocaleLib = AceLibrary("AceLocale-2.2")
+  local translations = rawget(Locale, AceLocaleLib.TRANSLATIONS)
+  if not translations then return end
+  local keys = {
+    "info_revision", "info_platform", "info_online", "info_maxonline", "info_uptime",
+    "realm", "char", "guid", "gmlevel", "tickets", "searchResults", "Zone",
+    "ma_TicketCount", "ma_TicketsInfoPlayer", "ma_TicketsInfoStatus",
+    "ma_TicketsInfoAccount", "ma_TicketsInfoAccLevel", "ma_TicketsInfoLastIP",
+    "ma_TicketsInfoPlayedTime", "ma_TicketsInfoLevel", "ma_TicketsInfoMoney",
+    "ma_TicketsInfoLatency", "ma_TicketTicketLoaded", "favoriteResults",
+  }
+  for _, key in ipairs(keys) do
+    local val = rawget(translations, key)
+    if type(val) == "string" and val:find(defaultCode, 1, true) then
+      rawset(translations, key, (val:gsub(defaultCode, newCode, 1)))
+    end
+  end
+end
+
 function MangAdmin:OnEnable()
   self:SetDebugging(true)
+  self:RefreshLabelColors()
   ma_toptext:SetText(Locale["char"].." "..Locale["guid"]..tonumber(UnitGUID("player"), 16))
   ma_top2text:SetText(Locale["realm"])
   self:SearchReset()
@@ -318,6 +342,9 @@ function MangAdmin:InstantGroupToggle(group)
   end
   if group == "server" then
     self:ChatMsg(".server info")
+    if ServerService and ServerService.RequestEvents then
+      ServerService:RequestEvents()
+    end
   end
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
@@ -569,6 +596,7 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_popupclosebutton,  nil, function() MangAdmin:CloseButton("popup") end)
   self:PrepareScript(ma_popup2closebutton, nil, function() MangAdmin:CloseButton("popup2") end)
   self:PrepareScript(ma_inforefreshbutton, nil, function() MangAdmin:ChatMsg(".server info") end)
+  self:PrepareScript(ma_evt_refreshbtn, nil, function() if ServerService then ServerService:RequestEvents() end end)
   self:PrepareScript(ma_frmtrslider, Locale["tt_FrmTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("frames") end}, {"OnValueChanged", function() ma_frmtrsliderText:SetText(string.format("%.2f", ma_frmtrslider:GetValue())) end}})
   self:PrepareScript(ma_btntrslider, Locale["tt_BtnTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("buttons") end}, {"OnValueChanged", function() ma_btntrsliderText:SetText(string.format("%.2f", ma_btntrslider:GetValue())) end}})
   self:PrepareScript(ma_mm_revivebutton, nil, function() SendChatMessage(".revive", "GUILD", nil, nil) end)
@@ -664,8 +692,10 @@ function MangAdmin:InitSliders()
 end
 
 function MangAdmin:InitScrollFrames()
-  ma_srch_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 30, SearchService.PopupScrollUpdate) end)
+  ma_srch_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 40, SearchService.PopupScrollUpdate) end)
   ma_srch_scrollbar:SetScript("OnShow", function() SearchService.PopupScrollUpdate() end)
+  ma_evt_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 27, ServerService.EventScrollUpdate) end)
+  ma_evt_scrollbar:SetScript("OnShow", function() ServerService.EventScrollUpdate() end)
   ma_ZoneScrollBar:SetScript("OnVerticalScroll", TeleScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, TeleScrollUpdate()) end)
   ma_ZoneScrollBar:SetScript("OnShow", function() TeleScrollUpdate() end)
   ma_SubzoneScrollBar:SetScript("OnVerticalScroll", SubzoneScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, SubzoneScrollUpdate()) end)

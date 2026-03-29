@@ -76,25 +76,35 @@ TAConfig.accountDefaults = {
     showchat = false,
     showminimenu = true,
     transparency = {
-      buttons = 1.0,
-      frames = 0.7,
+      buttons = 0.85,
+      frames = 0.65,
       backgrounds = 0.5
     },
     color = {
       buffer = {},
       buttons = {
-        r = 33,
-        g = 164,
-        b = 210
+        r = 60,
+        g = 5,
+        b = 0
       },
       frames = {
-        r = 102,
-        g = 102,
-        b = 102
-      },
-      backgrounds = {
         r = 0,
         g = 0,
+        b = 0
+      },
+      backgrounds = {
+        r = 96,
+        g = 0,
+        b = 3
+      },
+      datarows = {
+        r = 90,
+        g = 30,
+        b = 30
+      },
+      labeltext = {
+        r = 0,
+        g = 255,
         b = 0
       },
       linkifier = {
@@ -150,11 +160,23 @@ function TAConfig:GetStyleColors()
   local br, bg, bb = self:GetColor("buttons")
   local fr, fg, fb = self:GetColor("frames")
   local bgr, bgg, bgb = self:GetColor("backgrounds")
+  local drr, drg, drb = self:GetColor("datarows")
+  local lr, lg, lb = self:GetColor("labeltext")
   return {
-    btn = { r = br, g = bg, b = bb },
-    frm = { r = fr, g = fg, b = fb },
-    bg  = { r = bgr, g = bgg, b = bgb },
+    btn  = { r = br, g = bg, b = bb },
+    frm  = { r = fr, g = fg, b = fb },
+    bg   = { r = bgr, g = bgg, b = bgb },
+    drow = { r = drr, g = drg, b = drb },
+    lbl  = { r = lr, g = lg, b = lb },
   }
+end
+
+function TAConfig:GetColorCode(category)
+  local r, g, b = self:GetColor(category)
+  local ri = math.floor(r * 255 + 0.5)
+  local gi = math.floor(g * 255 + 0.5)
+  local bi = math.floor(b * 255 + 0.5)
+  return string.format("|cFF%02X%02X%02X", ri, gi, bi)
 end
 
 function TAConfig:GetStyleTransparency()

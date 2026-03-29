@@ -54,6 +54,7 @@ If you have any questions, contact iotech.
 ]]
 
 function Return_enUS()
+  local L = TAConfig:GetColorCode("labeltext")
   return {
 --[[General]]
   --[[Tooltips]]
@@ -62,24 +63,24 @@ function Return_enUS()
     ["tt_LanguageButton"]             = "Change the language and reload GMAdmin.",
   --[[Control Labels]]
     ["ma_LanguageButton"]             = "Change language",
-    ["info_revision"]                 = "|cFF00FF00Trinity Revision:|r ",
-    ["info_platform"]                 = "|cFF00FF00Server Platform:|r ",
-    ["info_online"]                   = "|cFF00FF00Players Online:|r ",
-    ["info_maxonline"]                = "|cFF00FF00Maximum Online:|r ",
-    ["info_uptime"]                   = "|cFF00FF00Uptime:|r ",
+    ["info_revision"]                 = L.."Trinity Revision:|r ",
+    ["info_platform"]                 = L.."Server Platform:|r ",
+    ["info_online"]                   = L.."Players Online:|r ",
+    ["info_maxonline"]                = L.."Maximum Online:|r ",
+    ["info_uptime"]                   = L.."Uptime:|r ",
   --[[Other]]
     ["slashcmds"]                     = { "/gmadmin", "/ta" },
     ["lang"]                          = "English",
-    ["realm"]                         = "|cFF00FF00Realm:|r "..GetCVar("realmName"), --do not change this line!
-    ["char"]                          = "|cFF00FF00Char:|r "..UnitName("player"), --do not change this line!
-    ["guid"]                          = "|cFF00FF00Guid:|r ",
-    ["gmlevel"]                       = " |cFF00FF00GM Level:|r ",
-    ["tickets"]                       = "|cFF00FF00Tickets:|r ",
+    ["realm"]                         = L.."Realm:|r "..GetCVar("realmName"), --do not change this line!
+    ["char"]                          = L.."Char:|r "..UnitName("player"), --do not change this line!
+    ["guid"]                          = L.."Guid:|r ",
+    ["gmlevel"]                       = " "..L.."GM Level:|r ",
+    ["tickets"]                       = L.."Tickets:|r ",
     ["selectionerror1"]               = "Please select only yourself, another player or nothing!",
     ["selectionerror2"]               = "Please select only yourself or nothing!",
     ["selectionerror3"]               = "Please select only another player!",
     ["selectionerror4"]               = "Please select only a NPC!",
-    ["searchResults"]                 = "|cFF00FF00Search-Results:|r ",
+    ["searchResults"]                 = L.."Search-Results:|r ",
     ["ma_parameters"]                 = "Parameter(s):", --Used on multiple tabs
 
 
@@ -543,7 +544,7 @@ function Return_enUS()
     ["tt_TeleButton"]                 = "Toggle a window with teleport-functions.",
   --[[Tooltips]]
   --[[Control Labels]]
-    ["Zone"]                          = "|cFF00FF00Zone:|r ",
+    ["Zone"]                          = L.."Zone:|r ",
   --[[Other]]
     ["ma_NoZones"]                    = "No zones!",
     ["ma_NoSubZones"]                 = "No subzones!",
@@ -561,24 +562,24 @@ function Return_enUS()
     ["ma_GoCharTicketButton"]         = "Go Player",
     ["ma_AnswerButton"]               = "Mail",
     ["ma_DeleteButton"]               = "Close",
-    ["ma_TicketCount"]                = "|cFF00FF00Tickets:|r ",
+    ["ma_TicketCount"]                = L.."Tickets:|r ",
     ["ma_TicketsNoNew"]               = "You have no new tickets.",
     ["ma_TicketsNewNumber"]           = "You have |cffeda55f%s|r new tickets!",
     ["ma_TicketsGoLast"]              = "Go to last ticket creator (%s).",
     ["ma_TicketsGetLast"]             = "Bring %s to you.",
-    ["ma_TicketsInfoPlayer"]          = "|cFF00FF00Player:|r ",
-    ["ma_TicketsInfoStatus"]          = "|cFF00FF00Status:|r ",
-    ["ma_TicketsInfoAccount"]         = "|cFF00FF00Account:|r ",
-    ["ma_TicketsInfoAccLevel"]        = "|cFF00FF00Account-Level:|r ",
-    ["ma_TicketsInfoLastIP"]          = "|cFF00FF00Last IP:|r ",
-    ["ma_TicketsInfoPlayedTime"]      = "|cFF00FF00Played time:|r ",
-    ["ma_TicketsInfoLevel"]           = "|cFF00FF00Level:|r ",
-    ["ma_TicketsInfoMoney"]           = "|cFF00FF00Money:|r ",
-    ["ma_TicketsInfoLatency"]         = "|cFF00FF00Latency:|r ",
+    ["ma_TicketsInfoPlayer"]          = L.."Player:|r ",
+    ["ma_TicketsInfoStatus"]          = L.."Status:|r ",
+    ["ma_TicketsInfoAccount"]         = L.."Account:|r ",
+    ["ma_TicketsInfoAccLevel"]        = L.."Account-Level:|r ",
+    ["ma_TicketsInfoLastIP"]          = L.."Last IP:|r ",
+    ["ma_TicketsInfoPlayedTime"]      = L.."Played time:|r ",
+    ["ma_TicketsInfoLevel"]           = L.."Level:|r ",
+    ["ma_TicketsInfoMoney"]           = L.."Money:|r ",
+    ["ma_TicketsInfoLatency"]         = L.."Latency:|r ",
     ["ma_TicketsNoInfo"]              = "No info available",
     ["ma_TicketsNotLoaded"]           = "No ticket loaded...",
     ["ma_TicketsNoTickets"]           = "No tickets available!",
-    ["ma_TicketTicketLoaded"]         = "|cFF00FF00Loaded Ticket-Nr:|r %s\n\nPlayer Information\n\n",
+    ["ma_TicketTicketLoaded"]         = L.."Loaded Ticket-Nr:|r %s\n\nPlayer Information\n\n",
     ["ma_Reload"]                     = "Reload",
     ["ma_LoadMore"]                   = "Load more...",
     ["tt_TicketOn"]                   = "Announce new tickets.",
@@ -716,7 +717,7 @@ function Return_enUS()
     ["ma_ObjectVar1Button"]           = "Loot Template",
     ["ma_ObjectVar2Button"]           = "Spawn Time",
     ["ma_NoFavorites"]                = "There are currently no saved favorites!",
-    ["favoriteResults"]               = "|cFF00FF00Favorites:|r ",
+    ["favoriteResults"]               = L.."Favorites:|r ",
   
   
   

@@ -6,7 +6,7 @@
 -------------------------------------------------------------------------------------------------------------
 
 function MangAdmin:LogAction(msg)
-  ma_logframe:AddMessage("|cFF00FF00["..date("%H:%M:%S").."]|r "..msg, 1.0, 1.0, 0.0)
+  ma_logframe:AddMessage(TAConfig:GetColorCode("labeltext").."["..date("%H:%M:%S").."]|r "..msg, 1.0, 1.0, 0.0)
 end
 
 function MangAdmin:ChatMsg(msg, msgt, recipient)

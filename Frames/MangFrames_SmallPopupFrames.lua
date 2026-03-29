@@ -140,7 +140,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
   
   FrameLib:BuildButton({
@@ -161,7 +161,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -182,7 +182,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -203,7 +203,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -224,7 +224,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
 
   FrameLib:BuildButton({
@@ -245,7 +245,7 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })
   
   FrameLib:BuildButton({
@@ -266,6 +266,6 @@ function MangAdmin:CreateSmallPopupFrames()
       width = 380,
       height = 30
     },
-    script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
   })]]
 end

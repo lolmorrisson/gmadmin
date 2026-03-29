@@ -112,7 +112,7 @@ function MangAdmin:CreateBotsSection()
     name = "ma_bots_rolelabel",
     group = "bots",
     parent = ma_midframe,
-    text = "|cFF00FF00Role:|r",
+    text = TAConfig:GetColorCode("labeltext").."Role:|r",
     setpoint = {
       pos = "TOPLEFT",
       offX = 10,

@@ -10,6 +10,70 @@
 -------------------------------------------------------------------------------------------------------------
 
 ServerService = ServerService or {}
+ServerService.events = {}
+ServerService._collectingEvents = false
+ServerService._evtCollectStart = 0
+
+local EVT_ROWS = 8
+
+function ServerService:StopCollecting()
+  ServerService._collectingEvents = false
+end
+
+function ServerService:RequestEvents()
+  ServerService.events = {}
+  ServerService._collectingEvents = true
+  ServerService._evtCollectStart = GetTime()
+  MangAdmin:ChatMsg(".event activelist")
+end
+
+function ServerService.EventScrollUpdate()
+  local data = ServerService.events
+  local count = #data
+
+  if count == 0 then
+    if ma_eventslabel then
+      ma_eventslabel:SetText("Game Events (0)")
+    end
+    for i = 1, EVT_ROWS do
+      local row = getglobal("ma_evt_row"..i)
+      if row then row:Hide() end
+      local start = getglobal("ma_evt_start"..i)
+      if start then start:Hide() end
+      local stop = getglobal("ma_evt_stop"..i)
+      if stop then stop:Hide() end
+    end
+    return
+  end
+
+  if ma_eventslabel then
+    ma_eventslabel:SetText("Game Events ("..count..")")
+  end
+
+  FauxScrollFrame_Update(ma_evt_scrollbar, count, EVT_ROWS, 27)
+
+  for line = 1, EVT_ROWS do
+    local idx = line + FauxScrollFrame_GetOffset(ma_evt_scrollbar)
+    local row = getglobal("ma_evt_row"..line)
+    local startBtn = getglobal("ma_evt_start"..line)
+    local stopBtn = getglobal("ma_evt_stop"..line)
+
+    if idx <= count then
+      local evt = data[idx]
+      row:SetText("  "..evt.id.."  "..evt.name..(evt.active and "  "..TAConfig:GetColorCode("labeltext").."[Active]|r" or ""))
+      row:Show()
+
+      startBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event start "..evt.id) end)
+      startBtn:Show()
+      stopBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event stop "..evt.id) end)
+      stopBtn:Show()
+    else
+      row:Hide()
+      startBtn:Hide()
+      stopBtn:Hide()
+    end
+  end
+end
 
 function ServerService:Initialize()
   if not ChatBridge or not ChatBridge.Register then return end
@@ -141,6 +205,74 @@ function ServerService:Initialize()
       return true, ChatBridge.shouldSuppress()
     end,
     priority = 42,
+  })
+
+  -- Event list parsing: TrinityCore .event activelist
+  -- Common formats:
+  --   "'EventID' 'Description' State: Active"
+  --   "EventID - Description [Active]"
+  --   Just "ID Description" lines after a header
+  local function evtPrecondition()
+    if not ServerService._collectingEvents then return false end
+    if GetTime() - ServerService._evtCollectStart > 3 then
+      ServerService._collectingEvents = false
+      return false
+    end
+    return true
+  end
+
+  ChatBridge:Register("event_list_entry", {
+    patterns = {
+      "^%s*(%d+)%s+(.-)%s+[Ss]tate:%s*([%w]+)",
+      "^%s*(%d+)%s*[%-:]%s*(.-)%s+%[([%w]+)%]",
+      "^%s*(%d+)%s+(.+)",
+    },
+    precondition = evtPrecondition,
+    handler = function(text, frame, id, name, state)
+      local isActive = state and (state == "Active" or state == "ACTIVE" or state == "active")
+      name = name or ""
+      name = string.gsub(name, "^%s+", "")
+      name = string.gsub(name, "%s+$", "")
+      if name == "" then name = "Event "..id end
+      table.insert(ServerService.events, {
+        id = id,
+        name = name,
+        active = isActive or false,
+      })
+      ServerService.EventScrollUpdate()
+      return true, ChatBridge.shouldSuppress()
+    end,
+    priority = 24,
+  })
+
+  -- Header/footer lines from .event activelist
+  ChatBridge:Register("event_list_header", {
+    patterns = {
+      "[Aa]ctive [Ee]vents",
+      "[Ee]vent [Ll]ist",
+      "^%-%-%-%-",
+    },
+    precondition = evtPrecondition,
+    handler = function()
+      return true, ChatBridge.shouldSuppress()
+    end,
+    priority = 23,
+  })
+
+  -- "No active events" or event count summary - stops collection
+  ChatBridge:Register("event_list_end", {
+    patterns = {
+      "[Nn]o active events",
+      "^(%d+) active events?",
+      "Showing %d+",
+    },
+    precondition = evtPrecondition,
+    handler = function()
+      ServerService._collectingEvents = false
+      ServerService.EventScrollUpdate()
+      return true, ChatBridge.shouldSuppress()
+    end,
+    priority = 22,
   })
 end
 
