@@ -100,30 +100,11 @@ function MangAdmin:CreateStartFrames()
     },
     size = {
       width = 790,
-      height = 299
+      height = 355
     },
     setpoint = {
       pos = "TOP",
       offY = -83
-    },
-    inherits = nil
-  })
-
-  FrameLib:BuildFrame({ --Bottom Frame (server info, formerly split left/right)
-    name = "ma_rightframe",
-    group = "bg",
-    parent = ma_bgframe,
-    texture = {
-      color = {color.frm.r, color.frm.g, color.frm.b, transparency.frm}
-    },
-    size = {
-      width = 790,
-      height = 55
-    },
-    setpoint = {
-      pos = "TOP",
-      offX = 0,
-      offY = -383
     },
     inherits = nil
   })
@@ -170,77 +151,4 @@ function MangAdmin:CreateStartFrames()
     }
   })
   
-  -- Row 1: Players Online, Maximum Online, Refresh button
-  FrameLib:BuildFontString({
-    name = "ma_infoonlinetext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "Players Online: ...",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -8
-    }
-  })
-
-  FrameLib:BuildFontString({
-    name = "ma_infomaxonlinetext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "Maximum Online: ...",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 180,
-      offY = -8
-    }
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_inforefreshbutton",
-    group = "bg",
-    parent = ma_rightframe,
-    texture = {
-      name = "ma_inforefreshbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 60,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPRIGHT",
-      offX = -10,
-      offY = -5
-    },
-    text = "Refresh"
-  })
-
-  -- Row 2: Uptime (left), Revision (right)
-  FrameLib:BuildFontString({
-    name = "ma_infouptimetext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "Server Uptime: ...",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -28
-    }
-  })
-
-  FrameLib:BuildFontString({
-    name = "ma_inforevisiontext",
-    group = "bg",
-    parent = ma_rightframe,
-    text = "TrinityCore Revision: ...",
-    nonSpaceWrap = true,
-    setpoint = {
-      pos = "TOPRIGHT",
-      offX = -10,
-      offY = -28
-    }
-  })
-  ma_inforevisiontext:SetWidth(450)
-  ma_inforevisiontext:SetJustifyH("RIGHT")
-
 end

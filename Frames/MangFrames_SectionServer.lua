@@ -297,9 +297,9 @@ function MangAdmin:CreateServerSection()
           local sNum = tonumber(s) or 0
           local rNum = 100
           if sNum > rNum then
-              z:SetBarColors({1.0,0.0,0.0,1.0},{1.0,0.0,0.0,1.0}) -->150, turn red
+              z:SetBarColors({1.0,0.0,0.0,1.0},{1.0,0.0,0.0,1.0})
           else  
-              z:SetBarColors({0.0,1.0,0.0,1.0},{0.0,1.0,0.0,1.0}) -- otherwise green
+              z:SetBarColors({0.0,1.0,0.0,1.0},{0.0,1.0,0.0,1.0})
           end
           z:AddBar(sNum)
           s="0"
@@ -307,11 +307,99 @@ function MangAdmin:CreateServerSection()
       if x.NextUpdate>GetTime() then
         return
       end
-      --local down, up, lag = GetNetStats();
---      ma_difftext:SetText(""..lag.." ms")
       x.NextUpdate=x.NextUpdate + 1
     end)
   x:Show()
 
-  
+  -- Server info bar (moved from global footer)
+  FrameLib:BuildFrame({
+    name = "ma_serverinfobar",
+    group = "server",
+    parent = ma_midframe,
+    texture = {
+      color = {0, 0, 0, 0.4}
+    },
+    size = {
+      width = 770,
+      height = 50
+    },
+    setpoint = {
+      pos = "BOTTOMLEFT",
+      offX = 10,
+      offY = 10
+    },
+    inherits = nil
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_infoonlinetext",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "Players Online: ...",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10,
+      offY = -8
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_infomaxonlinetext",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "Maximum Online: ...",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 180,
+      offY = -8
+    }
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_inforefreshbutton",
+    group = "server",
+    parent = ma_serverinfobar,
+    texture = {
+      name = "ma_inforefreshbutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    size = {
+      width = 60,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPRIGHT",
+      offX = -10,
+      offY = -5
+    },
+    text = "Refresh"
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_infouptimetext",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "Server Uptime: ...",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10,
+      offY = -28
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_inforevisiontext",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "TrinityCore Revision: ...",
+    nonSpaceWrap = true,
+    setpoint = {
+      pos = "TOPRIGHT",
+      offX = -10,
+      offY = -28
+    }
+  })
+  ma_inforevisiontext:SetWidth(450)
+  ma_inforevisiontext:SetJustifyH("RIGHT")
+
 end

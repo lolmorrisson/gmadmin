@@ -316,6 +316,9 @@ function MangAdmin:InstantGroupToggle(group)
   if group == "main" and CheatStatusService then
     CheatStatusService:RequestStatus()
   end
+  if group == "server" then
+    self:ChatMsg(".server info")
+  end
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
   MangAdmin:ToggleContentGroup(group)
