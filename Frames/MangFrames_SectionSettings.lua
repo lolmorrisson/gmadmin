@@ -337,4 +337,16 @@ function MangAdmin:CreateSettingsSection()
     },
     text = Locale["ma_LanguageButton"]
   })
+
+  FrameLib:BuildFontString({
+    name = "ma_settingsversiontext",
+    group = "settings",
+    parent = ma_midframe,
+    text = MAJOR_VERSION.." v"..MINOR_VERSION,
+    setpoint = {
+      pos = "BOTTOMRIGHT",
+      offX = -10,
+      offY = 10
+    }
+  })
 end

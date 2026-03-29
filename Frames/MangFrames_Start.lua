@@ -154,19 +154,7 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "BOTTOMRIGHT",
       offX = -10,
-      offY = 24
-    }
-  })
-
-    FrameLib:BuildFontString({
-    name = "ma_revtext",
-    group = "bg",
-    parent = ma_topframe,
-    text = MAJOR_VERSION.." v"..MINOR_VERSION,
-    setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 28, --Original 15
-      offY = 2
+      offY = 34
     }
   })
 
@@ -178,7 +166,7 @@ function MangAdmin:CreateStartFrames()
     setpoint = {
       pos = "BOTTOMRIGHT",
       offX = -10,
-      offY = 10
+      offY = 20
     }
   })
   
