@@ -84,12 +84,14 @@ function MangAdmin:CreateMainSection()
 
   -- Grid buttons (85x20) organized into labeled groups
   local function BuildGridGroup(header, offX, headerOffY, buttons)
-    FrameLib:BuildFontString({
+    local fs = FrameLib:BuildFontString({
       name = "ma_grid_"..header:lower():gsub("%s", "").."_header",
       group = "main", parent = ma_midframe,
       text = lblColor..header.."|r",
       setpoint = { pos = "TOPLEFT", offX = offX, offY = headerOffY },
+      justifyH = "CENTER",
     })
+    fs:SetWidth(88)
     for _, def in ipairs(buttons) do
       BuildBtn(def[1], 88, 20, "TOPLEFT", offX, def[2], def[3])
     end
@@ -190,12 +192,12 @@ function MangAdmin:CreateMainSection()
   -- Parameter edit box
   FrameLib:BuildFontString({
     name = "ma_parametertext", group = "main", parent = ma_midframe,
-    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 265, offY = -215 },
+    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 265, offY = -230 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_parameter", group = "main", parent = ma_midframe,
-    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 352, offY = -213 },
+    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 352, offY = -228 },
     inherits = "InputBoxTemplate",
   })
-  BuildBtn("ma_gmclearbutton", 45, 20, "TOPLEFT", 615, -213, Locale["ma_GmClear"])
+  BuildBtn("ma_gmclearbutton", 45, 20, "TOPLEFT", 615, -228, Locale["ma_GmClear"])
 end

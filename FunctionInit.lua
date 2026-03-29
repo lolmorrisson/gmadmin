@@ -150,8 +150,8 @@ function InitControls()
     { ma_charlistfreezebutton,  Locale["tt_charlistfreeze"],      function() CharListFreeze() end },
     { ma_charpossessbutton,     Locale["tt_charpossess"],         function() CharPossess() end },
     { ma_charunpossessbutton,   Locale["tt_charunpossess"],       function() CharUnPossess() end },
-    { ma_charrecallbutton,      Locale["tt_charrecall"],          function() CharRecall() end },
     { ma_charrepairitemsbutton, Locale["tt_charrepair"],          function() CharRepair() end },
+    { ma_charclearbutton,       Locale["tt_gmclearbutton"],       function() ma_charactertarget:SetText("") end },
   })
 
   LearnLangDropDownInitialize()

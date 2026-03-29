@@ -18,10 +18,6 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
--- Initializing dynamic frames with LUA and FrameLib
--- This script must be listed in the .toc after "MangFrames_SectionLog.lua"
--- Also some variables are globally taken from MangAdmin.lua
-
 function MangAdmin:CreateCharSection()
   local transparency = {
     bg = TAConfig:GetTransparency("backgrounds"),
@@ -29,1417 +25,186 @@ function MangAdmin:CreateCharSection()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
-  
+
+  local function BuildBtn(name, w, h, pos, offX, offY, text)
+    FrameLib:BuildButton({
+      name = name, group = "char", parent = ma_midframe,
+      texture = { name = name.."_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+      size = { width = w, height = h },
+      setpoint = { pos = pos, offX = offX, offY = offY },
+      text = text,
+    })
+  end
+
+  -- Player model frame
   FrameLib:BuildFrame({
-    type = "PlayerModel",
-    name = "ma_modelframe",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 140,
-      height = 200
-    },
-    setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 0,
-      offY = 0
-    },
-    inherits = nil
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_modelrotatelbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelrotatelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 25,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 28,
-      offY = -35
-    },
-    text = "<<="
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_modelrotaterbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelrotaterbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 25,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 54,
-      offY = -35
-    },
-    text = "=>>"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_modelzoominbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelzoominbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 81,
-      offY = -35
-    },
-    text = "+"
+    type = "PlayerModel", name = "ma_modelframe", group = "char", parent = ma_midframe,
+    size = { width = 160, height = 250 },
+    setpoint = { pos = "TOPLEFT", offX = 0, offY = -8 },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_modelzoomoutbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelzoomoutbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 97,
-      offY = -35
-    },
-    text = "-"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_killbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_killbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_KillButton"]
-  })
+  -- Model rotate/zoom buttons (below model)
+  local modelBtns = {
+    { "ma_modelrotatelbutton", 25, 15, 35, -260, "<<=" },
+    { "ma_modelrotaterbutton", 25, 15, 61, -260, "=>>" },
+    { "ma_modelzoominbutton",  15, 15, 88, -260, "+" },
+    { "ma_modelzoomoutbutton", 15, 15, 104, -260, "-" },
+  }
+  for _, def in ipairs(modelBtns) do
+    BuildBtn(def[1], def[2], def[3], "TOPLEFT", def[4], def[5], def[6])
+  end
 
-  FrameLib:BuildButton({
-    name = "ma_revivebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_revivebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_ReviveButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_savebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_savebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_SaveButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_kickbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_kickbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_KickButton"]
-  })
+  -- Dropdowns placeholder (moved below parameter box)
 
-  FrameLib:BuildButton({
-    name = "ma_cooldownbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_cooldownbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_CooldownButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_demorphbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_demorphbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_DemorphButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_showmapsbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_showmapsbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_ShowMapsCharButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_hidemapsbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_hidemapsbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour offX = 303, --charColThree
-      offY = -30 --charRowOne offY = -52 --charRowTwo
-    },
-    text = Locale["ma_HideMapsButton"]
-  })
+  -- Character action buttons organized into labeled groups
+  local lblColor = TAConfig:GetColorCode("labeltext")
 
-  FrameLib:BuildButton({
-    name = "ma_gpsbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gpsbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -74 --charRowThree
-    },
-    text = Locale["ma_GPSButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_guidbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guidbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_GUIDButton"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_pinfobutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_pinfobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_PinfoButton"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_distancebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_distancebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -74 --charRowThree
-    },
-    text = Locale["ma_DistanceButton"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_recallbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_recallbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_RecallButton"]
-  })
-
-  FrameLib:BuildFrame({
-    name = "ma_learnlangdropdown",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = -15,
-      offY = 0
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_learnlangbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_learnlangbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 120,
-      offY = -4
-    },
-    text = Locale["ma_Learn"]
-  })
-  
-  FrameLib:BuildFrame({
-    name = "ma_modifydropdown",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 315,
-      offY = 0
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-  
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_modifyeditbox",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 30,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 455,
-      offY = -4
-    },
-    inherits = "InputBoxTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_modifybutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modifybutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 485,
-      offY = -4
-    },
-    text = Locale["ma_Modify"]
-  })
-  
-  FrameLib:BuildFrame({
-    name = "ma_resetdropdown",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 150,
-      offY = 0
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_resetbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_resetbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 285,
-      offY = -4
-    },
-    text = Locale["ma_Reset"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charbindsight",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charbindsight_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_CharBindsight"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charunbindsight",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charunbindsight_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_CharUnBindsight"]
-  })
-     
-  FrameLib:BuildButton({
-    name = "ma_charrenamebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charrenamebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_charrename"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charcustomizebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charcustomizebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_charcustomize"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charchangeracebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charchangeracebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_charchangerace"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charchangefactionbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charchangefactionbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_charchnagefaction"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charcombatstopbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charcombatstopbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_charcombatstop"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charmaxskillbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charmaxskillbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_charmaxskill"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charfreezebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charfreezebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_charfreeze"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charunfreezebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charunfreezebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_charunfreeze"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charlistfreezebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charlistfreezebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_charlistfreeze"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charpossessbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charpossessbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_charpossess"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charunpossessbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charunpossessbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_charunpossess"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charrecallbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charrecallbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_charrecall"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_charrepairitemsbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charreppairitemsbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -52 --charRowTwo [[offY = -225 --charRowTen]]
-    },
-    text = Locale["ma_charrepair"]
-  })
-
-  --[[CHAR2 Tab Copy Over]]
-  FrameLib:BuildButton({
-    name = "ma_banbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_banbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_banbutton"]
+  local function BuildCharGroup(header, offX, headerOffY, buttons)
+    local fs = FrameLib:BuildFontString({
+      name = "ma_chargrid_"..header:lower():gsub("%s", "").."_header",
+      group = "char", parent = ma_midframe,
+      text = lblColor..header.."|r",
+      setpoint = { pos = "TOPLEFT", offX = offX, offY = headerOffY },
+      justifyH = "CENTER",
     })
+    fs:SetWidth(84)
+    for _, def in ipairs(buttons) do
+      BuildBtn(def[1], 84, 20, "TOPLEFT", offX, def[2], def[3])
+    end
+  end
 
- FrameLib:BuildButton({
-    name = "ma_charmorphbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charmorphbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_Morph"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_gonamebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gonamebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_gonamebutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_createguildbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_createguildbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_createguildbutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_baninfobutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_baninfobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_baninfobutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_groupgobutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_groupgobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_groupgobutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_guildinvitebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guildinvitebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_guildinvitebutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_banlistbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_banlistbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_banlistbutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_namegobutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_namegobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_namegobutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_guildrankbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guildrankbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_guildrankbutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_telegroupbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_telegroupbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 630, --charColSeven
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_telegroupbutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_unbanbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_unbanbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_unbanbutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_guilddeletebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guilddeletebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_guilddeletebutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_guilduninvitebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guilduninvitebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_guilduninvitebutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_telenamebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_telenamebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 630, --charColSeven
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_telenamebutton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_mutebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_mutebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 630, --charColSeven
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_mutebutton"]
-})
-
- FrameLib:BuildButton({
-    name = "ma_charaurabutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charaurabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_Aura"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_charunaurabutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_charunaurabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_UnAura"]
-    })
-      
- FrameLib:BuildButton({
-    name = "ma_jailabutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_jailabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_JailAButton"]
-    })
-
- FrameLib:BuildButton({
-    name = "ma_jailhbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_jailhbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_JailHButton"]
+  BuildCharGroup("Actions", 160, -8, {
+    { "ma_killbutton",              -28,  Locale["ma_KillButton"] },
+    { "ma_revivebutton",            -52,  Locale["ma_ReviveButton"] },
+    { "ma_savebutton",              -76,  Locale["ma_SaveButton"] },
+    { "ma_kickbutton",              -100, Locale["ma_KickButton"] },
+    { "ma_cooldownbutton",          -124, Locale["ma_CooldownButton"] },
+    { "ma_charcombatstopbutton",    -148, Locale["ma_charcombatstop"] },
+    { "ma_damagebutton",            -172, Locale["ma_DamageButton"] },
+    { "ma_charrepairitemsbutton",   -196, Locale["ma_charrepair"] },
+    { "ma_charmaxskillbutton",      -220, Locale["ma_charmaxskill"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_unjailbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_unjailbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_UnJailButton"]
+  BuildCharGroup("Customize", 246, -8, {
+    { "ma_charcustomizebutton",     -28,  Locale["ma_charcustomize"] },
+    { "ma_charrenamebutton",        -52,  Locale["ma_charrename"] },
+    { "ma_charchangeracebutton",    -76,  Locale["ma_charchangerace"] },
+    { "ma_charchangefactionbutton", -100, Locale["ma_charchnagefaction"] },
+    { "ma_charmorphbutton",         -124, Locale["ma_Morph"] },
+    { "ma_demorphbutton",           -148, Locale["ma_DemorphButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_unmutebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_unmutebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 630, --charColSeven
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_UnMuteButton"]
+  BuildCharGroup("Honor", 246, -176, {
+    { "ma_honoraddbutton",          -196, Locale["ma_HonorAddButton"] },
+    { "ma_honorupdatebutton",       -220, Locale["ma_HonorUpdateButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_questaddbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_questaddbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_QuestAddButton"]
+  BuildCharGroup("Info", 332, -8, {
+    { "ma_guidbutton",              -28,  Locale["ma_GUIDButton"] },
+    { "ma_pinfobutton",             -52,  Locale["ma_PinfoButton"] },
+    { "ma_gpsbutton",               -76,  Locale["ma_GPSButton"] },
+    { "ma_distancebutton",          -100, Locale["ma_DistanceButton"] },
+    { "ma_showmapsbutton",          -124, Locale["ma_ShowMapsCharButton"] },
+    { "ma_hidemapsbutton",          -148, Locale["ma_HideMapsButton"] },
+    { "ma_showareabutton",          -172, Locale["ma_ShowAreaButton"] },
+    { "ma_hideareabutton",          -196, Locale["ma_HideAreaButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_questcompletebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_questcompletebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_QuestCompleteButton"]
+  BuildCharGroup("Movement", 418, -8, {
+    { "ma_gonamebutton",            -28,  Locale["ma_gonamebutton"] },
+    { "ma_namegobutton",            -52,  Locale["ma_namegobutton"] },
+    { "ma_groupgobutton",           -76,  Locale["ma_groupgobutton"] },
+    { "ma_recallbutton",            -100, Locale["ma_RecallButton"] },
+    { "ma_telegroupbutton",         -124, Locale["ma_telegroupbutton"] },
+    { "ma_telenamebutton",          -148, Locale["ma_telenamebutton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_questremovebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_questremovebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_QuestRemoveButton"]
+  BuildCharGroup("Bans", 504, -8, {
+    { "ma_banbutton",               -28,  Locale["ma_banbutton"] },
+    { "ma_baninfobutton",           -52,  Locale["ma_baninfobutton"] },
+    { "ma_banlistbutton",           -76,  Locale["ma_banlistbutton"] },
+    { "ma_unbanbutton",             -100, Locale["ma_unbanbutton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_damagebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_damagebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_DamageButton"]
+  BuildCharGroup("Jail", 504, -128, {
+    { "ma_jailabutton",             -148, Locale["ma_JailAButton"] },
+    { "ma_jailhbutton",             -172, Locale["ma_JailHButton"] },
+    { "ma_unjailbutton",            -196, Locale["ma_UnJailButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_hideareabutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_hideareabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_HideAreaButton"]
+  BuildCharGroup("Guild", 590, -8, {
+    { "ma_createguildbutton",       -28,  Locale["ma_createguildbutton"] },
+    { "ma_guildinvitebutton",       -52,  Locale["ma_guildinvitebutton"] },
+    { "ma_guildrankbutton",         -76,  Locale["ma_guildrankbutton"] },
+    { "ma_guilddeletebutton",       -100, Locale["ma_guilddeletebutton"] },
+    { "ma_guilduninvitebutton",     -124, Locale["ma_guilduninvitebutton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_showareabutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_showareabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_ShowAreaButton"]
+  BuildCharGroup("Quests", 590, -152, {
+    { "ma_questaddbutton",          -172, Locale["ma_QuestAddButton"] },
+    { "ma_questremovebutton",       -196, Locale["ma_QuestRemoveButton"] },
+    { "ma_questcompletebutton",     -220, Locale["ma_QuestCompleteButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_honoraddbutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_honoraddbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_HonorAddButton"]
+  BuildCharGroup("Control", 676, -8, {
+    { "ma_charfreezebutton",        -28,  Locale["ma_charfreeze"] },
+    { "ma_charunfreezebutton",      -52,  Locale["ma_charunfreeze"] },
+    { "ma_charlistfreezebutton",    -76,  Locale["ma_charlistfreeze"] },
+    { "ma_charpossessbutton",       -100, Locale["ma_charpossess"] },
+    { "ma_charunpossessbutton",     -124, Locale["ma_charunpossess"] },
+    { "ma_charbindsight",           -148, Locale["ma_CharBindsight"] },
+    { "ma_charunbindsight",         -172, Locale["ma_CharUnBindsight"] },
+    { "ma_mutebutton",              -196, Locale["ma_mutebutton"] },
+    { "ma_unmutebutton",            -220, Locale["ma_UnMuteButton"] },
   })
 
- FrameLib:BuildButton({
-    name = "ma_honorupdatebutton",
-    group = "char",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_honorupdatebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_HonorUpdateButton"]
+  BuildCharGroup("Buffs", 418, -176, {
+    { "ma_charaurabutton",          -196, Locale["ma_Aura"] },
+    { "ma_charunaurabutton",        -220, Locale["ma_UnAura"] },
   })
 
+  -- Parameter edit box + clear button (matching GM page layout)
   FrameLib:BuildFontString({
-    name = "ma_parameterboxtext",
-    group = "char",
-    parent = ma_midframe,
+    name = "ma_parameterboxtext", group = "char", parent = ma_midframe,
     text = Locale["ma_parameters"],
-    setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 222, --charColTwo
-      offY = 8
-    }
+    setpoint = { pos = "TOPLEFT", offX = 265, offY = -270 },
   })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_charactertarget", group = "char", parent = ma_midframe,
+    size = { width = 260, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 352, offY = -268 },
+    inherits = "InputBoxTemplate",
+  })
+  BuildBtn("ma_charclearbutton", 45, 20, "TOPLEFT", 615, -268, Locale["ma_GmClear"])
+
+  -- Dropdowns horizontal row below parameter box
+  FrameLib:BuildFrame({
+    name = "ma_learnlangdropdown", group = "char", parent = ma_midframe,
+    size = { width = 80, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 143, offY = -307 },
+    inherits = "UIDropDownMenuTemplate",
+  })
+  BuildBtn("ma_learnlangbutton", 40, 20, "TOPLEFT", 278, -311, Locale["ma_Learn"])
 
   FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_charactertarget",
-    group = "char",
-    parent = ma_midframe,
-    size = {
-      width = 260,
-      height = 20
-    },
-    setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 292,
-      offY = 4
-    },
-    inherits = "InputBoxTemplate"
+    name = "ma_resetdropdown", group = "char", parent = ma_midframe,
+    size = { width = 40, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 323, offY = -307 },
+    inherits = "UIDropDownMenuTemplate",
   })
+  BuildBtn("ma_resetbutton", 40, 20, "TOPLEFT", 458, -311, Locale["ma_Reset"])
 
+  FrameLib:BuildFrame({
+    name = "ma_modifydropdown", group = "char", parent = ma_midframe,
+    size = { width = 80, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 503, offY = -307 },
+    inherits = "UIDropDownMenuTemplate",
+  })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_modifyeditbox", group = "char", parent = ma_midframe,
+    size = { width = 30, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 645, offY = -311 },
+    inherits = "InputBoxTemplate",
+  })
+  BuildBtn("ma_modifybutton", 50, 20, "TOPLEFT", 683, -311, Locale["ma_Modify"])
 end
