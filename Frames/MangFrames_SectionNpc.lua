@@ -18,10 +18,6 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
--- Initializing dynamic frames with LUA and FrameLib
--- This script must be listed in the .toc after "MangFrames_SectionTele.lua"
--- Also some variables are globally taken from MangAdmin.lua
-
 function MangAdmin:CreateNpcSection()
   local transparency = {
     bg = TAConfig:GetTransparency("backgrounds"),
@@ -30,1029 +26,191 @@ function MangAdmin:CreateNpcSection()
   }
   local color = TAConfig:GetStyleColors()
 
-  FrameLib:BuildFrame({
-    type = "PlayerModel",
-    name = "ma_npcmodelframe",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 140,
-      height = 200
-    },
-    setpoint = {
-      pos = "BOTTOMLEFT",
-      offX = 0,
-      offY = 0
-    },
-    inherits = nil
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcmodelrotatelbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelrotatelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 25,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 28,
-      offY = -35
-    },
-    text = "<<="
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcmodelrotaterbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelrotaterbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 25,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 54,
-      offY = -35
-    },
-    text = "=>>"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcmodelzoominbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelzoominbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 81,
-      offY = -35
-    },
-    text = "+"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcmodelzoomoutbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_modelzoomoutbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 15
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 97,
-      offY = -35
-    },
-    text = "-"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npckillbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_killbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_NPCKillButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_respawnbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_respawnbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -30 --charRowOne
-    },
-    text = Locale["ma_Respawn"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcdistancebutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_distancebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_NPCDistanceButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcguidbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_guidbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_NPCGUIDButton"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcinfobutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcinfobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_NPCInfoButton"]
-  })
- 
-  FrameLib:BuildButton({
-    name = "ma_npcmovebutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcmovebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_NPCMove"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcdelbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcdelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_NPCDel"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcgobutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcgobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_NPCGo"]
-  })
-
-  --[[First Dropdown Menu]]--
-  FrameLib:BuildFrame({ 
-    name = "ma_npcemotedropdown",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = -15,
-      offY = 0
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcemotebutton_a",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcemotebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 120,
-      offY = -4
-    },
-    text = Locale["ma_PlayEmote1"]
-  })
-
-  --[[Second Dropdown Menu]]
-  FrameLib:BuildFrame({
-    name = "ma_npcemotedropdown_a",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 150,
-      offY = 0
-    },
-    inherits = "UIDropDownMenuTemplate"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcemotebutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcemotebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 285,
-      offY = -4
-    },
-    text = Locale["ma_PlayEmote2"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcdisplaydownbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcdisplaydownbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -204 --charRowNine
-    },
-    text = "<<"
+  local function BuildBtn(name, w, h, pos, offX, offY, text)
+    FrameLib:BuildButton({
+      name = name, group = "npc", parent = ma_midframe,
+      texture = { name = name.."_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+      size = { width = w, height = h },
+      setpoint = { pos = pos, offX = offX, offY = offY },
+      text = text,
     })
-    
+  end
+
+  -- Player model frame (top-left, enlarged)
   FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_npcdisplayid",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -204 --charRowNine
-    },
-    inherits = "InputBoxTemplate"
+    type = "PlayerModel", name = "ma_npcmodelframe", group = "npc", parent = ma_midframe,
+    size = { width = 160, height = 250 },
+    setpoint = { pos = "TOPLEFT", offX = 0, offY = -8 },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_npcdisplayupbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcdisplayupbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -204 --charRowNine
-    },
-    text = ">>"
+  -- Model rotate/zoom buttons (below model)
+  local modelBtns = {
+    { "ma_npcmodelrotatelbutton", 25, 15, 35, -260, "<<=" },
+    { "ma_npcmodelrotaterbutton", 25, 15, 61, -260, "=>>" },
+    { "ma_npcmodelzoominbutton",  15, 15, 88, -260, "+" },
+    { "ma_npcmodelzoomoutbutton", 15, 15, 104, -260, "-" },
+  }
+  for _, def in ipairs(modelBtns) do
+    BuildBtn(def[1], def[2], def[3], "TOPLEFT", def[4], def[5], def[6])
+  end
+
+  -- NPC action buttons organized into labeled groups
+  local lblColor = TAConfig:GetColorCode("labeltext")
+
+  local function BuildNpcGroup(header, offX, headerOffY, buttons)
+    local fs = FrameLib:BuildFontString({
+      name = "ma_npcgrid_"..header:lower():gsub("%s", "").."_header",
+      group = "npc", parent = ma_midframe,
+      text = lblColor..header.."|r",
+      setpoint = { pos = "TOPLEFT", offX = offX, offY = headerOffY },
+      justifyH = "CENTER",
     })
- 
+    fs:SetWidth(84)
+    for _, def in ipairs(buttons) do
+      BuildBtn(def[1], 84, 20, "TOPLEFT", offX, def[2], def[3])
+    end
+  end
+
+  BuildNpcGroup("Actions", 160, -8, {
+    { "ma_npckillbutton",           -28,  Locale["ma_NPCKillButton"] },
+    { "ma_respawnbutton",           -52,  Locale["ma_Respawn"] },
+    { "ma_npcdelbutton",            -76,  Locale["ma_NPCDel"] },
+    { "ma_npcmovebutton",           -100, Locale["ma_NPCMove"] },
+    { "ma_npcgobutton",             -124, Locale["ma_NPCGo"] },
+  })
+
+  BuildNpcGroup("Comms", 160, -176, {
+    { "ma_npcsaybutton",            -196, Locale["ma_NPCSay"] },
+    { "ma_npcyellbutton",           -220, Locale["ma_NPCYell"] },
+  })
+
+  BuildNpcGroup("Waypoints", 246, -8, {
+    { "ma_npcunfreeze_addwaybutton",-28,  Locale["ma_WayAdd"] },
+    { "ma_way_endaddbutton",        -52,  Locale["ma_WayEndAdd"] },
+    { "ma_way_modifyaddbutton",     -76,  Locale["ma_WayMAdd"] },
+    { "ma_way_modifydelbutton",     -100, Locale["ma_WayMDel"] },
+    { "ma_way_showonbutton",        -124, Locale["ma_WayShow1"] },
+    { "ma_way_showoffbutton",       -148, Locale["ma_WayShow0"] },
+    { "ma_npcunfreeze_addway_showonbutton", -172, Locale["ma_WayShow"] },
+  })
+
+  BuildNpcGroup("Move Type", 332, -8, {
+    { "ma_npcfreezebutton",         -28,  Locale["ma_NPCFreezeButton"] },
+    { "ma_npcfreezedelbutton",      -52,  Locale["ma_WayAllDel"] },
+    { "ma_npcunfreeze_waybutton",   -76,  Locale["ma_NPCUnFreeze_WayButton"] },
+    { "ma_npcunfreeze_randombutton",-100, Locale["ma_NPCUnFreeze_RandomButton"] },
+    { "ma_npccometomebutton",       -148, Locale["ma_NPCComeToMe"] },
+    { "ma_movestackbutton",         -172, Locale["ma_MoveStackButton"] },
+  })
+
+  -- Wander distance editbox (paired with Wander button)
   FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_NPC_idbutton",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -182 --charRowEight
-    },
-    inherits = "InputBoxTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcID_UPbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcID_UPbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 39,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 589,
-      offY = -182 --charRowEight
-    },
-    text = ">>"
+    type = "EditBox", name = "ma_npcunfreeze_random_distancebutton", group = "npc", parent = ma_midframe,
+    size = { width = 84, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 332, offY = -124 },
+    inherits = "InputBoxTemplate",
   })
 
-  FrameLib:BuildButton({
-    name = "ma_npcID_DOWNbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcID_DOWNbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548,
-      offY = -182 --charRowEight
-    },
-    text = "<<"
-  })
- 
-  FrameLib:BuildButton({
-    name = "ma_NPC_addbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_NPC_addbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_NPCAdd"]
+  BuildNpcGroup("Modify", 418, -8, {
+    { "ma_npcpossessbutton",        -28,  Locale["ma_npcpossess"] },
+    { "ma_npcunpossessbutton",      -52,  Locale["ma_npcunpossess"] },
+    { "ma_npcbindsight",            -76,  Locale["ma_NPCBindsight"] },
+    { "ma_npcunbindsight",          -100, Locale["ma_NPCUnBindsight"] },
+    { "ma_npcmorphbutton",          -124, Locale["ma_NPCMorph"] },
+    { "ma_npcdemorphbutton",        -148, Locale["ma_NPCDemorph"] },
+    { "ma_npcaurabutton",           -172, Locale["ma_NPCAura"] },
+    { "ma_npcunaurabutton",         -196, Locale["ma_NPCUnAura"] },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_NPC_guidgetbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_NPC_guidgetbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_getguid"]
+  -- Unified "Identify" section
+  local idCol = 504
+  local fs = FrameLib:BuildFontString({
+    name = "ma_npcgrid_identify_header", group = "npc", parent = ma_midframe,
+    text = lblColor.."Identify|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -8 },
+    justifyH = "CENTER",
   })
+  fs:SetWidth(170)
 
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_NPC_guidbutton",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -160 --charRowSeven
-    },
-    inherits = "InputBoxTemplate"
-  })
+  -- Row 1: action buttons
+  BuildBtn("ma_NPC_guidgetbutton", 84, 20, "TOPLEFT", idCol, -28, Locale["ma_getguid"])
+  BuildBtn("ma_npcguidbutton",    84, 20, "TOPLEFT", idCol + 86, -28, Locale["ma_NPCGUIDButton"])
 
+  -- Row 2: GUID label + editbox
   FrameLib:BuildFontString({
-    name = "ma_npcparameterboxtext",
-    group = "npc",
-    parent = ma_midframe,
-    text = Locale["ma_ParameterBox"],
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -231
-    }
+    name = "ma_npc_guid_label", group = "npc", parent = ma_midframe,
+    text = lblColor.."GUID:|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -56 },
   })
-  
-  --[[Parameter Box Input]]
   FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_npccharactertarget",
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 180,
-      offY = -225 --charRowTen
-    },
-    inherits = "InputBoxTemplate"
+    type = "EditBox", name = "ma_NPC_guidbutton", group = "npc", parent = ma_midframe,
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -52 },
+    inherits = "InputBoxTemplate",
   })
 
-  FrameLib:BuildButton({ --Morph
-    name = "ma_npcmorphbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcmorphbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_NPCMorph"]
-    })
-
-    FrameLib:BuildButton({ --Demorph
-      name = "ma_npcdemorphbutton",
-      group = "npc",
-      parent = ma_midframe,
-      texture = {
-        name = "ma_npcdemorphbutton_texture",
-        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-      },
-      size = {
-        width = 80,
-        height = 20
-      },
-      setpoint = {
-        pos = "TOPLEFT",
-        offX = 303, --charColThree
-        offY = -204 --charRowNine
-      },
-      text = Locale["ma_NPCDemorph"]
-    })
-    
-  FrameLib:BuildButton({
-    name = "ma_npcsaybutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcsaybutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_NPCSay"]
-    })
-
-  FrameLib:BuildButton({
-    name = "ma_npcyellbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcyellbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303, --charColThree
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_NPCYell"]
-    })
-
-  FrameLib:BuildButton({
-    name = "ma_npcaurabutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcaurabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_NPCAura"]
-    })
-
-  FrameLib:BuildButton({
-    name = "ma_npcunaurabutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunaurabutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -204 --charRowNine
-    },
-    text = Locale["ma_NPCUnAura"]
-    })
-
-  FrameLib:BuildButton({
-    name = "ma_npcbindsight",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcbindsight_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_NPCBindsight"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcunbindsight",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunbindsight_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -182 --charRowEight
-    },
-    text = Locale["ma_NPCUnBindsight"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npccometomebutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npccometomebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -160 --charRowSeven
-    },
-    text = Locale["ma_NPCComeToMe"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcpossessbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcpossessbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_npcpossess"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcunpossessbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunpossessbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_npcunpossess"]
-  })
-
-
-  --[[NPC2 copy over]]--
-
-  FrameLib:BuildButton({
-    name = "ma_npcfreezebutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcfreezebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -52 --charRowTwo
-    },
-    text = Locale["ma_NPCFreezeButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_npcfreezedelbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcfreezedelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -52 --charRowTwo
-    },
-    --text = "NPCStayDEL"
-    text = Locale["ma_WayAllDel"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_way_endaddbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_way_endaddbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_WayEndAdd"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcunfreeze_addwaybutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "npcunfreeze_addwaybutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -74 --charRowThree
-    },
-    text = Locale["ma_WayAdd"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_way_modifyaddbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_way_modifyaddbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140, --charColOne
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_WayMAdd"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_way_modifydelbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_way_modifydelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_WayMDel"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_way_showonbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_way_showonbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_WayShow1"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_way_showoffbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_way_showoffbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 222, --charColTwo
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_WayShow0"]
-  })
- 
-  FrameLib:BuildButton({
-    name = "ma_npcunfreeze_addway_showonbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunfreeze_addway_showonbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -74  --charRowThree
-    },
-    text = Locale["ma_WayShow"]
-  })
- 
-  FrameLib:BuildButton({
-    name = "ma_npcunfreeze_waybutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunfreeze_waybutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -95 --charRowFour
-    },
-    text = Locale["ma_NPCUnFreeze_WayButton"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_npcunfreeze_randombutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_npcunfreeze_randombutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -139 --charRowSix
-    },
-    text = Locale["ma_NPCUnFreeze_RandomButton"]
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_npcunfreeze_random_distancebutton",	-- ma_npccharactertarget
-    group = "npc",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 467, --charColFive
-      offY = -139 --charRowSix
-    },
-    inherits = "InputBoxTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_movestackbutton",
-    group = "npc",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_movestackbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 385, --charColFour
-      offY = -117 --charRowFive
-    },
-    text = Locale["ma_MoveStackButton"]
-  })
-
+  -- Row 3: Entry label + editbox + Spawn + arrows
   FrameLib:BuildFontString({
-    name = "ma_npcdistanceboxtext",
-    group = "npc",
-    parent = ma_midframe,
-    text = Locale["ma_DistanceBox"],
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 548, --charColSix
-      offY = -144
-    }
+    name = "ma_npc_entry_label", group = "npc", parent = ma_midframe,
+    text = lblColor.."Entry:|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -80 },
   })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_NPC_idbutton", group = "npc", parent = ma_midframe,
+    size = { width = 64, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -76 },
+    inherits = "InputBoxTemplate",
+  })
+  BuildBtn("ma_NPC_addbutton",    44, 20, "TOPLEFT", idCol + 108, -76, Locale["ma_NPCAdd"])
+  BuildBtn("ma_npcID_DOWNbutton", 25, 20, "TOPLEFT", idCol + 154, -76, "<<")
+  BuildBtn("ma_npcID_UPbutton",   25, 20, "TOPLEFT", idCol + 181, -76, ">>")
 
+  -- Row 4: Model label + editbox + arrows
+  FrameLib:BuildFontString({
+    name = "ma_npc_model_label", group = "npc", parent = ma_midframe,
+    text = lblColor.."Model:|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -104 },
+  })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_npcdisplayid", group = "npc", parent = ma_midframe,
+    size = { width = 64, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -100 },
+    inherits = "InputBoxTemplate",
+  })
+  BuildBtn("ma_npcdisplaydownbutton", 25, 20, "TOPLEFT", idCol + 108, -100, "<<")
+  BuildBtn("ma_npcdisplayupbutton",   25, 20, "TOPLEFT", idCol + 135, -100, ">>")
+
+  -- Row 5: Distance
+  BuildBtn("ma_npcdistancebutton", 84, 20, "TOPLEFT", idCol, -128, Locale["ma_NPCDistanceButton"])
+
+  -- Parameter edit box + clear button
+  FrameLib:BuildFontString({
+    name = "ma_npcparameterboxtext", group = "npc", parent = ma_midframe,
+    text = Locale["ma_parameters"],
+    setpoint = { pos = "TOPLEFT", offX = 265, offY = -248 },
+  })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_npccharactertarget", group = "npc", parent = ma_midframe,
+    size = { width = 260, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 352, offY = -246 },
+    inherits = "InputBoxTemplate",
+  })
+  BuildBtn("ma_npcclearbutton", 45, 20, "TOPLEFT", 615, -246, Locale["ma_GmClear"])
+
+  -- Emote dropdowns horizontal row below parameter box
+  FrameLib:BuildFrame({
+    name = "ma_npcemotedropdown", group = "npc", parent = ma_midframe,
+    size = { width = 80, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 200, offY = -307 },
+    inherits = "UIDropDownMenuTemplate",
+  })
+  BuildBtn("ma_npcemotebutton", 50, 20, "TOPLEFT", 335, -311, Locale["ma_PlayEmote1"])
+
+  FrameLib:BuildFrame({
+    name = "ma_npcemotedropdown_a", group = "npc", parent = ma_midframe,
+    size = { width = 80, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 395, offY = -307 },
+    inherits = "UIDropDownMenuTemplate",
+  })
+  BuildBtn("ma_npcemotebutton_a", 50, 20, "TOPLEFT", 530, -311, Locale["ma_PlayEmote2"])
 end

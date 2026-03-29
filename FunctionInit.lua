@@ -210,7 +210,6 @@ function InitControls()
     { ma_respawnbutton,         Locale["tt_npcrespawn"],          function() Respawn() end },
     { ma_npcdistancebutton,     Locale["tt_NPCDistanceButton"],   function() NPCDistance() end },
     { ma_npcguidbutton,         Locale["tt_NPCGUIDButton"],       function() NPCShowGUID() end },
-    { ma_npcinfobutton,         Locale["tt_NPCInfoButton"],       function() NPCInfo() end },
     { ma_npcdemorphbutton,      Locale["tt_NPCDemorph"],          function() NPCDemorph() end },
     { ma_npcmovebutton,         Locale["tt_NPCMove"],             function() NPCMove() end },
     { ma_npcdelbutton,          Locale["tt_NPCDel"],              function() NPCDel() end },
@@ -247,6 +246,7 @@ function InitControls()
     { ma_npcunfreeze_waybutton, Locale["tt_NPCUnFreeze_WayButton"], function() NPCUnFreeze_Way() end },
     { ma_npcunfreeze_randombutton, Locale["tt_NPCUnFreeze_RandomButton"], function() NPCUnFreeze_Random() end },
     { ma_movestackbutton,       Locale["tt_MoveStackButton"],     function() ShowMove() end },
+    { ma_npcclearbutton,        Locale["tt_gmclearbutton"],       function() ma_npccharactertarget:SetText("") end },
   })
 
   --[[ Gob Tab ]]

@@ -15,13 +15,12 @@ function NPCParserService:RegisterChatBridge()
 
   -- NPC GUID parsing
   ChatBridge:Register("npc_guid_parse", {
-    patterns = { "GUID: (%d+)%." },
+    patterns = { "[Gg]uid: (%d+)" },
     precondition = function()
       return MangAdmin and MangAdmin.ID_Setting_Start_Read
         and MangAdmin:ID_Setting_Start_Read() and MangAdmin:ID_Setting_Start_Read() ~= 0
     end,
     handler = function(text, frame, guid)
-      MangAdmin:ID_Setting_Start_Write(0)
       MangAdmin:ID_Setting_Write(0, guid)
       ma_NPC_guidbutton:SetText(guid)
       MangAdmin:LogAction("NPC_GUID_Get id "..guid..".")
@@ -32,7 +31,7 @@ function NPCParserService:RegisterChatBridge()
 
   -- NPC Entry ID parsing
   ChatBridge:Register("npc_entry_parse", {
-    patterns = { "Entry: (%d+)%." },
+    patterns = { "Entry: (%d+)" },
     precondition = function()
       return MangAdmin and MangAdmin.ID_Setting_Start_Read
         and MangAdmin:ID_Setting_Start_Read() and MangAdmin:ID_Setting_Start_Read() ~= 0
@@ -46,7 +45,7 @@ function NPCParserService:RegisterChatBridge()
     priority = 13,
   })
 
-  -- NPC DisplayID parsing
+  -- NPC DisplayID parsing (resets the flag since it's the last piece)
   ChatBridge:Register("npc_displayid_parse", {
     patterns = { "DisplayID: (%d+)" },
     precondition = function()
@@ -54,13 +53,14 @@ function NPCParserService:RegisterChatBridge()
         and MangAdmin:ID_Setting_Start_Read() and MangAdmin:ID_Setting_Start_Read() ~= 0
     end,
     handler = function(text, frame, displayId)
+      MangAdmin:ID_Setting_Start_Write(0)
       if ma_npcdisplayid then
         ma_npcdisplayid:SetText(displayId)
         MangAdmin:LogAction("NPC_DisplayID_Get id "..displayId..".")
       end
       return true, ChatBridge.shouldSuppress()
     end,
-    priority = 13,
+    priority = 14,
   })
 
   -- Object GUID parsing
