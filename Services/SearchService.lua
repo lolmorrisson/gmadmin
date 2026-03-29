@@ -133,8 +133,10 @@ local function tableCount(t)
 end
 
 -------------------------------------------------------------------------------------------------------------
--- PopupScrollUpdate - generic replacement for the 500-line original
+-- Inline scroll update - renders results into the search tab's embedded list
 -------------------------------------------------------------------------------------------------------------
+
+SearchService.INLINE_ROWS = 8
 
 function SearchService.PopupScrollUpdate()
   local typeName, cfg, isFav = getActiveType()
@@ -156,29 +158,28 @@ function SearchService.PopupScrollUpdate()
     return
   end
 
-  ma_lookupresulttext:SetText(Locale["searchResults"]..count)
-  FauxScrollFrame_Update(ma_PopupScrollBar, count, 7, 30)
+  local rows = SearchService.INLINE_ROWS
+  ma_srch_resulttext:SetText(Locale["searchResults"]..count)
+  FauxScrollFrame_Update(ma_srch_scrollbar, count, rows, 30)
 
-  for line = 1, 7 do
-    local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_PopupScrollBar)
+  for line = 1, rows do
+    local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_srch_scrollbar)
 
     if lineplusoffset <= count then
       local entry = data[lineplusoffset]
       local key = lineplusoffset
 
-      -- Icon column (only items have icons)
       if cfg.hasIcon then
-        getglobal("ma_PopupScrollBarEntryIcon"..line.."IconTexture"):SetTexture(GetItemIcon(entry[cfg.idField]))
-        getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnEnter", function(self) if cfg.onEnter then cfg.onEnter(self, entry) end end)
-        getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnLeave", function(self) if cfg.onLeave then cfg.onLeave(self) end end)
-        getglobal("ma_PopupScrollBarEntryIcon"..line):SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
-        getglobal("ma_PopupScrollBarEntryIcon"..line):Show()
+        getglobal("ma_srch_icon"..line.."IconTexture"):SetTexture(GetItemIcon(entry[cfg.idField]))
+        getglobal("ma_srch_icon"..line):SetScript("OnEnter", function(self) if cfg.onEnter then cfg.onEnter(self, entry) end end)
+        getglobal("ma_srch_icon"..line):SetScript("OnLeave", function(self) if cfg.onLeave then cfg.onLeave(self) end end)
+        getglobal("ma_srch_icon"..line):SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
+        getglobal("ma_srch_icon"..line):Show()
       else
-        getglobal("ma_PopupScrollBarEntryIcon"..line):Hide()
+        getglobal("ma_srch_icon"..line):Hide()
       end
 
-      -- Text row
-      local row = getglobal("ma_PopupScrollBarEntry"..line)
+      local row = getglobal("ma_srch_row"..line)
       row:SetText(cfg.formatRow(entry))
       row:SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
       if cfg.onEnter then
@@ -191,8 +192,7 @@ function SearchService.PopupScrollUpdate()
       row:Enable()
       row:Show()
 
-      -- Checkbox
-      local chk = getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn")
+      local chk = getglobal("ma_srch_row"..line.."chk")
       local dataList = data
       chk:SetScript("OnClick", function()
         dataList[key]["checked"] = not dataList[key]["checked"]
@@ -202,9 +202,9 @@ function SearchService.PopupScrollUpdate()
       chk:Enable()
       chk:Show()
     else
-      getglobal("ma_PopupScrollBarEntryIcon"..line):Hide()
-      getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn"):Hide()
-      getglobal("ma_PopupScrollBarEntry"..line):Hide()
+      getglobal("ma_srch_icon"..line):Hide()
+      getglobal("ma_srch_row"..line.."chk"):Hide()
+      getglobal("ma_srch_row"..line):Hide()
     end
   end
 end
@@ -215,7 +215,13 @@ end
 
 function MangAdmin:SearchStart(var, value)
   local cfg = SearchService.types[var]
-  if not cfg then return end
+  if not cfg then
+    return
+  end
+
+  if not value or value == "" then
+    return
+  end
 
   self.db.char.requests.toggle = true
   self.db.char.requests[cfg.requestKey] = true
@@ -226,12 +232,10 @@ function MangAdmin:SearchStart(var, value)
 end
 
 function MangAdmin:SearchReset()
-  ma_searcheditbox:SetScript("OnTextChanged", function() end)
-  ma_var1editbox:SetScript("OnTextChanged", function() end)
-  ma_searcheditbox:SetText("")
-  ma_var1editbox:SetText("")
-  ma_var2editbox:SetText("")
-  ma_lookupresulttext:SetText(Locale["searchResults"].."0")
+  ma_srch_editbox:SetText("")
+  ma_srch_var1box:SetText("")
+  ma_srch_var2box:SetText("")
+  ma_srch_resulttext:SetText(Locale["searchResults"].."0")
 
   for _, cfg in pairs(SearchService.types) do
     self.db.char.requests[cfg.requestKey] = false

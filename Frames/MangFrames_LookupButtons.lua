@@ -29,188 +29,228 @@ function MangAdmin:CreateLookupButtons()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
-  
-  --[[Search buttons – now in their own "search" tab group]]
-  FrameLib:BuildButton({
-    name = "ma_itembutton",
+
+  local function BtnTex()
+    return {color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}}
+  end
+
+  ---------------------------------------------------------------------------
+  -- LEFT COLUMN: search type buttons (120px wide, stacked vertically)
+  ---------------------------------------------------------------------------
+  local typeButtons = {
+    { name = "ma_itembutton",       text = Locale["ma_ItemButton"],       offY = -10  },
+    { name = "ma_itemsetbutton",    text = Locale["ma_ItemSetButton"],    offY = -34  },
+    { name = "ma_spellbutton",      text = Locale["ma_SpellButton"],      offY = -58  },
+    { name = "ma_skillbutton",      text = Locale["ma_SkillButton"],      offY = -82  },
+    { name = "ma_questbutton",      text = Locale["ma_QuestButton"],      offY = -106 },
+    { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -130 },
+    { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -154 },
+    { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -178 },
+    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -202 },
+  }
+
+  for _, btn in ipairs(typeButtons) do
+    FrameLib:BuildButton({
+      name = btn.name,
+      group = "search",
+      parent = ma_midframe,
+      texture = {
+        name = btn.name.."_texture",
+        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      },
+      size = { width = 120, height = 20 },
+      setpoint = { pos = "TOPLEFT", offX = 10, offY = btn.offY },
+      text = btn.text
+    })
+  end
+
+  ---------------------------------------------------------------------------
+  -- RIGHT COLUMN: search controls (140px wide, right edge)
+  ---------------------------------------------------------------------------
+  local rcX = 645
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_srch_editbox",
     group = "search",
     parent = ma_midframe,
-    texture = {
-      name = "ma_itembutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -10
-    },
-    text = Locale["ma_ItemButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_itemsetbutton",
-    group = "search",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_itemsetbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140,
-      offY = -10
-    },
-    text = Locale["ma_ItemSetButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_spellbutton",
-    group = "search",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_spellbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 270,
-      offY = -10
-    },
-    text = Locale["ma_SpellButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_skillbutton",
-    group = "search",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_skillbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -40
-    },
-    text = Locale["ma_SkillButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_questbutton",
-    group = "search",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_questbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140,
-      offY = -40
-    },
-    text = Locale["ma_QuestButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_objectbutton",
-    group = "search",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objectbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 270,
-      offY = -40
-    },
-    text = Locale["ma_ObjectButton"]
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -10 },
+    inherits = "InputBoxTemplate"
   })
 
   FrameLib:BuildButton({
-    name = "ma_creaturebutton",
+    name = "ma_srch_searchbtn",
     group = "search",
     parent = ma_midframe,
-    texture = {
-      name = "ma_creaturebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -70
-    },
-    text = Locale["ma_CreatureButton"]
+    texture = { name = "ma_srch_searchbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -34 },
+    text = Locale["ma_SearchButton"]
   })
-  
+
   FrameLib:BuildButton({
-    name = "ma_telesearchbutton",
+    name = "ma_srch_resetbtn",
     group = "search",
     parent = ma_midframe,
-    texture = {
-      name = "ma_telesearchbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 140,
-      offY = -70
-    },
-    text = Locale["ma_TeleSearchButton"]
+    texture = { name = "ma_srch_resetbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -58 },
+    text = Locale["ma_ResetButton"]
   })
-  
+
+  FrameLib:BuildFontString({
+    name = "ma_srch_var1text",
+    group = "search",
+    parent = ma_midframe,
+    text = "",
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -86 }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_srch_var1box",
+    group = "search",
+    parent = ma_midframe,
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -100 },
+    inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srch_var2text",
+    group = "search",
+    parent = ma_midframe,
+    text = "",
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -126 }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_srch_var2box",
+    group = "search",
+    parent = ma_midframe,
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -140 },
+    inherits = "InputBoxTemplate"
+  })
+
+  -- Hide var fields by default
+  ma_srch_var1text:Hide()
+  ma_srch_var1box:Hide()
+  ma_srch_var2text:Hide()
+  ma_srch_var2box:Hide()
+
+  FrameLib:BuildFontString({
+    name = "ma_srch_resulttext",
+    group = "search",
+    parent = ma_midframe,
+    text = Locale["searchResults"].."0",
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -175 }
+  })
+
   FrameLib:BuildButton({
-    name = "ma_sendmailbutton",
+    name = "ma_srch_favbtn",
     group = "search",
     parent = ma_midframe,
-    texture = {
-      name = "ma_sendmailbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 120,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 270,
-      offY = -70
-    },
-    text = Locale["ma_Mail"]
+    texture = { name = "ma_srch_favbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -195 },
+    text = "Favorites"
   })
-  
+
+  FrameLib:BuildButton({
+    name = "ma_srch_addfavbtn",
+    group = "search",
+    parent = ma_midframe,
+    texture = { name = "ma_srch_addfavbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -219 },
+    text = Locale["ma_FavAdd"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_srch_selectallbtn",
+    group = "search",
+    parent = ma_midframe,
+    texture = { name = "ma_srch_selectallbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -243 },
+    text = Locale["ma_SelectAllButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_srch_deselectbtn",
+    group = "search",
+    parent = ma_midframe,
+    texture = { name = "ma_srch_deselectbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = 130, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -267 },
+    text = Locale["ma_DeselectAllButton"]
+  })
+
+  ---------------------------------------------------------------------------
+  -- CENTER: inline scroll frame with 8 result rows
+  ---------------------------------------------------------------------------
+  FrameLib:BuildFrame({
+    type = "ScrollFrame",
+    name = "ma_srch_scrollbar",
+    group = "search",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0.7} },
+    size = { width = 470, height = 330 },
+    setpoint = { pos = "TOPLEFT", offX = 140, offY = -10 },
+    inherits = "FauxScrollFrameTemplate"
+  })
+
+  local INLINE_ROWS = 8
+  local ROW_HEIGHT  = 30
+  local ROW_GAP     = 8
+
+  for i = 1, INLINE_ROWS do
+    local prevName = (i == 1) and nil or ("ma_srch_row"..tostring(i - 1))
+    local sp
+    if i == 1 then
+      sp = { pos = "TOPLEFT", relTo = "ma_srch_scrollbar", relPos = "TOPLEFT", offX = 10, offY = -8 }
+    else
+      sp = { pos = "TOPLEFT", relTo = prevName, relPos = "BOTTOMLEFT", offY = -ROW_GAP }
+    end
+
+    FrameLib:BuildButton({
+      name = "ma_srch_row"..i,
+      group = "search",
+      parent = ma_midframe,
+      setpoint = sp,
+      texture = {
+        name = "ma_srch_row"..i.."_texture",
+        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      },
+      size = { width = 440, height = ROW_HEIGHT },
+      script = {{"OnShow", function() this:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    })
+
+    FrameLib:BuildButton({
+      name = "ma_srch_icon"..i,
+      group = "search",
+      parent = getglobal("ma_srch_row"..i),
+      setpoint = { pos = "LEFT", offX = -2 },
+      size = { width = 37, height = 37 },
+      inherits = "ItemButtonTemplate"
+    })
+
+    FrameLib:BuildButton({
+      type = "CheckButton",
+      name = "ma_srch_row"..i.."chk",
+      group = "search",
+      parent = getglobal("ma_srch_row"..i),
+      setpoint = { pos = "RIGHT", offX = -4 },
+      inherits = "UICheckButtonTemplate"
+    })
+  end
+
+  ---------------------------------------------------------------------------
+  -- CLOSE BUTTON (bg group, always visible)
+  ---------------------------------------------------------------------------
   FrameLib:BuildButton({
     name = "ma_closebutton",
     group = "bg",
@@ -224,10 +264,7 @@ function MangAdmin:CreateLookupButtons()
         max = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
       }
     },
-    size = {
-      width = 20,
-      height = 20
-    },
+    size = { width = 20, height = 20 },
     setpoint = {
       pos = "TOPRIGHT",
       relTo = "ma_menubgframe",

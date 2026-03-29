@@ -12,11 +12,11 @@ function MangAdmin:SetSkill(value, skill, maxskill)
   if self:Selection("player") or self:Selection("self") or self:Selection("none") then
     local player = UnitName("target") or UnitName("player")
     if not skill then
-      skill = ma_var1editbox:GetText()
+      skill = ma_srch_var1box:GetText()
       if skill == "" then skill = 375 end
     end
     if not maxskill then
-      maxskill = ma_var2editbox:GetText()
+      maxskill = ma_srch_var2box:GetText()
       if maxskill == "" then maxskill = 375 end
     end
     if type(value) == "string" then
@@ -85,7 +85,7 @@ end
 function MangAdmin:AddItem(value, state)
   if self:Selection("player") or self:Selection("self") or self:Selection("none") then
     local player = UnitName("target") or UnitName("player")
-    local amount = ma_var1editbox:GetText()
+    local amount = ma_srch_var1box:GetText()
     if state == "RightButton" then
       if amount == "" then
         self:ChatMsg(".additem "..value.." -1")
@@ -124,8 +124,8 @@ function MangAdmin:AddItemSet(value)
 end
 
 function MangAdmin:AddObject(value, state)
-  local loot = ma_var1editbox:GetText()
-  local _time = ma_var2editbox:GetText()
+  local loot = ma_srch_var1box:GetText()
+  local _time = ma_srch_var2box:GetText()
   if state == "RightButton" then
     self:ChatMsg(".gobject add "..value.." "..value)
     self:LogAction("Added object id "..value.." with loot template.")

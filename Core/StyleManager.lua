@@ -76,33 +76,35 @@ function MangAdmin:NoResults(var)
       end
     end
   elseif var == "search" then
-    ma_lookupresulttext:SetText(Locale["searchResults"].."0")
-    FauxScrollFrame_Update(ma_PopupScrollBar, 7, 7, 30)
-    for line = 1, 7 do
-      getglobal("ma_PopupScrollBarEntryIcon"..line):Hide()
-      getglobal("ma_PopupScrollBarEntry"..line):Disable()
-      getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn"):Disable()
-      getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn"):Hide()
+    ma_srch_resulttext:SetText(Locale["searchResults"].."0")
+    local rows = SearchService and SearchService.INLINE_ROWS or 8
+    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 30)
+    for line = 1, rows do
+      getglobal("ma_srch_icon"..line):Hide()
+      getglobal("ma_srch_row"..line):Disable()
+      getglobal("ma_srch_row"..line.."chk"):Disable()
+      getglobal("ma_srch_row"..line.."chk"):Hide()
       if line == 1 then
-        getglobal("ma_PopupScrollBarEntry"..line):SetText(Locale["tt_SearchDefault"])
-        getglobal("ma_PopupScrollBarEntry"..line):Show()
+        getglobal("ma_srch_row"..line):SetText(Locale["tt_SearchDefault"])
+        getglobal("ma_srch_row"..line):Show()
       else
-        getglobal("ma_PopupScrollBarEntry"..line):Hide()
+        getglobal("ma_srch_row"..line):Hide()
       end
     end
   elseif var == "favorites" then
-    ma_lookupresulttext:SetText(Locale["favoriteResults"].."0")
-    FauxScrollFrame_Update(ma_PopupScrollBar, 7, 7, 30)
-    for line = 1, 7 do
-      getglobal("ma_PopupScrollBarEntryIcon"..line):Hide()
-      getglobal("ma_PopupScrollBarEntry"..line):Disable()
-      getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn"):Disable()
-      getglobal("ma_PopupScrollBarEntry"..line.."ChkBtn"):Hide()
+    ma_srch_resulttext:SetText(Locale["favoriteResults"].."0")
+    local rows = SearchService and SearchService.INLINE_ROWS or 8
+    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 30)
+    for line = 1, rows do
+      getglobal("ma_srch_icon"..line):Hide()
+      getglobal("ma_srch_row"..line):Disable()
+      getglobal("ma_srch_row"..line.."chk"):Disable()
+      getglobal("ma_srch_row"..line.."chk"):Hide()
       if line == 1 then
-        getglobal("ma_PopupScrollBarEntry"..line):SetText(Locale["ma_NoFavorites"])
-        getglobal("ma_PopupScrollBarEntry"..line):Show()
+        getglobal("ma_srch_row"..line):SetText(Locale["ma_NoFavorites"])
+        getglobal("ma_srch_row"..line):Show()
       else
-        getglobal("ma_PopupScrollBarEntry"..line):Hide()
+        getglobal("ma_srch_row"..line):Hide()
       end
     end
   elseif var == "zones" then

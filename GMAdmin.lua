@@ -332,102 +332,88 @@ function MangAdmin:HideAllGroups()
 end
 
 -------------------------------------------------------------------------------------------------------------
--- Popup toggle (search / favorites / mail)
+-- Inline search type activation (replaces popup for search/favorites)
+-------------------------------------------------------------------------------------------------------------
+function MangAdmin:SetSearchType(searchType)
+  self:SearchReset()
+  self.db.char.requests.toggle = true
+
+  SearchService._activeType = searchType
+
+  ma_srch_var1text:Hide()
+  ma_srch_var1box:Hide()
+  ma_srch_var2text:Hide()
+  ma_srch_var2box:Hide()
+
+  local function doSearch()
+    local query = ma_srch_editbox:GetText()
+    MangAdmin:SearchStart(searchType, query)
+  end
+
+  ma_srch_searchbtn:SetScript("OnClick", doSearch)
+  ma_srch_editbox:SetScript("OnEnterPressed", function(self)
+    self:ClearFocus()
+    doSearch()
+  end)
+  ma_srch_resetbtn:SetScript("OnClick", function() MangAdmin:SearchReset() end)
+  ma_srch_favbtn:SetScript("OnClick", function() MangAdmin:SetSearchFavorites(searchType) end)
+  ma_srch_addfavbtn:SetScript("OnClick", function() MangAdmin:Favorites("add", searchType) end)
+  ma_srch_addfavbtn:SetText(Locale["ma_FavAdd"])
+  ma_srch_selectallbtn:SetScript("OnClick", function() MangAdmin:Favorites("select", searchType) end)
+  ma_srch_deselectbtn:SetScript("OnClick", function() MangAdmin:Favorites("deselect", searchType) end)
+
+  if searchType == "item" then
+    ma_srch_var1box:Show()
+    ma_srch_var1text:Show()
+    ma_srch_var1text:SetText(Locale["ma_ItemVar1Button"])
+  elseif searchType == "skill" then
+    ma_srch_var1box:Show()
+    ma_srch_var2box:Show()
+    ma_srch_var1text:Show()
+    ma_srch_var2text:Show()
+    ma_srch_var1text:SetText(Locale["ma_SkillVar1Button"])
+    ma_srch_var2text:SetText(Locale["ma_SkillVar2Button"])
+  elseif searchType == "object" then
+    ma_srch_var1box:Show()
+    ma_srch_var2box:Show()
+    ma_srch_var1text:Show()
+    ma_srch_var2text:Show()
+    ma_srch_var1text:SetText(Locale["ma_ObjectVar1Button"])
+    ma_srch_var2text:SetText(Locale["ma_ObjectVar2Button"])
+  end
+end
+
+function MangAdmin:SetSearchFavorites(searchType)
+  self:SearchReset()
+  ma_srch_addfavbtn:SetScript("OnClick", function() MangAdmin:Favorites("remove", searchType) end)
+  ma_srch_addfavbtn:SetText(Locale["ma_FavRemove"])
+  self:Favorites("show", searchType)
+end
+
+-------------------------------------------------------------------------------------------------------------
+-- Popup toggle (mail only - search is now inline on the Search tab)
 -------------------------------------------------------------------------------------------------------------
 function MangAdmin:TogglePopup(value, param)
-  if value == "search" then
+  if value == "mail" then
     FrameLib:HandleGroup("popup", function(frame) frame:Show() end)
-    getglobal("ma_ptabbutton_1_texture"):SetGradientAlpha("vertical", 102, 102, 102, 1, 102, 102, 102, 0.7)
-    getglobal("ma_ptabbutton_2_texture"):SetGradientAlpha("vertical", 102, 102, 102, 0, 102, 102, 102, 0.7)
-    ma_mailscrollframe:Hide()
-    ma_maileditbox:Hide()
-    ma_var1editbox:Hide()
-    ma_var2editbox:Hide()
-    ma_var1text:Hide()
-    ma_var2text:Hide()
-    ma_searchbutton:SetScript("OnClick", function() self:SearchStart(param.type, ma_searcheditbox:GetText()) end)
-    ma_searchbutton:SetText(Locale["ma_SearchButton"])
-    ma_resetsearchbutton:SetScript("OnClick", function() MangAdmin:SearchReset() end)
-    ma_resetsearchbutton:SetText(Locale["ma_ResetButton"])
-    ma_resetsearchbutton:Enable()
-    ma_ptabbutton_1:SetScript("OnClick", function() MangAdmin:TogglePopup("search", {type = param.type}) end)
-    ma_ptabbutton_2:SetScript("OnClick", function() MangAdmin:TogglePopup("favorites", {type = param.type}) end)
-    ma_ptabbutton_2:Show()
-    ma_selectallbutton:SetScript("OnClick", function() self:Favorites("select", param.type) end)
-    ma_deselectallbutton:SetScript("OnClick", function() self:Favorites("deselect", param.type) end)
-    ma_modfavsbutton:SetScript("OnClick", function() self:Favorites("add", param.type) end)
-    ma_modfavsbutton:SetText(Locale["ma_FavAdd"])
-    ma_modfavsbutton:Enable()
-    self:SearchReset()
-    self.db.char.requests.toggle = true
-    if param.type == "item" then
-      ma_ptabbutton_1:SetText(Locale["ma_ItemButton"])
-      ma_var1editbox:Show()
-      ma_var1text:Show()
-      ma_var1text:SetText(Locale["ma_ItemVar1Button"])
-    elseif param.type == "itemset" then
-      ma_ptabbutton_1:SetText(Locale["ma_ItemSetButton"])
-    elseif param.type == "spell" then
-      ma_ptabbutton_1:SetText(Locale["ma_SpellButton"])
-    elseif param.type == "skill" then
-      ma_ptabbutton_1:SetText(Locale["ma_SkillButton"])
-      ma_var1editbox:Show()
-      ma_var2editbox:Show()
-      ma_var1text:Show()
-      ma_var2text:Show()
-      ma_var1text:SetText(Locale["ma_SkillVar1Button"])
-      ma_var2text:SetText(Locale["ma_SkillVar2Button"])
-    elseif param.type == "quest" then
-      ma_ptabbutton_1:SetText(Locale["ma_QuestButton"])
-    elseif param.type == "creature" then
-      ma_ptabbutton_1:SetText(Locale["ma_CreatureButton"])
-    elseif param.type == "object" then
-      ma_ptabbutton_1:SetText(Locale["ma_ObjectButton"])
-      ma_var1editbox:Show()
-      ma_var2editbox:Show()
-      ma_var1text:Show()
-      ma_var2text:Show()
-      ma_var1text:SetText(Locale["ma_ObjectVar1Button"])
-      ma_var2text:SetText(Locale["ma_ObjectVar2Button"])
-    elseif param.type == "tele" then
-      ma_ptabbutton_1:SetText(Locale["ma_TeleSearchButton"])
-    end
-  elseif value == "favorites" then
-    self:SearchReset()
-    getglobal("ma_ptabbutton_2_texture"):SetGradientAlpha("vertical", 102, 102, 102, 1, 102, 102, 102, 0.7)
-    getglobal("ma_ptabbutton_1_texture"):SetGradientAlpha("vertical", 102, 102, 102, 0, 102, 102, 102, 0.7)
-    ma_modfavsbutton:SetScript("OnClick", function() self:Favorites("remove", param.type) end)
-    ma_modfavsbutton:SetText(Locale["ma_FavRemove"])
-    ma_modfavsbutton:Enable()
-    self:Favorites("show", param.type)
-  elseif value == "mail" then
-    getglobal("ma_ptabbutton_1_texture"):SetGradientAlpha("vertical", 102, 102, 102, 1, 102, 102, 102, 0.7)
-    getglobal("ma_ptabbutton_2_texture"):SetGradientAlpha("vertical", 102, 102, 102, 0, 102, 102, 102, 0.7)
-    FrameLib:HandleGroup("popup", function(frame) frame:Show() end)
-    for n = 1, 7 do
-      getglobal("ma_PopupScrollBarEntry"..n):Hide()
-    end
+    ma_mailscrollframe:Show()
+    ma_maileditbox:Show()
     ma_lookupresulttext:SetText(Locale["ma_MailBytesLeft"].."246")
     ma_lookupresulttext:Show()
-    ma_resetsearchbutton:Hide()
-    ma_PopupScrollBar:Hide()
     ma_searcheditbox:SetScript("OnTextChanged", function() MangAdmin:UpdateMailBytesLeft() end)
     ma_var1editbox:SetScript("OnTextChanged", function() MangAdmin:UpdateMailBytesLeft() end)
+    ma_resetsearchbutton:Hide()
+    ma_PopupScrollBar:Hide()
     ma_modfavsbutton:Hide()
     ma_selectallbutton:Hide()
     ma_deselectallbutton:Hide()
+    ma_ptabbutton_2:Hide()
     if param.recipient then
       ma_searcheditbox:SetText(param.recipient)
     else
       ma_searcheditbox:SetText(Locale["ma_MailRecipient"])
     end
-    if param.body then
-      ma_maileditbox:SetText(param.body)
-    else
-      ma_maileditbox:SetText(Locale["ma_MailRecipient"])
-    end
     ma_ptabbutton_1:SetText(Locale["ma_Mail"])
-    ma_ptabbutton_2:Hide()
     ma_searchbutton:SetText(Locale["ma_Send"])
     ma_searchbutton:SetScript("OnClick", function()
       self:SendMail(ma_searcheditbox:GetText(), ma_var1editbox:GetText(), ma_maileditbox:GetText())
@@ -466,10 +452,6 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
 
   local isPrimary = (frame == DEFAULT_CHAT_FRAME)
     or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
-
-  if isPrimary and self.db.char.requests.toggle and not ma_popupframe:IsVisible() then
-    self.db.char.requests.toggle = false
-  end
 
   if isPrimary and self.db.account.buffer.ticketread == true then
     local caught = false
@@ -572,17 +554,17 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_mm_settingsbutton,  Locale["tt_SettingsButton"], function() MangAdmin:InstantGroupToggle("settings") end)
   -- Popup / search buttons
   self:PrepareScript(ma_languagebutton,    Locale["tt_LanguageButton"], function() MangAdmin:ChangeLanguage(UIDropDownMenu_GetSelectedValue(ma_languagedropdown)) end)
-  self:PrepareScript(ma_itembutton,        Locale["tt_ItemButton"],     function() MangAdmin:TogglePopup("search", {type = "item"}) end)
-  self:PrepareScript(ma_itemsetbutton,     Locale["tt_ItemSetButton"],  function() MangAdmin:TogglePopup("search", {type = "itemset"}) end)
-  self:PrepareScript(ma_spellbutton,       Locale["tt_SpellButton"],    function() MangAdmin:TogglePopup("search", {type = "spell"}) end)
-  self:PrepareScript(ma_skillbutton,       Locale["tt_SkillButton"],    function() MangAdmin:TogglePopup("search", {type = "skill"}) end)
-  self:PrepareScript(ma_questbutton,       Locale["tt_QuestButton"],    function() MangAdmin:TogglePopup("search", {type = "quest"}) end)
-  self:PrepareScript(ma_creaturebutton,    Locale["tt_CreatureButton"], function() MangAdmin:TogglePopup("search", {type = "creature"}) end)
-  self:PrepareScript(ma_objectbutton,      Locale["tt_ObjectButton"],   function() MangAdmin:TogglePopup("search", {type = "object"}) end)
-  self:PrepareScript(ma_telesearchbutton,  Locale["ma_TeleSearchButton"], function() MangAdmin:TogglePopup("search", {type = "tele"}) end)
-  self:PrepareScript(ma_sendmailbutton,    Locale["ma_Mail"],           function() MangAdmin:TogglePopup("mail", {}) end)
-  self:PrepareScript(ma_searchbutton,      nil, function() MangAdmin:SearchStart("item", ma_searcheditbox:GetText()) end)
-  self:PrepareScript(ma_resetsearchbutton, nil, function() MangAdmin:SearchReset() end)
+  self:PrepareScript(ma_itembutton,        Locale["tt_ItemButton"],       function() MangAdmin:SetSearchType("item") end)
+  self:PrepareScript(ma_itemsetbutton,     Locale["tt_ItemSetButton"],    function() MangAdmin:SetSearchType("itemset") end)
+  self:PrepareScript(ma_spellbutton,       Locale["tt_SpellButton"],      function() MangAdmin:SetSearchType("spell") end)
+  self:PrepareScript(ma_skillbutton,       Locale["tt_SkillButton"],      function() MangAdmin:SetSearchType("skill") end)
+  self:PrepareScript(ma_questbutton,       Locale["tt_QuestButton"],      function() MangAdmin:SetSearchType("quest") end)
+  self:PrepareScript(ma_creaturebutton,    Locale["tt_CreatureButton"],   function() MangAdmin:SetSearchType("creature") end)
+  self:PrepareScript(ma_objectbutton,      Locale["tt_ObjectButton"],     function() MangAdmin:SetSearchType("object") end)
+  self:PrepareScript(ma_telesearchbutton,  Locale["ma_TeleSearchButton"], function() MangAdmin:SetSearchType("tele") end)
+  self:PrepareScript(ma_sendmailbutton,    Locale["ma_Mail"],             function() MangAdmin:TogglePopup("mail", {}) end)
+  self:PrepareScript(ma_srch_searchbtn,    nil, function() MangAdmin:SearchStart("item", ma_srch_editbox:GetText()) end)
+  self:PrepareScript(ma_srch_resetbtn,     nil, function() MangAdmin:SearchReset() end)
   self:PrepareScript(ma_closebutton,       nil, function() MangAdmin:CloseButton("bg") end)
   self:PrepareScript(ma_popupclosebutton,  nil, function() MangAdmin:CloseButton("popup") end)
   self:PrepareScript(ma_popup2closebutton, nil, function() MangAdmin:CloseButton("popup2") end)
@@ -682,8 +664,8 @@ function MangAdmin:InitSliders()
 end
 
 function MangAdmin:InitScrollFrames()
-  ma_PopupScrollBar:SetScript("OnVerticalScroll", PopupScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 30, PopupScrollUpdate()) end)
-  ma_PopupScrollBar:SetScript("OnShow", function() PopupScrollUpdate() end)
+  ma_srch_scrollbar:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 30, SearchService.PopupScrollUpdate) end)
+  ma_srch_scrollbar:SetScript("OnShow", function() SearchService.PopupScrollUpdate() end)
   ma_ZoneScrollBar:SetScript("OnVerticalScroll", TeleScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, TeleScrollUpdate()) end)
   ma_ZoneScrollBar:SetScript("OnShow", function() TeleScrollUpdate() end)
   ma_SubzoneScrollBar:SetScript("OnVerticalScroll", SubzoneScrollUpdate(), function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, 16, SubzoneScrollUpdate()) end)

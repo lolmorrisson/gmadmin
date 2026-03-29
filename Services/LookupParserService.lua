@@ -46,7 +46,7 @@ function LookupParserService:RegisterChatBridge()
           if lt.requestKey == "item" and id then
             local itemName = GetItemInfo(id)
             if not itemName then
-              GameTooltip:SetOwner(ma_popupframe, "ANCHOR_RIGHT")
+              GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
               GameTooltip:SetHyperlink("item:"..id..":0:0:0:0:0:0:0")
               GameTooltip:Hide()
             end
