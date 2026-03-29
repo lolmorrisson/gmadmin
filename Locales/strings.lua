@@ -31,6 +31,7 @@ function ReturnStrings_enUS()
     ["ma_GmatchGameObject"] = "%|Hgameobject_entry:(%d+).-%|h%[(.-)%]%|h",
     ["ma_GmatchTele"] = "%|Htele:(.-)%|h%[(.-)%]%|h",
     ["ma_GmatchTeleFound"] = "Locations found are:",
+    ["ma_GmatchEvent"] = "%|Hgameevent:(%d+)%|h%[(.-)%]%|h",
     ["ma_GmatchUpdateDiff"] = "Update time diff: (.*)",
     ["ma_GmatchNewTicket"] = "New ticket from(.+)",
     ["ma_GmatchTicketsFull"] = "Ticket Message.-:(.*)",

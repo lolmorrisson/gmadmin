@@ -54,7 +54,8 @@ function MangAdmin:CreateLookupButtons()
     { name = "ma_creaturebutton",   text = Locale["ma_CreatureButton"],   offY = -142 },
     { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -166 },
     { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -190 },
-    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -214 },
+    { name = "ma_eventbutton",      text = Locale["ma_EventButton"],      offY = -214 },
+    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -238 },
   }
 
   for _, btn in ipairs(typeButtons) do
@@ -245,6 +246,28 @@ function MangAdmin:CreateLookupButtons()
       size = { width = 37, height = 37 },
       inherits = "ItemButtonTemplate"
     })
+
+    FrameLib:BuildButton({
+      name = "ma_srch_start"..i,
+      group = "search",
+      parent = getglobal("ma_srch_row"..i),
+      texture = { name = "ma_srch_start"..i.."_texture", color = {0.2, 0.6, 0.2, 0.9} },
+      size = { width = 18, height = 18 },
+      setpoint = { pos = "LEFT", offX = 2 },
+      text = "|cFF00FF00 > |r"
+    })
+    getglobal("ma_srch_start"..i):GetFontString():SetShadowOffset(0, 0)
+
+    FrameLib:BuildButton({
+      name = "ma_srch_stop"..i,
+      group = "search",
+      parent = getglobal("ma_srch_row"..i),
+      texture = { name = "ma_srch_stop"..i.."_texture", color = {0.6, 0.2, 0.2, 0.9} },
+      size = { width = 18, height = 18 },
+      setpoint = { pos = "LEFT", offX = 22 },
+      text = "|cFFFF4444x|r"
+    })
+    getglobal("ma_srch_stop"..i):GetFontString():SetShadowOffset(0, 0)
 
     FrameLib:BuildButton({
       type = "CheckButton",

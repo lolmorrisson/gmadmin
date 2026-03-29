@@ -23,6 +23,7 @@ function LookupParserService:RegisterChatBridge()
     { requestKey = "creature", pattern = "ma_GmatchCreature",   bufferKey = "creatures", idField = "crId",  nameField = "crName"  },
     { requestKey = "object",   pattern = "ma_GmatchGameObject", bufferKey = "objects",   idField = "objId", nameField = "objName" },
     { requestKey = "tele",     pattern = "ma_GmatchTele",       bufferKey = "teles",     idField = nil,     nameField = "tName"   },
+    { requestKey = "event",    pattern = "ma_GmatchEvent",      bufferKey = "events",    idField = "evId",  nameField = "evName"  },
   }
 
   for _, lt in ipairs(lookupTypes) do

@@ -101,6 +101,22 @@ SearchService.types = {
     formatRow   = function(e) return "Name: |cffffffff"..e["tName"].."|r" end,
     onClick     = function(e) MangAdmin:ChatMsg(".tele "..e["tName"]) end,
   },
+  event = {
+    bufferKey   = "events",
+    requestKey  = "event",
+    favKey      = "favevent",
+    idField     = "evId",
+    nameField   = "evName",
+    lookupCmd   = ".lookup event ",
+    formatRow   = function(e) return "Id: |cffffffff"..e["evId"].."|r Name: |cffffffff"..e["evName"].."|r" end,
+    onClick     = function(e, btn)
+      if btn == "RightButton" then
+        MangAdmin:ChatMsg(".event stop "..e["evId"])
+      else
+        MangAdmin:ChatMsg(".event start "..e["evId"])
+      end
+    end,
+  },
 }
 
 -------------------------------------------------------------------------------------------------------------
@@ -180,11 +196,6 @@ function SearchService.PopupScrollUpdate()
       end
 
       local row = getglobal("ma_srch_row"..line)
-      local rowTex = getglobal("ma_srch_row"..line.."_texture")
-      if rowTex then
-        local dr, dg, db = TAConfig:GetColor("datarows")
-        rowTex:SetTexture(dr, dg, db, 0.4)
-      end
       row:SetText(cfg.formatRow(entry))
       row:SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
       if cfg.onEnter then
@@ -196,6 +207,26 @@ function SearchService.PopupScrollUpdate()
       end
       row:Enable()
       row:Show()
+
+      local rowTex = getglobal("ma_srch_row"..line.."_texture")
+      if rowTex then
+        local dr, dg, db = TAConfig:GetColor("datarows")
+        rowTex:SetDrawLayer("ARTWORK")
+        rowTex:SetTexture(dr, dg, db, 0.4)
+      end
+
+      local startBtn = getglobal("ma_srch_start"..line)
+      local stopBtn = getglobal("ma_srch_stop"..line)
+      if typeName == "event" and cfg.idField and entry[cfg.idField] then
+        local evId = entry[cfg.idField]
+        startBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event start "..evId) end)
+        stopBtn:SetScript("OnClick", function() MangAdmin:ChatMsg(".event stop "..evId) end)
+        startBtn:Show()
+        stopBtn:Show()
+      else
+        if startBtn then startBtn:Hide() end
+        if stopBtn then stopBtn:Hide() end
+      end
 
       local chk = getglobal("ma_srch_row"..line.."chk")
       local dataList = data
@@ -209,6 +240,10 @@ function SearchService.PopupScrollUpdate()
     else
       getglobal("ma_srch_icon"..line):Hide()
       getglobal("ma_srch_row"..line.."chk"):Hide()
+      local startBtn = getglobal("ma_srch_start"..line)
+      local stopBtn = getglobal("ma_srch_stop"..line)
+      if startBtn then startBtn:Hide() end
+      if stopBtn then stopBtn:Hide() end
       getglobal("ma_srch_row"..line):Hide()
     end
   end

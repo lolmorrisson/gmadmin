@@ -84,6 +84,10 @@ function MangAdmin:NoResults(var)
       getglobal("ma_srch_row"..line):Disable()
       getglobal("ma_srch_row"..line.."chk"):Disable()
       getglobal("ma_srch_row"..line.."chk"):Hide()
+      local startBtn = getglobal("ma_srch_start"..line)
+      local stopBtn = getglobal("ma_srch_stop"..line)
+      if startBtn then startBtn:Hide() end
+      if stopBtn then stopBtn:Hide() end
       if line == 1 then
         getglobal("ma_srch_row"..line):SetText(Locale["tt_SearchDefault"])
         getglobal("ma_srch_row"..line):Show()
@@ -100,6 +104,10 @@ function MangAdmin:NoResults(var)
       getglobal("ma_srch_row"..line):Disable()
       getglobal("ma_srch_row"..line.."chk"):Disable()
       getglobal("ma_srch_row"..line.."chk"):Hide()
+      local startBtn = getglobal("ma_srch_start"..line)
+      local stopBtn = getglobal("ma_srch_stop"..line)
+      if startBtn then startBtn:Hide() end
+      if stopBtn then stopBtn:Hide() end
       if line == 1 then
         getglobal("ma_srch_row"..line):SetText(Locale["ma_NoFavorites"])
         getglobal("ma_srch_row"..line):Show()

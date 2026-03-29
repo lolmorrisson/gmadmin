@@ -26,6 +26,8 @@ TAConfig.charDefaults = {
     creature = false,
     object = false,
     tele = false,
+    event = false,
+    favevent = false,
     toggle = false
   },
   nextGridWay = "ahead",
@@ -46,7 +48,8 @@ TAConfig.accountDefaults = {
     quests = {},
     creatures = {},
     objects = {},
-    teles = {}
+    teles = {},
+    events = {}
   },
   buffer = {
     tickets = {},
@@ -58,6 +61,7 @@ TAConfig.accountDefaults = {
     creatures = {},
     objects = {},
     teles = {},
+    events = {},
     counter = 0
   },
   tickets = {

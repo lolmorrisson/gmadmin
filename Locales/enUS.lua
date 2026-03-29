@@ -688,6 +688,7 @@ function Return_enUS()
     ["tt_QuestButton"]                = "Toggle a popup with the function to search for quests and manage your favorites.",
     ["tt_CreatureButton"]             = "Toggle a popup with the function to search for creatures and manage your favorites.",
     ["tt_ObjectButton"]               = "Toggle a popup with the function to search for objects and manage your favorites.",
+    ["tt_EventButton"]                = "Search for game events by name. Left-click to start, right-click to stop.",
     ["tt_SearchDefault"]              = "Now you can enter a keyword and start the search.",
     ["tt_SkillButton"]                = "Toggle a popup with the function to search for skills and manage your favorites.",
   --[[Labels]]
@@ -698,6 +699,7 @@ function Return_enUS()
     ["ma_CreatureButton"]             = "Creatures",
     ["ma_ObjectButton"]               = "Objects",
     ["ma_TeleSearchButton"]           = "Teleports",
+    ["ma_EventButton"]                = "Events",
     ["ma_MailRecipient"]              = "Recipient",
     ["ma_Mail"]                       = "Send Mail",
     ["ma_Send"]                       = "Send",
