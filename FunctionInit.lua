@@ -50,9 +50,8 @@ function InitControls()
     { ma_taxicheatoffbutton,    Locale["tt_TaxiOffButton"],       function() ToggleTaxicheat("off") end },
     { ma_mapsonbutton,          Locale["tt_ShowMapsButton"],      function() ToggleMaps(1) end },
     { ma_instantkillbutton,     Locale["tt_instakill"],           function() InstantKill() end },
-    { ma_speedslider,           Locale["tt_SpeedSlider"],         {{"OnMouseUp", function() SetSpeed() end}, {"OnValueChanged", function() ma_speedsliderText:SetText("Speed: "..string.format("%.1f", ma_speedslider:GetValue())) end}} },
-    { ma_scaleslider,           Locale["tt_ScaleSlider"],         {{"OnMouseUp", function() SetScale() end}, {"OnValueChanged", function() ma_scalesliderText:SetText("Scale: "..string.format("%.1f", ma_scaleslider:GetValue())) end}} },
-    { ma_screenshotbutton,      Locale["tt_ScreenButton"],        function() Screenie() end },
+    { ma_speedslider,           Locale["tt_SpeedSlider"],         {{"OnMouseUp", function() SetSpeed() end}, {"OnValueChanged", function() ma_speedsliderText:SetText(TAConfig:GetColorCode("labeltext").."Speed:|r |cFFFFFF00"..string.format("%.1f", ma_speedslider:GetValue()).."|r") end}} },
+    { ma_scaleslider,           Locale["tt_ScaleSlider"],         {{"OnMouseUp", function() SetScale() end}, {"OnValueChanged", function() ma_scalesliderText:SetText(TAConfig:GetColorCode("labeltext").."Scale:|r |cFFFFFF00"..string.format("%.1f", ma_scaleslider:GetValue()).."|r") end}} },
     { ma_bankbutton,            Locale["tt_BankButton"],          function() ShowBank() end },
     { ma_dismountbutton,        Locale["tt_Dismount"],            function() DismountPlayer() end },
     { ma_setjail_a_button,      Locale["tt_SetJail_A_Button"],    function() SetJail_A() end },
@@ -97,17 +96,23 @@ function InitControls()
     { ma_scalesliderreset_button, Locale["tt_ScaleSliderReset"],  function() ResetScale() end },
   })
 
+  local sliderLbl = TAConfig:GetColorCode("labeltext")
+
   ma_speedslider:SetOrientation("HORIZONTAL")
   ma_speedslider:SetMinMaxValues(.5, 30)
   ma_speedslider:SetValueStep(0.5)
   ma_speedslider:SetValue(1)
-  ma_speedsliderText:SetText("Speed: 1.0")
+  ma_speedsliderText:SetText(sliderLbl.."Speed:|r |cFFFFFF001.0|r")
+  ma_speedsliderLow:SetText("")
+  ma_speedsliderHigh:SetText("")
 
   ma_scaleslider:SetOrientation("HORIZONTAL")
   ma_scaleslider:SetMinMaxValues(0.1, 10)
   ma_scaleslider:SetValueStep(0.1)
   ma_scaleslider:SetValue(1)
-  ma_scalesliderText:SetText("Scale: 1.0")
+  ma_scalesliderText:SetText(sliderLbl.."Scale:|r |cFFFFFF001.0|r")
+  ma_scalesliderLow:SetText("")
+  ma_scalesliderHigh:SetText("")
 
   --[[ Char Tab ]]
   InitModelFrame()

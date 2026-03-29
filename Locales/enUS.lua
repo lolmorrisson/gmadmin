@@ -221,7 +221,7 @@ function Return_enUS()
     ["ma_castself"]                   = "Cast Self",
     ["ma_casttarget"]                 = "Cast Target",
     ["ma_listitem"]                   = "List Item",
-    ["ma_GmClear"]                    = "Clear Params",
+    ["ma_GmClear"]                    = "Clear",
     ["ma_acctcreate"]                 = "Acct Create",
     ["ma_acctdelete"]                 = "Acct Delete",
     ["ma_acctaddon"]                  = "Acct Addon",

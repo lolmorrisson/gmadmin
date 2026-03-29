@@ -279,15 +279,16 @@ function GMCommands.GmClear()
 end
 
 function GMCommands.ResetSpeed()
-    ma_speedslider:SetValue(1)
-    ma_speedsliderText:SetText("Speed: 1.0")
-    MangAdmin:ChatMsg(".mod speed 1")
-    
+  local lbl = TAConfig:GetColorCode("labeltext")
+  ma_speedslider:SetValue(1)
+  ma_speedsliderText:SetText(lbl.."Speed:|r |cFFFFFF001.0|r")
+  MangAdmin:ChatMsg(".mod speed 1")
 end
 
 function GMCommands.ResetScale()
+  local lbl = TAConfig:GetColorCode("labeltext")
   ma_scaleslider:SetValue(1)
-  ma_scalesliderText:SetText("Scale: 1.0")
+  ma_scalesliderText:SetText(lbl.."Scale:|r |cFFFFFF001.0|r")
   MangAdmin:ChatMsg(".mod scale 1")
 end
 

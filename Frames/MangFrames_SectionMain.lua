@@ -64,7 +64,7 @@ function MangAdmin:CreateMainSection()
     end
   end
 
-  BuildToggleGroup("GM Modes", -10, {
+  BuildToggleGroup("GM Settings", -10, {
     { "ma_gm",          -30,  Locale["ma_GMLabel"] },
     { "ma_fly",         -50,  Locale["ma_FlyLabel"] },
     { "ma_hover",       -70,  Locale["ma_HoverLabel"] },
@@ -82,84 +82,106 @@ function MangAdmin:CreateMainSection()
     { "ma_waterwalk",   -280, Locale["ma_WaterwalkLabel"] },
   })
 
-  -- Grid buttons (80×20) — { offX, offY, name, text }
-  local gridButtons = {
-    { 333, -18,  "ma_acctcreatebutton",  Locale["ma_acctcreate"] },
-    { 333, -40,  "ma_acctdeletebutton",  Locale["ma_acctdelete"] },
-    { 333, -62,  "ma_acctaddonbutton",   Locale["ma_acctaddon"] },
-    { 333, -83,  "ma_acctgmlvlbutton",   Locale["ma_acctgmlvl"] },
-    { 333, -105, "ma_acctpasswdbutton",  Locale["ma_acctpasswd"] },
-    { 333, -127, "ma_gmnotifybutton",    Locale["ma_gmnotify"] },
-    { 333, -148, "ma_teleaddbutton",     Locale["ma_teleaddbutton"] },
-    { 415, -18,  "ma_castbutton",        Locale["ma_cast"] },
-    { 415, -40,  "ma_castbackbutton",    Locale["ma_castback"] },
-    { 415, -62,  "ma_castdistbutton",    Locale["ma_castdist"] },
-    { 415, -83,  "ma_castselfbutton",    Locale["ma_castself"] },
-    { 415, -105, "ma_casttargetbutton",  Locale["ma_casttarget"] },
-    { 415, -127, "ma_listitembutton",    Locale["ma_listitem"] },
-    { 415, -148, "ma_teledelbutton",     Locale["ma_teledelbutton"] },
-    { 497, -18,  "ma_lookuptaxibutton",  Locale["ma_lookuptaxi"] },
-    { 497, -40,  "ma_gotaxinodebutton",  Locale["ma_gotaxinode"] },
-    { 497, -62,  "ma_gotriggerbutton",   Locale["ma_gotrigger"] },
-    { 497, -83,  "ma_goxybutton",        Locale["ma_goxy"] },
-    { 497, -105, "ma_goxyzbutton",       Locale["ma_goxyz"] },
-    { 497, -127, "ma_gozonexybutton",    Locale["ma_gozonexy"] },
-    { 497, -148, "ma_lookupzonebutton",  Locale["ma_lookupzone"] },
-    { 578, -18,  "ma_gmingamebutton",    Locale["ma_gmingame"] },
-    { 578, -40,  "ma_gmlistbutton",      Locale["ma_gmlist"] },
-    { 578, -62,  "ma_petcreatebutton",   Locale["ma_petcreate"] },
-    { 578, -83,  "ma_petlearnbutton",    Locale["ma_petlearn"] },
-    { 578, -105, "ma_petunlearnbutton",  Locale["ma_petunlearn"] },
-    { 578, -127, "ma_pettpbutton",       Locale["ma_pettp"] },
-    { 578, -148, "ma_gmclearbutton",     Locale["ma_GmClear"] },
-    { 660, -18,  "ma_screenshotbutton",  Locale["ma_ScreenshotButton"] },
-    { 660, -40,  "ma_bankbutton",        Locale["ma_BankButton"] },
-    { 660, -62,  "ma_dismountbutton",    Locale["ma_DismountButton"] },
-    { 660, -83,  "ma_setjail_a_button",  Locale["ma_SetJail_A_Button"] },
-    { 660, -105, "ma_setjail_h_button",  Locale["ma_SetJail_H_Button"] },
-    { 660, -127, "ma_mapsonbutton",      Locale["ma_MapsLabel"] },
-  }
-  for _, def in ipairs(gridButtons) do
-    BuildBtn(def[3], 80, 20, "TOPLEFT", def[1], def[2], def[4])
+  -- Grid buttons (85x20) organized into labeled groups
+  local function BuildGridGroup(header, offX, headerOffY, buttons)
+    FrameLib:BuildFontString({
+      name = "ma_grid_"..header:lower():gsub("%s", "").."_header",
+      group = "main", parent = ma_midframe,
+      text = lblColor..header.."|r",
+      setpoint = { pos = "TOPLEFT", offX = offX, offY = headerOffY },
+    })
+    for _, def in ipairs(buttons) do
+      BuildBtn(def[1], 88, 20, "TOPLEFT", offX, def[2], def[3])
+    end
   end
 
-  -- Instant kill checkbox
+  BuildGridGroup("Account", 210, -8, {
+    { "ma_acctcreatebutton",  -28,  Locale["ma_acctcreate"] },
+    { "ma_acctdeletebutton",  -52,  Locale["ma_acctdelete"] },
+    { "ma_acctaddonbutton",   -76,  Locale["ma_acctaddon"] },
+    { "ma_acctgmlvlbutton",   -100, Locale["ma_acctgmlvl"] },
+    { "ma_acctpasswdbutton",  -124, Locale["ma_acctpasswd"] },
+    { "ma_teleaddbutton",     -148, Locale["ma_teleaddbutton"] },
+    { "ma_teledelbutton",     -172, Locale["ma_teledelbutton"] },
+  })
+
+  BuildGridGroup("Cast", 301, -8, {
+    { "ma_castbutton",        -28,  Locale["ma_cast"] },
+    { "ma_castbackbutton",    -52,  Locale["ma_castback"] },
+    { "ma_castdistbutton",    -76,  Locale["ma_castdist"] },
+    { "ma_castselfbutton",    -100, Locale["ma_castself"] },
+    { "ma_casttargetbutton",  -124, Locale["ma_casttarget"] },
+  })
+
+  BuildGridGroup("Navigation", 392, -8, {
+    { "ma_lookuptaxibutton",  -28,  Locale["ma_lookuptaxi"] },
+    { "ma_gotaxinodebutton",  -52,  Locale["ma_gotaxinode"] },
+    { "ma_gotriggerbutton",   -76,  Locale["ma_gotrigger"] },
+    { "ma_goxybutton",        -100, Locale["ma_goxy"] },
+    { "ma_goxyzbutton",       -124, Locale["ma_goxyz"] },
+    { "ma_lookupzonebutton",  -148, Locale["ma_lookupzone"] },
+    { "ma_gozonexybutton",    -172, Locale["ma_gozonexy"] },
+  })
+
+  BuildGridGroup("Pets", 483, -8, {
+    { "ma_petcreatebutton",   -28,  Locale["ma_petcreate"] },
+    { "ma_petlearnbutton",    -52,  Locale["ma_petlearn"] },
+    { "ma_petunlearnbutton",  -76,  Locale["ma_petunlearn"] },
+    { "ma_pettpbutton",       -100, Locale["ma_pettp"] },
+  })
+
+  BuildGridGroup("GM Admin", 574, -8, {
+    { "ma_gmnotifybutton",    -28,  Locale["ma_gmnotify"] },
+    { "ma_gmingamebutton",    -52,  Locale["ma_gmingame"] },
+    { "ma_gmlistbutton",      -76,  Locale["ma_gmlist"] },
+  })
+
+  BuildGridGroup("Utility", 665, -8, {
+    { "ma_bankbutton",        -28,  Locale["ma_BankButton"] },
+    { "ma_dismountbutton",    -52,  Locale["ma_DismountButton"] },
+    { "ma_mapsonbutton",      -76,  Locale["ma_MapsLabel"] },
+    { "ma_listitembutton",    -100, Locale["ma_listitem"] },
+    { "ma_setjail_a_button",  -124, Locale["ma_SetJail_A_Button"] },
+    { "ma_setjail_h_button",  -148, Locale["ma_SetJail_H_Button"] },
+  })
+
+  -- Instant kill checkbox (below Cheats)
   FrameLib:BuildButton({
     type = "CheckButton", name = "ma_instantkillbutton", group = "main",
-    parent = ma_midframe, setpoint = { pos = "TOPLEFT", offX = 186, offY = -18 },
+    parent = ma_midframe, setpoint = { pos = "TOPLEFT", offX = 10, offY = -316 },
     text = Locale["ma_instakill"], inherits = "OptionsCheckButtonTemplate",
   })
 
-  -- Speed / Scale sliders with reset buttons
+  -- Speed / Scale sliders with reset buttons (beside insta-kill checkbox)
   FrameLib:BuildFrame({
     type = "Slider", name = "ma_speedslider", group = "main", parent = ma_midframe,
-    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 205, offY = -58 },
+    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 190, offY = -321 },
     inherits = "OptionsSliderTemplate",
   })
-  BuildBtn("ma_speedsliderreset_button", 15, 15, "TOPLEFT", 288, -58, "R")
+  BuildBtn("ma_speedsliderreset_button", 15, 15, "TOPLEFT", 273, -321, "R")
 
   FrameLib:BuildFrame({
     type = "Slider", name = "ma_scaleslider", group = "main", parent = ma_midframe,
-    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 205, offY = -103 },
+    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 305, offY = -321 },
     inherits = "OptionsSliderTemplate",
   })
-  BuildBtn("ma_scalesliderreset_button", 15, 15, "TOPLEFT", 288, -103, "R")
+  BuildBtn("ma_scalesliderreset_button", 15, 15, "TOPLEFT", 388, -321, "R")
 
   -- Grid navigator
   FrameLib:BuildFontString({
     name = "ma_gridnavigatortext", group = "main", parent = ma_midframe,
-    text = Locale["gridnavigator"], setpoint = { pos = "BOTTOMRIGHT", offX = -5, offY = 5 },
+    text = Locale["gridnavigator"], setpoint = { pos = "BOTTOMRIGHT", offX = -5, offY = 12 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_gridnavieditbox", group = "main", parent = ma_midframe,
-    size = { width = 20, height = 20 }, setpoint = { pos = "BOTTOMRIGHT", offX = -29, offY = 41 },
+    size = { width = 20, height = 20 }, setpoint = { pos = "BOTTOMRIGHT", offX = -39, offY = 56 },
     maxLetters = 2, inherits = "InputBoxTemplate",
   })
   local navButtons = {
-    { "ma_gridnaviaheadbutton", -32, 62, Locale["N"] },
-    { "ma_gridnavibackbutton",  -32, 20, Locale["S"] },
-    { "ma_gridnavirightbutton", -55, 41, Locale["E"] },
-    { "ma_gridnavileftbutton",   -8, 41, Locale["W"] },
+    { "ma_gridnaviaheadbutton", -42, 77, Locale["N"] },
+    { "ma_gridnavibackbutton",  -42, 35, Locale["S"] },
+    { "ma_gridnavirightbutton", -65, 56, Locale["E"] },
+    { "ma_gridnavileftbutton",  -18, 56, Locale["W"] },
   }
   for _, def in ipairs(navButtons) do
     BuildBtn(def[1], 20, 20, "BOTTOMRIGHT", def[2], def[3], def[4])
@@ -168,11 +190,12 @@ function MangAdmin:CreateMainSection()
   -- Parameter edit box
   FrameLib:BuildFontString({
     name = "ma_parametertext", group = "main", parent = ma_midframe,
-    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 345, offY = -189 },
+    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 265, offY = -215 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_parameter", group = "main", parent = ma_midframe,
-    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 432, offY = -187 },
+    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 352, offY = -213 },
     inherits = "InputBoxTemplate",
   })
+  BuildBtn("ma_gmclearbutton", 45, 20, "TOPLEFT", 615, -213, Locale["ma_GmClear"])
 end
