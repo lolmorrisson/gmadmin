@@ -282,9 +282,8 @@ function InitControls()
   })
 
   --[[ Tele Tab ]]
-  local teleContCodes = { "EK_N", "EK_S", "K", "Ou", "N_A", "N_H", "BG", "I_EK", "I_K", "I_O", "I_N", "OT" }
-  for i, code in ipairs(teleContCodes) do
-    MangAdmin:PrepareScript(getglobal("ma_ContScrollBarEntry"..i), nil, function() SelectCont(code) end)
+  for i, cont in ipairs(TeleContinents) do
+    MangAdmin:PrepareScript(getglobal("ma_ContScrollBarEntry"..i), nil, function() SelectCont(cont.code) end)
   end
 
   --[[ Tickets Tab ]]

@@ -7,6 +7,21 @@
 
 TeleService = TeleService or {}
 
+TeleContinents = {
+  { code = "EK_N", label = "Eastern Kingdoms (N)" },
+  { code = "EK_S", label = "Eastern Kingdoms (S)" },
+  { code = "K",    label = "Kalimdor" },
+  { code = "Ou",   label = "Outland" },
+  { code = "N_A",  label = "Northrend-Alliance" },
+  { code = "N_H",  label = "Northrend-Horde" },
+  { code = "BG",   label = "Battlegrounds/Arenas" },
+  { code = "I_EK", label = "Instances: Eastern" },
+  { code = "I_K",  label = "Instances: Kalimdor" },
+  { code = "I_O",  label = "Instances: Outland" },
+  { code = "I_N",  label = "Instances: Northrend" },
+  { code = "OT",   label = "Other" },
+}
+
 function TeleService:EnsureState()
   if not MangAdmin or not MangAdmin.db then return end
   if not MangAdmin.db.char then MangAdmin.db.char = {} end
@@ -25,7 +40,6 @@ end
 function TeleService:SetSelectedCont(selectedCont)
   self:EnsureState()
   MangAdmin.db.char.selectedCont = selectedCont
-  -- Force explicit zone choice for the selected continent.
   MangAdmin.db.char.selectedZone = nil
 end
 
@@ -47,25 +61,22 @@ end
 function TeleService:BuildZoneTable(selectedCont)
   local teleTable = {}
   local zoneCount = 0
-  local firstZone
   for index, value in pairsByKeys(ReturnTeleportLocations(selectedCont)) do
     zoneCount = zoneCount + 1
-    if not firstZone then firstZone = index end
     table.insert(teleTable, {name = index, subzones = value})
   end
-  return teleTable, zoneCount, firstZone
+  return teleTable, zoneCount
 end
 
 function TeleService:BuildSubzoneTable(selectedCont, selectedZone)
   local teleTable = {}
   local subzoneCount = 0
-  for index, value in pairsByKeys(ReturnTeleportLocations(selectedCont)) do
-    if index == selectedZone then
-      for i, v in pairsByKeys(value) do
-        table.insert(teleTable, {name = i, command = v})
-        subzoneCount = subzoneCount + 1
-      end
-      break
+  local contData = ReturnTeleportLocations(selectedCont)
+  local zoneData = contData[selectedZone]
+  if zoneData then
+    for name, command in pairsByKeys(zoneData) do
+      table.insert(teleTable, {name = name, command = command})
+      subzoneCount = subzoneCount + 1
     end
   end
   return teleTable, subzoneCount

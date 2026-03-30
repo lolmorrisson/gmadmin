@@ -23,13 +23,32 @@ GMCommands = GMCommands or {}
 local ROW_COUNT = 12
 local ROW_HEIGHT = 16
 
-function GMCommands.SelectCont(selectedCont)
-  if TeleService and TeleService.SetSelectedCont then
-    TeleService:SetSelectedCont(selectedCont)
-  else
-    MangAdmin.db.char.selectedCont = selectedCont
-    MangAdmin.db.char.selectedZone = nil
+local function SetRowSelected(row, selected)
+  if not row._seltex then
+    local t = row:CreateTexture(nil, "ARTWORK")
+    t:SetAllPoints(row)
+    row._seltex = t
   end
+  if selected then
+    local r, g, b = TAConfig:GetColor("datarows")
+    row._seltex:SetTexture(r, g, b, 0.6)
+    row._seltex:Show()
+  else
+    row._seltex:Hide()
+  end
+end
+
+function GMCommands.SelectCont(selectedCont)
+  TeleService:SetSelectedCont(selectedCont)
+
+  for i, cont in ipairs(TeleContinents) do
+    local row = getglobal("ma_ContScrollBarEntry"..i)
+    if row then
+      row:SetText(cont.label)
+      SetRowSelected(row, cont.code == selectedCont)
+    end
+  end
+
   TeleScrollUpdate()
   SubzoneScrollUpdate()
 end
@@ -37,68 +56,37 @@ end
 function GMCommands.TeleScrollUpdate()
   if not ma_ZoneScrollBar then return end
 
-  local selectedCont
-  if TeleService and TeleService.GetSelectedCont then
-    selectedCont = TeleService:GetSelectedCont()
-  else
-    local cont_temp = MangAdmin.db.char.selectedCont
-    selectedCont = "EK_N"
-    if cont_temp and cont_temp ~= "" then
-      selectedCont = cont_temp
-    end
-  end
-
-  local TeleTable, zoneCount
-  if TeleService and TeleService.BuildZoneTable then
-    TeleTable, zoneCount = TeleService:BuildZoneTable(selectedCont)
-  else
-    TeleTable = {}
-    zoneCount = 0
-    for index, value in pairsByKeys(ReturnTeleportLocations(selectedCont)) do
-      zoneCount = zoneCount + 1
-      table.insert(TeleTable, {name = index, subzones = value})
-    end
-  end
+  local selectedCont = TeleService:GetSelectedCont()
+  local TeleTable, zoneCount = TeleService:BuildZoneTable(selectedCont)
 
   if MangAdmin.db.char.selectedZone then
     local zoneIsValid = false
-    for i, teleobj in ipairs(TeleTable) do
+    for _, teleobj in ipairs(TeleTable) do
       if teleobj.name == MangAdmin.db.char.selectedZone then
         zoneIsValid = true
         break
       end
     end
     if not zoneIsValid then
-      if TeleService and TeleService.SetSelectedZone then
-        TeleService:SetSelectedZone(nil)
-      else
-        MangAdmin.db.char.selectedZone = nil
-      end
+      TeleService:SetSelectedZone(nil)
     end
   end
 
-  -- Always tell FauxScrollFrame there are at least ROW_COUNT+1 items
-  -- so the scrollbar is always visible and row layout stays consistent.
-  local fakeCount = math.max(zoneCount, ROW_COUNT + 1)
-  FauxScrollFrame_Update(ma_ZoneScrollBar, fakeCount, ROW_COUNT, ROW_HEIGHT)
+  FauxScrollFrame_Update(ma_ZoneScrollBar, math.max(zoneCount, ROW_COUNT + 1), ROW_COUNT, ROW_HEIGHT)
+  local maxOffset = math.max(zoneCount - ROW_COUNT, 0)
+  local offset = math.min(FauxScrollFrame_GetOffset(ma_ZoneScrollBar), maxOffset)
 
   for line = 1, ROW_COUNT do
     local row = getglobal("ma_ZoneScrollBarEntry"..line)
     if not row then break end
-    local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_ZoneScrollBar)
+    local lineplusoffset = line + offset
     if zoneCount > 0 and lineplusoffset <= zoneCount then
       local teleobj = TeleTable[lineplusoffset]
-      if MangAdmin.db.char.selectedZone == teleobj.name then
-        row:SetText("|cff21a4d2"..teleobj.name.."|r")
-      else
-        row:SetText(teleobj.name)
-      end
+      local isSelected = MangAdmin.db.char.selectedZone == teleobj.name
+      row:SetText(teleobj.name)
+      SetRowSelected(row, isSelected)
       row:SetScript("OnClick", function()
-        if TeleService and TeleService.SetSelectedZone then
-          TeleService:SetSelectedZone(teleobj.name)
-        else
-          MangAdmin.db.char.selectedZone = teleobj.name
-        end
+        TeleService:SetSelectedZone(teleobj.name)
         TeleScrollUpdate()
         SubzoneScrollUpdate()
       end)
@@ -107,9 +95,11 @@ function GMCommands.TeleScrollUpdate()
     elseif zoneCount == 0 and line == 1 then
       row:SetText(Locale["ma_NoZones"])
       row:SetScript("OnClick", nil)
+      SetRowSelected(row, false)
       row:Disable()
       row:Show()
     else
+      SetRowSelected(row, false)
       row:Hide()
     end
   end
@@ -118,23 +108,12 @@ end
 function GMCommands.SubzoneScrollUpdate()
   if not ma_SubzoneScrollBar then return end
 
-  local selectedCont
-  if TeleService and TeleService.GetSelectedCont then
-    selectedCont = TeleService:GetSelectedCont()
-  else
-    local cont_temp = MangAdmin.db.char.selectedCont
-    selectedCont = "EK_N"
-    if cont_temp and cont_temp ~= "" then
-      selectedCont = cont_temp
-    end
-  end
-
-  local TeleTable = {}
-  local subzoneCount = 0
+  local selectedCont = TeleService:GetSelectedCont()
   local shownZone = MangAdmin.db.char.selectedZone
 
   if not shownZone or shownZone == "" then
-    ma_telesubzonetext:SetText(Locale["Zone"].."Select a zone")
+    local lbl = TAConfig:GetColorCode("labeltext")
+    ma_telesubzonetext:SetText(lbl.."Area|r")
     for line = 1, ROW_COUNT do
       local row = getglobal("ma_SubzoneScrollBarEntry"..line)
       if row then row:Hide() end
@@ -142,32 +121,23 @@ function GMCommands.SubzoneScrollUpdate()
     return
   end
 
-  ma_telesubzonetext:SetText(Locale["Zone"]..shownZone)
-  if TeleService and TeleService.BuildSubzoneTable then
-    TeleTable, subzoneCount = TeleService:BuildSubzoneTable(selectedCont, shownZone)
-  else
-    for index, value in pairsByKeys(ReturnTeleportLocations(selectedCont)) do
-      if index == shownZone then
-        for i, v in pairsByKeys(value) do
-          table.insert(TeleTable, {name = i, command = v})
-          subzoneCount = subzoneCount + 1
-        end
-      end
-    end
-  end
+  local lbl2 = TAConfig:GetColorCode("labeltext")
+  ma_telesubzonetext:SetText(lbl2.."Area|r")
+  local TeleTable, subzoneCount = TeleService:BuildSubzoneTable(selectedCont, shownZone)
 
   if subzoneCount == 0 then
     MangAdmin:NoResults("subzones")
     return
   end
 
-  local fakeCount = math.max(subzoneCount, ROW_COUNT + 1)
-  FauxScrollFrame_Update(ma_SubzoneScrollBar, fakeCount, ROW_COUNT, ROW_HEIGHT)
+  FauxScrollFrame_Update(ma_SubzoneScrollBar, math.max(subzoneCount, ROW_COUNT + 1), ROW_COUNT, ROW_HEIGHT)
+  local subMaxOffset = math.max(subzoneCount - ROW_COUNT, 0)
+  local subOffset = math.min(FauxScrollFrame_GetOffset(ma_SubzoneScrollBar), subMaxOffset)
 
   for line = 1, ROW_COUNT do
     local row = getglobal("ma_SubzoneScrollBarEntry"..line)
     if not row then break end
-    local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_SubzoneScrollBar)
+    local lineplusoffset = line + subOffset
     if lineplusoffset <= subzoneCount then
       local teleobj = TeleTable[lineplusoffset]
       row:SetText(teleobj.name)
@@ -180,7 +150,6 @@ function GMCommands.SubzoneScrollUpdate()
   end
 end
 
--- Global aliases for backwards compatibility with FunctionInit.lua
 SelectCont = GMCommands.SelectCont
 TeleScrollUpdate = GMCommands.TeleScrollUpdate
 SubzoneScrollUpdate = GMCommands.SubzoneScrollUpdate
