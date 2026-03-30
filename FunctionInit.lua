@@ -286,6 +286,31 @@ function InitControls()
     MangAdmin:PrepareScript(getglobal("ma_ContScrollBarEntry"..i), nil, function() SelectCont(cont.code) end)
   end
 
+  BindButtons({
+    { ma_tele_searchbtn, "Switch to Search tab with Teleports selected", function()
+        MangAdmin:InstantGroupToggle("search")
+        MangAdmin:SetSearchType("tele")
+      end },
+    { ma_tele_custombtn, "Show custom teleport locations", function()
+        TeleService:EnsureState()
+        MangAdmin.db.char.selectedCont = "OT"
+        MangAdmin.db.char.selectedZone = "Custom"
+        TeleScrollUpdate()
+        SubzoneScrollUpdate()
+      end },
+    { ma_tele_addcustombtn, "Save your current GPS location with the given name", function()
+        if not CustomTeleService then
+          MangAdmin:LogAction("Custom teleport service not loaded. Please relog.")
+          return
+        end
+        local name = ma_tele_customnamebox:GetText()
+        if name and name ~= "" then
+          CustomTeleService:SaveLocation(name)
+          ma_tele_customnamebox:SetText("")
+        end
+      end },
+  })
+
   --[[ Tickets Tab ]]
   BindButtons({
     { ma_tabbutton_ticket,      Locale["tt_TicketButton"],        function() ShowTicketTab() end },

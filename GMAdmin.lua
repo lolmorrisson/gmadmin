@@ -182,6 +182,7 @@ function MangAdmin:OnEnable()
   self:ChatMsg(".account")
   self:ChatMsg(".account onlinelist")
   if CheatStatusService then CheatStatusService:RequestStatus() end
+  if CustomTeleService then CustomTeleService:LoadSavedLocations() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("UNIT_MODEL_CHANGED")
   self:RegisterEvent("PLAYER_DEAD")

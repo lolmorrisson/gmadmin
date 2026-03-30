@@ -40,6 +40,7 @@ TAConfig.charDefaults = {
 TAConfig.accountDefaults = {
   language = nil,
   localesearchstring = true,
+  customTeleports = {},
   favorites = {
     items = {},
     itemsets = {},

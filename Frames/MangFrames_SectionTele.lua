@@ -18,7 +18,7 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
-local ROW_COUNT  = 12
+local ROW_COUNT  = 14
 local SB_WIDTH   = 20
 
 function MangAdmin:CreateTeleSection()
@@ -75,7 +75,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.7} },
-    size = { width = col1W, height = 220 },
+    size = { width = col1W, height = 256 },
     setpoint = { pos = "TOPLEFT", offX = col1X, offY = -30 },
   })
 
@@ -104,7 +104,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.7} },
-    size = { width = col2W, height = 220 },
+    size = { width = col2W, height = 256 },
     setpoint = { pos = "TOPLEFT", offX = col2X, offY = -30 },
   })
 
@@ -114,7 +114,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0} },
-    size = { width = col2W + SB_WIDTH, height = 188 },
+    size = { width = col2W + SB_WIDTH, height = 224 },
     setpoint = { pos = "TOPLEFT", offX = col2X, offY = -46 },
     inherits = "FauxScrollFrameTemplate"
   })
@@ -140,7 +140,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.7} },
-    size = { width = col3W, height = 220 },
+    size = { width = col3W, height = 256 },
     setpoint = { pos = "TOPLEFT", offX = col3X, offY = -30 },
   })
 
@@ -150,7 +150,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0} },
-    size = { width = col3W + SB_WIDTH, height = 188 },
+    size = { width = col3W + SB_WIDTH, height = 224 },
     setpoint = { pos = "TOPLEFT", offX = col3X, offY = -46 },
     inherits = "FauxScrollFrameTemplate"
   })
@@ -206,4 +206,66 @@ function MangAdmin:CreateTeleSection()
       end
     end
   end
+
+  ---------------------------------------------------------------------------
+  -- Bottom row: Search DB / Custom buttons + Add Custom location controls
+  ---------------------------------------------------------------------------
+  local bottomY = -305
+
+  FrameLib:BuildButton({
+    name = "ma_tele_searchbtn",
+    group = "tele",
+    parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = col1X, offY = bottomY },
+    texture = {
+      name = "ma_tele_searchbtn_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    text = "Search DB",
+    size = { width = 90, height = 22 },
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_tele_custombtn",
+    group = "tele",
+    parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = col1X + 100, offY = bottomY },
+    texture = {
+      name = "ma_tele_custombtn_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    text = "Custom",
+    size = { width = 90, height = 22 },
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_tele_customlabel",
+    group = "tele",
+    parent = ma_midframe,
+    text = lblColor.."Name:|r",
+    setpoint = { pos = "TOPLEFT", offX = col2X, offY = bottomY - 4 }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_tele_customnamebox",
+    group = "tele",
+    parent = ma_midframe,
+    size = { width = 280, height = 22 },
+    setpoint = { pos = "TOPLEFT", offX = col2X + 45, offY = bottomY },
+    inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_tele_addcustombtn",
+    group = "tele",
+    parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = 595, offY = bottomY },
+    texture = {
+      name = "ma_tele_addcustombtn_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    text = "Add Current",
+    size = { width = 160, height = 22 },
+  })
 end

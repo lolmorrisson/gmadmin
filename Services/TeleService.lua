@@ -14,11 +14,13 @@ TeleContinents = {
   { code = "Ou",   label = "Outland" },
   { code = "N_A",  label = "Northrend-Alliance" },
   { code = "N_H",  label = "Northrend-Horde" },
+  { code = "Cat",  label = "Cataclysm" },
   { code = "BG",   label = "Battlegrounds/Arenas" },
   { code = "I_EK", label = "Instances: Eastern" },
   { code = "I_K",  label = "Instances: Kalimdor" },
   { code = "I_O",  label = "Instances: Outland" },
   { code = "I_N",  label = "Instances: Northrend" },
+  { code = "I_C",  label = "Instances: Cataclysm" },
   { code = "OT",   label = "Other" },
 }
 
@@ -62,8 +64,10 @@ function TeleService:BuildZoneTable(selectedCont)
   local teleTable = {}
   local zoneCount = 0
   for index, value in pairsByKeys(ReturnTeleportLocations(selectedCont)) do
-    zoneCount = zoneCount + 1
-    table.insert(teleTable, {name = index, subzones = value})
+    if not (selectedCont == "OT" and index == "Custom") then
+      zoneCount = zoneCount + 1
+      table.insert(teleTable, {name = index, subzones = value})
+    end
   end
   return teleTable, zoneCount
 end

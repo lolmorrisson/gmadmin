@@ -42,6 +42,7 @@ Services\ServerService.lua
 Services\WhoService.lua
 Services\TicketService.lua
 Services\TeleService.lua
+Services\CustomTeleService.lua
 Services\ListViewService.lua
 Services\NPCParserService.lua
 

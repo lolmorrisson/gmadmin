@@ -31,6 +31,7 @@ TeleportLocations = {
         ["Strahnbrad"] = ".go 679.813 -965.173 164.598 0",
         ["The Headland"] = ".go 13.726011 -342.187592 130.998840 0",
         ["The Uplands"] = ".go 1030.781616 -741.709534 111.849434 0",
+        ["Ravenholdt Manor"] = ".go -9.508 -1569.46 194.606 0",
       },
       ["Arathi Highlands"] = {
         ["Boulderfist Hall"] = ".go -1969.08 -2789.04 81.2105 0",
@@ -316,6 +317,7 @@ TeleportLocations = {
         ["Ironforge Airport"] = ".go -4630.872559 -1680.196777 504.015686 0",
         ["Ironforge Flag"] = ".go -4804.580078 -998.508423 892.372620 0",
         ["Kharanos"] = ".go -5582.32 -463.982 402 0",
+        ["Amberstill Ranch"] = ".go -5537.72 -1336.54 398.664 0",
         ["Misty Pine Refuge"] = ".go -5353.18 -1043.02 394.772 0",
         ["North Gate Outpost"] = ".go -5231.950195 -2366.979980 398.952820 0",
         ["South Gate Outpost"] = ".go -5476.500000 -2423.586182 413.454987 0",
@@ -327,6 +329,7 @@ TeleportLocations = {
         ["Brightwood Grove"] = ".go -10649.7 -884.01 50.8196 0",
         ["Darkshire"] = ".go -10556.147461 -1168.075073 27.752821 0",
         ["Forlorn Rowe"] = ".go -10316.7 342.295 59.6454 0",
+        ["Manor Mistmantle"] = ".go -10342.5 -1250.62 35.301 0",
         ["Raven Hill"] = ".go -10750.1 323.644 38.0417 0",
         ["The Darkened Bank"] = ".go -10015.901367 -575.456543 42.751480 0",
         ["The Rotting Orchard"] = ".go -11069.3 -927.315 63.502 0",
@@ -445,6 +448,8 @@ TeleportLocations = {
       ["Westfall"] = {
         ["Alexston Farmstead"] = ".go -10644.8 1681.3 42.0338 0",
         ["Furlbrow's Pumpkin Patch"] = ".go -9903.53 1245.26 42.0563 0",
+        ["Gold Coast Quarry"] = ".go -10419.6 1907.61 7.488 0",
+        ["Jangolode Mine"] = ".go -10004.7 1462.85 40.887 0",
         ["Longshore"] = ".go -10513.9 2075.23 12.1819 0",
         ["Moonbrook"] = ".go -11018.4 1513.69 43.0152 0",
         ["Saldean's Farm"] = ".go -10171.8 1195.41 36.4345 0",
@@ -495,6 +500,8 @@ TeleportLocations = {
           ["The Master's Glaive"] = ".go 4577.61 419.307 33.7161 1",
           ["The Shrine of Aessina"] = ".go 2681.045166 377.692535 67.860809 1",
           ["The Talondeep Path"] = ".go 1943.135132 -741.766113 113.109909 1",
+          ["Bathran's Haunt"] = ".go 3825.87 -120.149 -0.200964 1",
+          ["Silverwing Grove"] = ".go 1486.44 -1866 113.941 1",
           ["The Zoram Strand"] = ".go 3652.24 928.308 7.01517 1",
           ["Warsong Lumber Camp"] = ".go 2442.092285 -3470.109131 91.967857 1",
           ["Xavian"] = ".go 2867.03 -2595.67 219.911 1",
@@ -611,6 +618,7 @@ TeleportLocations = {
         ["The Temple Gardens"] = ".go 9935.339844 2506.108643 1317.824219 1",
         ["Tradesmen's Terrace"] = ".go 9764.547852 2313.619141 1327.683228 1",
         ["Warrior's Terrace"] = ".go 9951.548828 2279.601807 1341.393311 1",
+        ["The Bank"] = ".go 9940.952148 2481.344482 1316.287964 1",
       },
       ["Desolace"] = {
         ["Gelkis Village"] = ".go -2221.79 2519.69 59.1523 1",
@@ -620,6 +628,7 @@ TeleportLocations = {
         ["Magram Village"] = ".go -1754.33 967.89 92.5626 1",
         ["Mannoroc Coven"] = ".go -1879.28 1745.49 78.8892 1",
         ["Nijel's Point"] = ".go 147.011230 1231.578979 165.476013 1",
+        ["Ethel Rethor"] = ".go -443.408 2468.83 105.837 1",
         ["Sar'theris Strand"] = ".go .go -628.915649 2563.067627 34.792370 1",
         ["Sargeron"] = ".go -242.347 764.848 98.7113 1",
         ["Shadowprey Village"] = ".go -1659 3092 30.5 1",
@@ -659,6 +668,7 @@ TeleportLocations = {
         ["The Dragonmurk"] = ".go -4197.56 -2873.76 44.6771 1",
         ["Theramore Isle"] = ".go -3729.36 -4421.41 30.4474 1",
         ["Theramore Isle Lighthouse"] = ".go -3688.18 -4760.14 0.909682 1",
+        ["Mudsprocket"] = ".go -4573.79 -3173.15 34.0877 1",
         ["Wyrmbog"] = ".go -4682.968262 -3607.629883 58.450016 1",
       },
       ["Felwood"] = {
@@ -780,10 +790,11 @@ TeleportLocations = {
       },
       ["Teldrassil"] = {
         ["Aldrassil"] = ".go 10455.7 798.455 1346.75 1",
+        ["Dolanaar"] = ".go 9848.37 966.953 1306.38 1",
         ["Gnarlpine Hold"] = ".go 9114.65 1846.06 1327.5 1",
         ["Lake Al'Ameth"] = ".go 9477.19 1005.74 1249.01 1",
         ["Pools of Arilthrien"] = ".go 9561.33 1743 1291.91 1",
-        ["Rut'theran Village"] = ".go 8697.154297 954.137939 12.482889 1",
+        ["Rut'theran Village"] = ".go 8341.942383 988.586914 18.591173 1",
         ["Shadowglen"] = ".go 10699.8 738.73 1325.881 1",
         ["Starbreeze Village"] = ".go 9881.339844 448.189240 1302.783569 1",
         ["The Oracle Glade"] = ".go 10661.183594 1875.747314 1323.455933 1",
@@ -792,8 +803,11 @@ TeleportLocations = {
   	["The Barrens"] = {
         ["Bael Modan"] = ".go -4095.7 -2305.74 124.914 1",
         ["Camp Taurajo"] = ".go -2388.95 -1918.82 96.7422 1",
+        ["Far Watch Post"] = ".go 276.636 -3689.5 27.889 1",
         ["Field of Giants"] = ".go -3120.86 -2327.89 93.1243 1",
         ["Fray Island"] = ".go -1675.317383 -4325,567383 2.787689 1",
+        ["Groldom Farm"] = ".go 262.459 -3043.31 96.554 1",
+        ["Mor'shan Base Camp"] = ".go 1035.62 -2106 122.946 1",
         ["Lushwater Oasis"] = ".go -961.271729 -2038.54478 81.615005 1",
         ["Northwatch Hold"] = ".go -1986.584106 -3688.249756 18.316187 1",
         ["Ratchet"] = ".go -939.315674 -3720.405273 8.502710 1",
@@ -1179,10 +1193,11 @@ TeleportLocations = {
         ["Fort Wildervar"] = ".go 2467.521 -5028.960 283.6737 571",
       },
       ["Borean Tundra"] = {
+        ["Fizzcrank Airstrip"] = ".go 4126.7109 5309.6601 28.7086 571",
+        ["Kaskala"] = ".go 3071.85 4791.19 1.134 571",
         ["Transitus Shield"] = ".go 3573.8999 6661.0698 195.3630 571",
         ["Unu'pe"] = ".go 2917.2099 4043.4399 1.9677 571",
         ["Valiance Keep"] = ".go 2272.9799 5171.8198 11.3460 571",
-        ["Fizzcrank Airstrip"] = ".go 4126.7109 5309.6601 28.7086 571",
       },
       ["Grizzly Hills"] = {
         ["Amberpine Lodge"] = ".go 3447.812 -2754.3974 199.3689 571",
@@ -1257,6 +1272,58 @@ TeleportLocations = {
         ["Grom,arsh Crash-site"] = ".go 7857.2998 -735.0200 1177.1500 571",
         ["Camp Tunka'lo"] = ".go 7793.8500 -2810.0900 1217.0300 571",
       },
+  },
+  ["Cat"] = {
+
+    ["Deepholm"] = {
+      ["Alabaster Shelf"] = ".go -49.556 428.105 161.304 646",
+      ["Crimson Expanse"] = ".go 1285.28 -487.408 272.121 646",
+      ["Crumbling Depths"] = ".go 1901.2 45.034 -165.576 646",
+      ["Deathwing's Fall"] = ".go 775.093 -95.429 -61.088 646",
+      ["Fractured Front"] = ".go 746.724 1860.28 326.773 646",
+      ["Needlerock Slag"] = ".go 1212.12 1896.71 310.465 646",
+      ["Stonehearth"] = ".go 498.844 1707.99 344.629 646",
+      ["Storm's Fury Wreckage"] = ".go 244.239 212.317 38.646 646",
+      ["Temple of Earth"] = ".go 981.22 517.28 -49.333 646",
+      ["The Pale Roost"] = ".go 2132.07 1107.12 126.056 646",
+      ["The Stonecore"] = ".go 1027.29 639.037 156.673 646",
+      ["Therazane's Throne"] = ".go 2362.94 179.012 181.618 646",
+      ["Twilight Terrace"] = ".go 692.297 969.928 181.039 646",
+      ["Verlok Stand"] = ".go 1932.79 -400.147 172.066 646",
+    },
+    ["Kezan"] = {
+      ["Bilgewater Port"] = ".go -8082.08 1504.16 8.832 648",
+      ["Bank of Kezan"] = ".go -8312.6 1726.05 50.485 648",
+      ["Drudgetown"] = ".go -8367.1 1564.2 49.408 648",
+      ["Gallywix's Villa"] = ".go -8102.41 1892.69 54.509 648",
+      ["KTC Headquarters"] = ".go -8424.1 1332.31 102.256 648",
+      ["Kajamine"] = ".go -8459.5 1197.79 41.904 648",
+      ["Swindle Street"] = ".go -8158.86 1642.63 19.911 648",
+    },
+    ["Lost Isles"] = {
+      ["Alliance Beachhead"] = ".go 931.96 3316.82 5.849 648",
+      ["Gallywix Docks"] = ".go 2373.33 2471.92 12.096 648",
+      ["Horde Base Camp"] = ".go 552.376 2701.19 105.896 648",
+      ["KTC Oil Platform"] = ".go 2387.03 2094.18 1.887 648",
+      ["Lost Caldera"] = ".go 1540.4 1312.38 108.357 648",
+      ["Oomlot Village"] = ".go 738.977 1674.86 118.462 648",
+      ["Shipwreck Shore"] = ".go 576.72 3106.31 2.432 648",
+      ["Volcanoth's Lair"] = ".go 1267.84 1166.23 117.798 648",
+      ["Warchief's Lookout"] = ".go 1593.54 2725 82.866 648",
+    },
+    ["Tol Barad"] = {
+      ["Tol Barad"] = ".go -591.114 1179.05 95.624 732",
+    },
+    ["Twilight Highlands"] = {
+      ["Twilight Highlands"] = ".go -3620.12 -4833.18 84.185 0",
+    },
+    ["Uldum"] = {
+      ["Uldum"] = ".go -9453.91 -960.617 112 1",
+      ["Temple of Uldum"] = ".go -9299.12 346.449 274.638 1",
+    },
+    ["Vashj'ir"] = {
+      ["Ruins of Vashj'ir"] = ".go -6767.98 5077.1 -345.671 0",
+    },
   },
   ["BG"] = {
 
@@ -1507,6 +1574,21 @@ TeleportLocations = {
       ["The Culling of Stratholme"] = ".go 1431.1 556.92 36.69 595",
     },
   },
+  ["I_C"] = {
+
+    ["Blackrock Caverns"] = {
+      ["Blackrock Caverns"] = ".go 210.4 1129.158 205.568 645",
+    },
+    ["Blackwing Descent"] = {
+      ["Blackwing Descent"] = ".go -318.66 -222.44 193.43 669",
+    },
+    ["Grim Batol"] = {
+      ["Grim Batol"] = ".go -1161.69 -761.832 835.026 671",
+    },
+    ["Throne of the Tides"] = {
+      ["Throne of the Tides"] = ".go -589.89 809.07 244.809 643",
+    },
+  },
   ["OT"] = {
 
     ["Other"] = {
@@ -1565,7 +1647,7 @@ TeleportLocations = {
       ["Horde"] = ".go -11139.1845 -1742.4421 -29.7365 0",
       ["Official"] = ".go 16228.170898 16403.404297 -63.895161 1",
     },
-    ["1 Gryphon Master"] = {
+    ["Gryphon Master"] = {
       ["[CT]StormWind"] = ".go -8835.76 490.084 109.799 0",
       ["[CT]Ironforge"] = ".go -4821.13 -1152.4 502.295 0",
       ["[EK]Westfall/Sentinel Hill"] = ".go -10628.3 1037.27 34.1915 0",
@@ -1591,7 +1673,7 @@ TeleportLocations = {
       ["[OT]Shadowmoon Valley/Wildhammer Stronghold"] = ".go -3980.97 2156.29 105.333 530",
       ["[OT]Blade's Edge Mountains/Toshley's Station"] = ".go 1860.73 5528.27 276.838 530",
     },
-    ["2 Hippogryph Master"] = {
+    ["Hippogryph Master"] = {
       ["[CT]Rut'theran Village"] = ".go 8640.58 841.118 23.3464 1",
       ["[CT]The Exodar"] = ".go -4058.45 -11789.7 9.23392 530",
       ["[KL]Darkshore/Auberdine"] = ".go 6343.2 561.651 16.1047 1",
@@ -1613,7 +1695,7 @@ TeleportLocations = {
       ["[OT]Blade's Edge Mountains/Sylvanaar"] = ".go 2187.88 6794 183.513 530",
       ["[OT]Zangarmarsh/Orebor Harborage"] = ".go 963.428 7399.58 29.4317 530",
     },
-    ["3 Wind Rider Master"] = {
+    ["Wind Rider Master"] = {
       ["[CT]Thunder Bluff"] = ".go -1196.75 26.0777 177.033 1",
       ["[CT]Orgrimmar"] = ".go 1676.25 -4313.45 61.7176 1",
       ["[EK]Stranglethorn Vale/Grom'gol Base Camp"] = ".go -12417.5 144.474 3.36881 0",
@@ -1650,7 +1732,7 @@ TeleportLocations = {
       ["[OT]Hellfire Peninsula/Spinebreaker Post"] = ".go -1314.93 2355.39 89.0385 530",
       ["[OT]Zangarmarsh/Cenarion Watchpos"] = ".go 87.9806 5213.79 23.3282 530",
     },
-    ["4 Bat Handler"] = {
+    ["Bat Handler"] = {
       ["[CT]Undercity"] = ".go 1567.12 266.345 -43.0194 0",
       ["[CT]Eversong Woods/Silvermoon"] = ".go 9376.4 -7164.92 9.01938 530",
       ["[EK]Silverpine Forest/The Sepulcher"] = ".go 473.939 1533.95 131.96 0",
@@ -1658,7 +1740,7 @@ TeleportLocations = {
       ["[EK]Eastern Plaguelands/Light's Hope Chapel"] = ".go 2328.48 -5290.72 81.9957 0",
       ["[EK]Ghostlands/Tranquillien"] = ".go 7595.16 -6782.24 86.878 530",
     },
-    ["5 Zeppelin Master"] = {
+    ["Zeppelin Master"] = {
       ["[EK]Tirisfal Glades"] = ".go 2054.57 241.679 99.8521 0",
       ["[KL]Durotar"] = ".go 1331.11 -4649.45 53.6269 1",
     }

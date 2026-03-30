@@ -20,7 +20,7 @@
 
 GMCommands = GMCommands or {}
 
-local ROW_COUNT = 12
+local ROW_COUNT = 14
 local ROW_HEIGHT = 16
 
 local function SetRowSelected(row, selected)
@@ -57,14 +57,27 @@ function GMCommands.TeleScrollUpdate()
   if not ma_ZoneScrollBar then return end
 
   local selectedCont = TeleService:GetSelectedCont()
+  local isCustomMode = (selectedCont == "OT" and MangAdmin.db.char.selectedZone == "Custom")
+
+  for i, cont in ipairs(TeleContinents) do
+    local row = getglobal("ma_ContScrollBarEntry"..i)
+    if row then
+      SetRowSelected(row, not isCustomMode and cont.code == selectedCont)
+    end
+  end
+
   local TeleTable, zoneCount = TeleService:BuildZoneTable(selectedCont)
 
   if MangAdmin.db.char.selectedZone then
     local zoneIsValid = false
-    for _, teleobj in ipairs(TeleTable) do
-      if teleobj.name == MangAdmin.db.char.selectedZone then
-        zoneIsValid = true
-        break
+    if selectedCont == "OT" and MangAdmin.db.char.selectedZone == "Custom" then
+      zoneIsValid = true
+    else
+      for _, teleobj in ipairs(TeleTable) do
+        if teleobj.name == MangAdmin.db.char.selectedZone then
+          zoneIsValid = true
+          break
+        end
       end
     end
     if not zoneIsValid then
@@ -108,16 +121,17 @@ end
 function GMCommands.SubzoneScrollUpdate()
   if not ma_SubzoneScrollBar then return end
 
+  for line = 1, ROW_COUNT do
+    local row = getglobal("ma_SubzoneScrollBarEntry"..line)
+    if row then row:Hide() end
+  end
+
   local selectedCont = TeleService:GetSelectedCont()
   local shownZone = MangAdmin.db.char.selectedZone
 
   if not shownZone or shownZone == "" then
     local lbl = TAConfig:GetColorCode("labeltext")
     ma_telesubzonetext:SetText(lbl.."Area|r")
-    for line = 1, ROW_COUNT do
-      local row = getglobal("ma_SubzoneScrollBarEntry"..line)
-      if row then row:Hide() end
-    end
     return
   end
 
@@ -141,7 +155,15 @@ function GMCommands.SubzoneScrollUpdate()
     if lineplusoffset <= subzoneCount then
       local teleobj = TeleTable[lineplusoffset]
       row:SetText(teleobj.name)
-      row:SetScript("OnClick", function() MangAdmin:ChatMsg(teleobj.command) end)
+      local isCustom = selectedCont == "OT" and shownZone == "Custom"
+      row:SetScript("OnClick", function(self, button)
+        if button == "RightButton" and isCustom and CustomTeleService then
+          CustomTeleService._pendingDelete = teleobj.name
+          StaticPopup_Show("GMADMIN_DELETE_CUSTOM_TELE", teleobj.name)
+        else
+          MangAdmin:ChatMsg(teleobj.command)
+        end
+      end)
       row:Enable()
       row:Show()
     else
