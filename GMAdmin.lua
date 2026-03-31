@@ -509,44 +509,68 @@ end
 -- Only ticket body continuation (multi-line stateful) remains here.
 -------------------------------------------------------------------------------------------------------------
 function MangAdmin:AddMessage(frame, text, r, g, b, id)
-  if ChatBridge and ChatBridge.Route then
-    local handled, suppress = ChatBridge:Route(frame, text, r, g, b, id)
-    if handled then
-      if not suppress then
-        text = MangLinkifier_Decompose(text)
-        self.hooks[frame].AddMessage(frame, text, r, g, b, id)
+  local isPrimaryFrame = (frame == DEFAULT_CHAT_FRAME)
+    or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
+
+  if isPrimaryFrame and TicketService and TicketService.pendingTicketRead then
+    local clean = text or ""
+    clean = string.gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
+    clean = string.gsub(clean, "|r", "")
+    clean = string.gsub(clean, "|H[^|]*|h", "")
+    clean = string.gsub(clean, "|h", "")
+    clean = string.gsub(clean, "\n", " ")
+    local msg = string.match(clean, "Ticket Message%s*:(.*)")
+    if msg then
+      TicketService.pendingTicketRead = false
+      msg = string.gsub(msg, "%[", "")
+      msg = string.gsub(msg, "%]", "")
+      msg = strtrim(msg)
+
+      local rawStripped = string.gsub(text or "", "|c%x%x%x%x%x%x%x%x", "")
+      rawStripped = string.gsub(rawStripped, "|r", "")
+      local isComplete = string.match(rawStripped, "%]%s*$")
+
+      TicketService.ticketDetailBuffer = msg
+      TicketService.ticketDetailContinuation = not isComplete
+
+      if ma_ticketdetail then
+        ma_ticketdetail:SetText("|cffffffff" .. msg)
       end
       return
     end
   end
 
-  local isPrimary = (frame == DEFAULT_CHAT_FRAME)
-    or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
+  if isPrimaryFrame and TicketService and TicketService.ticketDetailContinuation then
+    local clean = text or ""
+    clean = string.gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
+    clean = string.gsub(clean, "|r", "")
+    clean = string.gsub(clean, "|H[^|]*|h", "")
+    clean = string.gsub(clean, "|h", "")
+    clean = string.gsub(clean, "\n", " ")
+    clean = string.gsub(clean, "%[", "")
+    clean = string.gsub(clean, "%]", "")
+    clean = strtrim(clean)
 
-  if isPrimary and self.db.account.buffer.ticketread == true then
-    local caught = false
-    for msg in string.gmatch(text, "(.*)]|r") do
-      local object = self.db.account.buffer.ticketsfull and self.db.account.buffer.ticketsfull[1]
-      if object then
-        local t_msg = object["tMsg"].." |cffffffff"..msg
-        table.remove(self.db.account.buffer.ticketsfull, 1)
-        table.insert(self.db.account.buffer.ticketsfull, {tMsg = t_msg})
-        self.db.account.buffer.ticketread = false
-        ma_ticketdetail:SetText("|cffffffff"..t_msg)
-        caught = true
+    if clean ~= "" then
+      TicketService.ticketDetailBuffer = (TicketService.ticketDetailBuffer or "") .. " " .. clean
+      if ma_ticketdetail then
+        ma_ticketdetail:SetText("|cffffffff" .. TicketService.ticketDetailBuffer)
       end
     end
-    for msg in string.gmatch(text, "(.*)") do
-      local object = self.db.account.buffer.ticketsfull and self.db.account.buffer.ticketsfull[1]
-      if object then
-        local t_msg = object["tMsg"].." |cffffffff"..msg
-        table.remove(self.db.account.buffer.ticketsfull, 1)
-        table.insert(self.db.account.buffer.ticketsfull, {tMsg = t_msg})
-        caught = true
-      end
+
+    local rawStripped = string.gsub(text or "", "|c%x%x%x%x%x%x%x%x", "")
+    rawStripped = string.gsub(rawStripped, "|r", "")
+    if string.match(rawStripped, "%]%s*$") then
+      TicketService.ticketDetailContinuation = false
     end
-    if caught then
-      if self.db.account.style.showchat then
+
+    return
+  end
+
+  if ChatBridge and ChatBridge.Route then
+    local handled, suppress = ChatBridge:Route(frame, text, r, g, b, id)
+    if handled then
+      if not suppress then
         text = MangLinkifier_Decompose(text)
         self.hooks[frame].AddMessage(frame, text, r, g, b, id)
       end
@@ -637,7 +661,6 @@ function MangAdmin:InitButtons()
     MangAdmin:SetSearchType("event")
     if ServerService then ServerService:RequestActiveEvents() end
   end)
-  self:PrepareScript(ma_sendmailbutton,    Locale["ma_Mail"],             function() MangAdmin:TogglePopup("mail", {}) end)
   self:PrepareScript(ma_srch_searchbtn,    nil, function() MangAdmin:SearchStart("item", ma_srch_editbox:GetText()) end)
   self:PrepareScript(ma_srch_resetbtn,     nil, function() MangAdmin:SearchReset() end)
   self:PrepareScript(ma_closebutton,       nil, function() MangAdmin:CloseButton("bg") end)
@@ -764,19 +787,6 @@ function MangAdminLogOnUpdate(elapsedTime)
   end
 end
 
-function MangAdmin:InlineScrollUpdate_temp()
-  ma_ticketscrollframe:Hide()
-  MangAdmin:ChatMsg(".ticket list")
-  local ticketCount = 0
-  table.foreachi(MangAdmin.db.account.buffer.tickets, function() ticketCount = ticketCount + 1 end)
-  if ticketCount > 0 then
-    MangAdmin:ChatMsg("TickCount"..ticketCount)
-    ma_ticketscrollframe1:SetText("Loading")
-    ma_ticketscrollframe:Show()
-    FauxScrollFrame_Update(ma_ticketscrollframe, ticketCount, 12, 16)
-  end
-end
-
 -------------------------------------------------------------------------------------------------------------
 -- Close button handler
 -------------------------------------------------------------------------------------------------------------
@@ -785,7 +795,6 @@ function MangAdmin:CloseButton(name)
     MangAdmin:SearchReset()
     FrameLib:HandleGroup("bg", function(frame) frame:Hide() end)
   elseif name == "popup" then
-    MangAdmin:SearchReset()
     FrameLib:HandleGroup("popup", function(frame) frame:Hide() end)
   elseif name == "popup2" then
     FrameLib:HandleGroup("popup2", function(frame) frame:Hide() end)

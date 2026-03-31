@@ -7,6 +7,8 @@
 
 TicketService = TicketService or {}
 
+local ROW_COUNT = 12
+
 function TicketService:EnsureState()
   if not MangAdmin or not MangAdmin.db then return end
   if not MangAdmin.db.char then MangAdmin.db.char = {} end
@@ -27,6 +29,8 @@ function TicketService:CleanField(value)
   if not value then return "" end
   value = string.gsub(value, "|c%x%x%x%x%x%x%x%x", "")
   value = string.gsub(value, "|r", "")
+  value = string.gsub(value, "%[", "")
+  value = string.gsub(value, "%]", "")
   value = strtrim(value)
   return value
 end
@@ -57,15 +61,18 @@ end
 
 function TicketService:SetActionButtonsEnabled(enabled)
   local action = enabled and "Enable" or "Disable"
-  if ma_deleteticketbutton and ma_deleteticketbutton[action] then ma_deleteticketbutton[action](ma_deleteticketbutton) end
-  if ma_answerticketbutton and ma_answerticketbutton[action] then ma_answerticketbutton[action](ma_answerticketbutton) end
-  if ma_getcharticketbutton and ma_getcharticketbutton[action] then ma_getcharticketbutton[action](ma_getcharticketbutton) end
-  if ma_gocharticketbutton and ma_gocharticketbutton[action] then ma_gocharticketbutton[action](ma_gocharticketbutton) end
-  if ma_whisperticketbutton and ma_whisperticketbutton[action] then ma_whisperticketbutton[action](ma_whisperticketbutton) end
+  local buttons = {
+    ma_goticketbutton, ma_whisperticketbutton, ma_getcharticketbutton,
+    ma_gocharticketbutton, ma_recallticketbutton, ma_respondticketbutton,
+    ma_commentticketbutton, ma_resolveticketbutton, ma_closeticketbutton,
+  }
+  for _, btn in ipairs(buttons) do
+    if btn then btn[action](btn) end
+  end
 end
 
 function TicketService:HideTicketRows()
-  for i = 1, 12 do
+  for i = 1, ROW_COUNT do
     local row = getglobal("ma_ticketscrollframe"..i)
     if row then row:Hide() end
   end
@@ -77,7 +84,9 @@ function TicketService:BeginTicketDetail(msg)
   MangAdmin.db.account.buffer.ticketsfull = {}
   table.insert(MangAdmin.db.account.buffer.ticketsfull, {tMsg = " "})
   if ma_ticketdetail then
-    ma_ticketdetail:SetText("|cffffffff"..(msg or ""))
+    msg = string.gsub(msg or "", "%[", "")
+    msg = string.gsub(msg, "%]", "")
+    ma_ticketdetail:SetText("|cffffffff"..msg)
   end
 end
 
@@ -90,24 +99,6 @@ function TicketService:RegisterChatBridge()
 
   ChatBridge:Register("ticket_list_row", {
     patterns = {
-      ".+Ticket.-:(.*)Created by.-:|cff00ccff (.*)|r.+Created.-:(.*)Last change.-:(.*)",
-    },
-    handler = function(text, frame, idraw, charraw, createraw, updateraw)
-      local tid = self:AddTicketEntry(idraw, charraw, createraw, updateraw)
-      MangAdmin.db.char.requests.ticketbody = tid
-      MangAdmin.db.char.msgDeltaTime = time()
-      InlineScrollUpdate()
-      return true, true
-    end,
-    priority = 10,
-    precondition = function()
-      return MangAdmin and MangAdmin.db and MangAdmin.db.char
-        and MangAdmin.db.char.requests and MangAdmin.db.char.requests.ticket
-    end,
-  })
-
-  ChatBridge:Register("ticket_list_row_fallback", {
-    patterns = {
       ".*[Tt]icket.-:%s*(.-)%s*[Cc]reated by.-:%s*(.-)%s*[Cc]reated.-:%s*(.-)%s*[Ll]ast change.-:%s*(.-)%s*$",
     },
     handler = function(text, frame, idraw, charraw, createraw, updateraw)
@@ -117,20 +108,11 @@ function TicketService:RegisterChatBridge()
       InlineScrollUpdate()
       return true, true
     end,
-    priority = 11,
+    priority = 10,
     precondition = function()
       return MangAdmin and MangAdmin.db and MangAdmin.db.char
         and MangAdmin.db.char.requests and MangAdmin.db.char.requests.ticket
     end,
-  })
-
-  ChatBridge:Register("ticket_message_detail", {
-    patterns = { "Ticket Message.-:.-(.*)"},
-    handler = function(text, frame, msg)
-      self:BeginTicketDetail(msg)
-      return true, true
-    end,
-    priority = 10,
   })
 
   ChatBridge:Register("ticket_showing_list", {
@@ -150,6 +132,32 @@ function TicketService:RegisterChatBridge()
       return true, false
     end,
     priority = 10,
+  })
+
+  ChatBridge:Register("ticket_cmd_suppress", {
+    patterns = { ".*" },
+    handler = function(text, frame)
+      if self.pendingResponseSuppression and self.pendingResponseSuppression > 0 then
+        local clean = string.gsub(text or "", "|c%x%x%x%x%x%x%x%x", "")
+        clean = string.gsub(clean, "|r", "")
+        if string.find(clean, "Ticket Message") or string.find(clean, "Created by") then
+          self.pendingResponseSuppression = 0
+          return false, false
+        end
+        local elapsed = GetTime() - (self.suppressTimestamp or 0)
+        if elapsed > 3 then
+          self.pendingResponseSuppression = 0
+          return false, false
+        end
+        self.pendingResponseSuppression = self.pendingResponseSuppression - 1
+        return true, true
+      end
+      return false, false
+    end,
+    priority = 2,
+    precondition = function()
+      return self.pendingResponseSuppression and self.pendingResponseSuppression > 0
+    end,
   })
 end
 

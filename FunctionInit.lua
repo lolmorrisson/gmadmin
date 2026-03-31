@@ -314,16 +314,16 @@ function InitControls()
   --[[ Tickets Tab ]]
   BindButtons({
     { ma_tabbutton_ticket,      Locale["tt_TicketButton"],        function() ShowTicketTab() end },
-    { ma_resetticketsbutton,    "Not working? Click this, then click REFRESH!", function() ResetTickets() end },
-    { ma_showticketsbutton,     nil,                              function() RefreshTickets() end },
-    { ma_showonlineticketsbutton, nil,                            function() RefreshOnlineTickets() end },
-    { ma_deleteticketbutton,    nil,                              function() Ticket("delete") end },
-    { ma_answerticketbutton,    nil,                              function() Ticket("answer") end },
-    { ma_getcharticketbutton,   nil,                              function() Ticket("getchar") end },
-    { ma_gocharticketbutton,    nil,                              function() Ticket("gochar") end },
-    { ma_whisperticketbutton,   nil,                              function() Ticket("whisper") end },
-    { ma_goticketbutton,        nil,                              function() Ticket("goticket") end },
-    { ma_showbutton,            nil,                              function() ShowTickets() end },
+    { ma_onlineonlycheck,       "Toggle between all tickets and online-only", function() LoadTickets() end },
+    { ma_goticketbutton,        "Teleport to the ticket's location",                          function() Ticket("goticket") end },
+    { ma_gocharticketbutton,    "Teleport to the player who created the ticket",              function() Ticket("gochar") end },
+    { ma_getcharticketbutton,   "Summon the player to your location",                         function() Ticket("getchar") end },
+    { ma_whisperticketbutton,   "Send a whisper to the player",                               function() Ticket("whisper") end },
+    { ma_recallticketbutton,    "Return to your previous location, or send a summoned player back to theirs", function() Ticket("recall") end },
+    { ma_respondticketbutton,   "Add a visible response the player will see",                 function() Ticket("respond") end },
+    { ma_commentticketbutton,   "Add an internal GM-only comment to the ticket",              function() Ticket("comment") end },
+    { ma_resolveticketbutton,   "Mark the ticket as complete and notify the player",          function() Ticket("resolve") end },
+    { ma_closeticketbutton,     "Silently close the ticket without notifying the player",     function() Ticket("close") end },
   })
 
   --[[ Misc Tab ]]

@@ -55,7 +55,6 @@ function MangAdmin:CreateLookupButtons()
     { name = "ma_objectbutton",     text = Locale["ma_ObjectButton"],     offY = -176 },
     { name = "ma_telesearchbutton", text = Locale["ma_TeleSearchButton"], offY = -200 },
     { name = "ma_eventbutton",      text = Locale["ma_EventButton"],      offY = -224 },
-    { name = "ma_sendmailbutton",   text = Locale["ma_Mail"],             offY = -248 },
   }
 
   for _, btn in ipairs(typeButtons) do

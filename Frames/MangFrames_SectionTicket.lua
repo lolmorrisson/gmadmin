@@ -18,9 +18,8 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
--- Initializing dynamic frames with LUA and FrameLib
--- This script must be listed in the .toc after "MangFrames_SectionChar.lua"
--- Also some variables are globally taken from MangAdmin.lua
+local ROW_COUNT  = 12
+local ROW_HEIGHT = 20
 
 function MangAdmin:CreateTicketSection()
   local transparency = {
@@ -29,266 +28,91 @@ function MangAdmin:CreateTicketSection()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
+  local lblColor = TAConfig:GetColorCode("labeltext")
+
+  local function BuildRows(parentName, entryPrefix, entryWidth, rows)
+    for i = 1, rows do
+      local entryName = entryPrefix .. i
+      local sp
+      if i == 1 then
+        sp = { pos = "TOPLEFT", relTo = parentName, relPos = "TOPLEFT", offX = 2, offY = -2 }
+      else
+        sp = { pos = "TOPLEFT", relTo = entryPrefix .. (i - 1), relPos = "BOTTOMLEFT", offY = -2 }
+      end
+      FrameLib:BuildButton({
+        name = entryName,
+        group = "ticket",
+        parent = ma_midframe,
+        setpoint = sp,
+        texture = {
+          name = entryName .. "_texture",
+          color = {color.btn.r, color.btn.g, color.btn.b, 0.35}
+        },
+        text = "",
+        size = { width = entryWidth, height = ROW_HEIGHT },
+        script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+      })
+    end
+  end
+
+  ---------------------------------------------------------------------------
+  -- Top controls: Online Only checkbox
+  ---------------------------------------------------------------------------
+  local btnH  = 20
+  local topY  = -5
 
   FrameLib:BuildButton({
-    name = "ma_resetticketsbutton",
+    type = "CheckButton",
+    name = "ma_onlineonlycheck",
     group = "ticket",
     parent = ma_midframe,
-    texture = {
-        name = "ma_loadticketsbutton_texture",
-        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-        width = 60,
-        height = 15
-    },
-    setpoint = {
-        pos = "TOPLEFT",
-        offX = 10,
-        offY = -5
-    },
-    text = "1.RESET"
-})   
-  
-  FrameLib:BuildButton({
-    name = "ma_showticketsbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-        name = "ma_loadticketsbutton_texture",
-        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-        width = 100,
-        height = 15
-    },
-    setpoint = {
-        pos = "TOPLEFT",
-        offX = 80,
-        offY = 0
-    },
-    text = "2.Load All or"
-})
-
-  FrameLib:BuildButton({
-    name = "ma_showonlineticketsbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-        name = "ma_loadticketsbutton_texture",
-        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-        width = 100,
-        height = 15
-    },
-    setpoint = {
-        pos = "TOPLEFT",
-        offX = 80,
-        offY = -15
-    },
-    text = "2.Load Online"
-})
-
-  FrameLib:BuildButton({
-    name = "ma_showbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-        name = "ma_showbutton_texture",
-        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-        width = 60,
-        height = 15
-    },
-    setpoint = {
-        pos = "TOPLEFT",
-        offX = 200,
-        offY = -5
-    },
-    text = "3.SHOW"
-})   
-
-  FrameLib:BuildButton({
-    name = "ma_goticketbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_goticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 240,
-      offY = -226
-    },
-    text = "Go Ticket" 
+    setpoint = { pos = "TOPLEFT", offX = 10, offY = topY + 2 },
+    text = "Online Only",
+    inherits = "OptionsCheckButtonTemplate",
   })
 
-  FrameLib:BuildButton({
-    name = "ma_whisperticketbutton",
+  ---------------------------------------------------------------------------
+  -- Left panel: Ticket list (scrollable)
+  ---------------------------------------------------------------------------
+  local listX = 10
+  local listW = 280
+
+  FrameLib:BuildFrame({
+    type = "Frame",
+    name = "ma_ticketlistbg",
     group = "ticket",
     parent = ma_midframe,
-    texture = {
-      name = "ma_whisperticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 325,
-      offY = -226
-    },
-    text = "Whisper" --Locale["ma_WhisperButton"]
+    texture = { color = {0, 0, 0, 0.7} },
+    size = { width = listW, height = 270 },
+    setpoint = { pos = "TOPLEFT", offX = listX, offY = -34 },
   })
-  
-  FrameLib:BuildButton({
-    name = "ma_getcharticketbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_getcharticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 410,
-      offY = -226
-    },
-    text = Locale["ma_GetCharTicketButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_gocharticketbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gocharticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 495,
-      offY = -226
-    },
-    text = Locale["ma_GoCharTicketButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_answerticketbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_answerticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 580,
-      offY = -226
-    },
-    text = Locale["ma_AnswerButton"]
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_deleteticketbutton",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_deleteticketbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 665,
-      offY = -226
-    },
-    text = Locale["ma_DeleteButton"]
-  })
-  
+
   FrameLib:BuildFrame({
     type = "ScrollFrame",
     name = "ma_ticketscrollframe",
     group = "ticket",
     parent = ma_midframe,
-    texture = {
-      color = {0,0,0,0.7}
-    },
-    size = {
-      width = 450,
-      height = 200
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 270,
-      offY = -10
-    },
-    --[[setpoint2 = {
-      pos = "BOTTOMRIGHT",
-      offX = -30,
-      offY = 34
-    },]]
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = listW + 20, height = 260 },
+    setpoint = { pos = "TOPLEFT", offX = listX, offY = -38 },
     inherits = "FauxScrollFrameTemplate"
---    inherits = "UIPanelScrollFrameTemplate"
   })
-  
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_ticketdetail",
-    group = "ticket",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 260,
-      height = 165
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 2,
-      offY = -55
-    },
-    maxletters = 100000,
-    multiline = true,
-    textcolor = {1, 1, 1, 1.0}
-  })
-  
+
+  BuildRows("ma_ticketlistbg", "ma_ticketscrollframe", listW - 4, ROW_COUNT)
+
+  ---------------------------------------------------------------------------
+  -- Right panel: Ticket detail
+  ---------------------------------------------------------------------------
+  local detailX = listX + listW + 10
+  local detailW = 480
+  local headerY = topY - 3
+
   FrameLib:BuildFontString({
     name = "ma_ticketidlabel",
     group = "ticket",
     parent = ma_midframe,
-    text = "ID:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 10,
-      offY = -30
-    }
+    text = lblColor.."ID:|r",
+    setpoint = { pos = "TOPLEFT", offX = detailX, offY = headerY }
   })
 
   FrameLib:BuildFontString({
@@ -296,23 +120,15 @@ function MangAdmin:CreateTicketSection()
     group = "ticket",
     parent = ma_midframe,
     text = "",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 30,
-      offY = -30
-    }
+    setpoint = { pos = "TOPLEFT", offX = detailX + 22, offY = headerY }
   })
- 
+
   FrameLib:BuildFontString({
     name = "ma_ticketwholabel",
     group = "ticket",
     parent = ma_midframe,
-    text = "Who:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 80,
-      offY = -30
-    }
+    text = lblColor.."Who:|r",
+    setpoint = { pos = "TOPLEFT", offX = detailX + 70, offY = headerY }
   })
 
   FrameLib:BuildFontString({
@@ -320,276 +136,202 @@ function MangAdmin:CreateTicketSection()
     group = "ticket",
     parent = ma_midframe,
     text = "",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 120,
-      offY = -30
-    }
+    setpoint = { pos = "TOPLEFT", offX = detailX + 105, offY = headerY }
   })
- 
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe1",
-    JustifyH = "LEFT",
+
+  FrameLib:BuildFontString({
+    name = "ma_ticketwhenlabel",
     group = "ticket",
     parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe",
-      relPos = "TOPLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    text = lblColor.."When:|r",
+    setpoint = { pos = "TOPLEFT", offX = detailX + 310, offY = headerY }
   })
-  
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe2",
+
+  FrameLib:BuildFontString({
+    name = "ma_ticketwhen",
     group = "ticket",
     parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe1",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
     text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    setpoint = { pos = "TOPLEFT", offX = detailX + 355, offY = headerY }
   })
-  
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe3",
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_ticketdetail",
     group = "ticket",
     parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe2",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
     texture = {
-      name = "ma_ticketeditbox_texture",
+      name = "ma_ticketdetail_texture",
+      color = {0, 0, 0, 0}
+    },
+    size = { width = detailW, height = 238 },
+    setpoint = { pos = "TOPLEFT", offX = detailX, offY = -40 },
+    maxletters = 100000,
+    multiline = true,
+    textcolor = {1, 1, 1, 1.0}
+  })
+
+  ---------------------------------------------------------------------------
+  -- Bottom action buttons (full width, single row)
+  ---------------------------------------------------------------------------
+  local actionY = -322
+  local allBtns = {
+    { name = "ma_goticketbutton",       text = "Go Ticket" },
+    { name = "ma_gocharticketbutton",   text = "Go Player" },
+    { name = "ma_getcharticketbutton",  text = "Summon" },
+    { name = "ma_recallticketbutton",   text = "Recall" },
+    { name = "ma_whisperticketbutton",  text = "Whisper" },
+    { name = "ma_respondticketbutton",  text = "Respond" },
+    { name = "ma_commentticketbutton",  text = "Comment" },
+    { name = "ma_resolveticketbutton",  text = "Resolve" },
+    { name = "ma_closeticketbutton",    text = "Close" },
+  }
+
+  local totalWidth = detailX + detailW - listX
+  local btnCount = #allBtns
+  local btnGap = 4
+  local btnW = math.floor((totalWidth - (btnCount - 1) * btnGap) / btnCount)
+  local btnX = listX
+  for _, btn in ipairs(allBtns) do
+    FrameLib:BuildButton({
+      name = btn.name,
+      group = "ticket",
+      parent = ma_midframe,
+      texture = {
+        name = btn.name .. "_texture",
+        color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      },
+      size = { width = btnW, height = btnH },
+      setpoint = { pos = "TOPLEFT", offX = btnX, offY = actionY },
+      text = btn.text,
+    })
+    btnX = btnX + btnW + btnGap
+  end
+
+  ---------------------------------------------------------------------------
+  -- Right panel: Inline compose (hidden by default, shared by mail/respond/comment)
+  ---------------------------------------------------------------------------
+  local composeY = headerY - 5
+
+  FrameLib:BuildFontString({
+    name = "ma_compose_header",
+    group = "ticket",
+    parent = ma_midframe,
+    text = "",
+    setpoint = { pos = "TOPLEFT", offX = detailX, offY = composeY }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_mail_tolabel",
+    group = "ticket",
+    parent = ma_midframe,
+    text = lblColor.."To:|r",
+    setpoint = { pos = "TOPLEFT", offX = detailX, offY = composeY }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_mail_to",
+    group = "ticket",
+    parent = ma_midframe,
+    size = { width = 160, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = detailX + 28, offY = composeY + 3 },
+    inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_mail_sublabel",
+    group = "ticket",
+    parent = ma_midframe,
+    text = lblColor.."Subject:|r",
+    setpoint = { pos = "TOPLEFT", offX = detailX + 196, offY = composeY }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_mail_subject",
+    group = "ticket",
+    parent = ma_midframe,
+    size = { width = 230, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = detailX + 250, offY = composeY + 3 },
+    inherits = "InputBoxTemplate"
+  })
+
+  local bodyH = 256
+
+  FrameLib:BuildFrame({
+    type = "Frame",
+    name = "ma_mail_bodybg",
+    group = "ticket",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0.5} },
+    size = { width = detailW, height = bodyH },
+    setpoint = { pos = "TOPLEFT", offX = detailX, offY = -40 },
+  })
+
+  FrameLib:BuildFrame({
+    type = "ScrollFrame",
+    name = "ma_mail_bodyscroll",
+    group = "ticket",
+    parent = ma_mail_bodybg,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = detailW - 4, height = bodyH - 4 },
+    setpoint = { pos = "TOPLEFT", offX = 2, offY = -2 },
+    inherits = "UIPanelScrollFrameTemplate"
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_mail_body",
+    group = "ticket",
+    parent = ma_mail_bodyscroll,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = detailW - 30 },
+    setpoint = { pos = "TOPLEFT", offX = 0, offY = 0 },
+    maxletters = 100000,
+    multiline = true,
+    textcolor = {1, 1, 1, 1.0}
+  })
+
+  ma_mail_bodyscroll:SetScrollChild(ma_mail_body)
+
+  local composeRightEdge = detailX + detailW - 4
+
+  FrameLib:BuildButton({
+    name = "ma_mail_cancelbtn",
+    group = "ticket",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_mail_cancelbtn_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    size = { width = 76, height = btnH },
+    setpoint = { pos = "TOPLEFT", offX = composeRightEdge - 156, offY = actionY },
+    text = "Cancel",
   })
 
   FrameLib:BuildButton({
-    name = "ma_ticketscrollframe4",
+    name = "ma_mail_sendbtn",
     group = "ticket",
     parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe3",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
     texture = {
-      name = "ma_ticketeditbox_texture",
+      name = "ma_mail_sendbtn_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
+    size = { width = 76, height = btnH },
+    setpoint = { pos = "TOPLEFT", offX = composeRightEdge - 76, offY = actionY },
+    text = "Send",
   })
 
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe5",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe4",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
+  ma_mail_body:SetTextColor(1, 1, 1, 1)
 
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe6",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe5",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe7",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe6",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe8",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe7",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe9",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe8",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe10",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe9",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe11",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe10",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_ticketscrollframe12",
-    group = "ticket",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_ticketscrollframe11",
-      relPos = "BOTTOMLEFT",
-      offY = -1
-    },
-    texture = {
-      name = "ma_ticketeditbox_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    text = "",
-    size = {
-      width = 440,
-      height = 16
-    },
-    script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown", "RightButtonDown") end}}
-  })
-
+  -- Hide compose elements by default
+  ma_compose_header:Hide()
+  ma_mail_tolabel:Hide()
+  ma_mail_to:Hide()
+  ma_mail_sublabel:Hide()
+  ma_mail_subject:Hide()
+  ma_mail_bodybg:Hide()
+  ma_mail_sendbtn:Hide()
+  ma_mail_cancelbtn:Hide()
 end

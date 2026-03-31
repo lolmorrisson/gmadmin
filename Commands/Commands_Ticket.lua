@@ -20,203 +20,324 @@
 
 GMCommands = GMCommands or {}
 
-function GMCommands.ShowTicketTab()
-  if TicketService and TicketService.ResetTicketList then
-    TicketService:ResetTicketList()
-    TicketService:SetActionButtonsEnabled(false)
-  else
-    wipe(MangAdmin.db.account.buffer.tickets)
-    ma_deleteticketbutton:Disable()
-    ma_answerticketbutton:Disable()
-    ma_getcharticketbutton:Disable()
-    ma_gocharticketbutton:Disable()
-    ma_whisperticketbutton:Disable()
+local ROW_COUNT = 12
+local selectedTicketId = nil
+local lastTeleportAction = nil
+local lastTeleportPlayer = nil
+
+local rereadTimer = CreateFrame("Frame")
+rereadTimer:Hide()
+rereadTimer.elapsed = 0
+rereadTimer:SetScript("OnUpdate", function(self, dt)
+  self.elapsed = self.elapsed + dt
+  if self.elapsed >= 0.5 then
+    self:Hide()
+    local id = self.ticketId or ""
+    local who = self.ticketWho or ""
+    local when = self.ticketWhen or ""
+    if id ~= "" then
+      GMCommands.ReadTicket(id, who, when)
+    end
   end
-  MangAdmin:InstantGroupToggle("ticket")
-  ResetTickets()
- --  RefreshTickets()
- --  RefreshTickets()
+end)
+
+local function ScheduleTicketReread()
+  rereadTimer.ticketId = ma_ticketid and ma_ticketid:GetText() or ""
+  rereadTimer.ticketWho = ma_ticketwho and ma_ticketwho:GetText() or ""
+  rereadTimer.ticketWhen = ma_ticketwhen and ma_ticketwhen:GetText() or ""
+  rereadTimer.elapsed = 0
+  rereadTimer:Show()
 end
 
-function GMCommands.RefreshOnlineTickets()
-    ma_ticketscrollframe:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate) end)
-    ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
-    if TicketService and TicketService.SetRequestActive then
-      TicketService:SetRequestActive(true)
-    else
-      MangAdmin.db.char.requests.ticket = true
-    end
-    MangAdmin:LogAction("Getting tickets.")
-    MangAdmin:ChatMsg(".ticket onlinelist")
-    if TicketService and TicketService.HideTicketRows then
-      TicketService:HideTicketRows()
-    else
-      for i=1,12 do
-         getglobal("ma_ticketscrollframe"..i):Hide()
-      end
-    end
-    getglobal("ma_showticketsbutton"):Hide()
-    
-end
-
-function GMCommands.RefreshTickets()
-
-    ma_ticketscrollframe:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset-1, 16, InlineScrollUpdate) end)
-    ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
-    if TicketService and TicketService.SetRequestActive then
-      TicketService:SetRequestActive(true)
-    else
-      MangAdmin.db.char.requests.ticket = true
-    end
-    MangAdmin:LogAction("Getting tickets.")
-    MangAdmin:ChatMsg(".ticket list")
-    if TicketService and TicketService.HideTicketRows then
-      TicketService:HideTicketRows()
-    else
-      for i=1,12 do
-         getglobal("ma_ticketscrollframe"..i):Hide()
-      end
-    end
-    getglobal("ma_showonlineticketsbutton"):Hide()
-end
-
-function GMCommands.ResetTickets()
-    if TicketService and TicketService.ResetTicketList then
+StaticPopupDialogs["GMADMIN_CONFIRM_CLOSE_TICKET"] = {
+  text = "This will close the ticket without notifying the player.\n\nAre you sure?",
+  button1 = "Yes",
+  button2 = "No",
+  OnAccept = function()
+    local ticketId = ma_ticketid and ma_ticketid:GetText() or ""
+    if ticketId ~= "" then
+      MangAdmin:ChatMsg(".ticket close " .. ticketId)
+      MangAdmin:LogAction("Closed ticket #" .. ticketId)
       TicketService:ResetTicketList()
-      TicketService:SetRequestActive(true)
-      TicketService:HideTicketRows()
+      ShowTicketTab()
+    end
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
+
+local function EnsureRowTextures(row)
+  if not row._styled then
+    local bgtex = getglobal(row:GetName() .. "_texture")
+    if bgtex then
+      local r, g, b = TAConfig:GetColor("buttons")
+      bgtex:SetTexture(r, g, b, 0.35)
+    end
+    local sel = row:CreateTexture(nil, "ARTWORK")
+    sel:SetAllPoints(row)
+    sel:Hide()
+    row._seltex = sel
+    local hover = row:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetAllPoints(row)
+    hover:SetTexture(1, 1, 1, 0.15)
+    row._hovertex = hover
+    row._styled = true
+  end
+end
+
+local function SetRowSelected(row, selected)
+  EnsureRowTextures(row)
+  if selected then
+    local r, g, b = TAConfig:GetColor("datarows")
+    row._seltex:SetTexture(r, g, b, 0.6)
+    row._seltex:Show()
+  else
+    row._seltex:Hide()
+  end
+end
+
+local detailElements = {
+  "ma_ticketidlabel", "ma_ticketid", "ma_ticketwholabel", "ma_ticketwho",
+  "ma_ticketwhenlabel", "ma_ticketwhen", "ma_ticketdetail",
+  "ma_goticketbutton", "ma_whisperticketbutton", "ma_getcharticketbutton",
+  "ma_gocharticketbutton", "ma_recallticketbutton", "ma_respondticketbutton",
+  "ma_commentticketbutton", "ma_resolveticketbutton", "ma_closeticketbutton",
+}
+
+local composeElements = {
+  "ma_compose_header",
+  "ma_mail_tolabel", "ma_mail_to", "ma_mail_sublabel", "ma_mail_subject",
+  "ma_mail_bodybg", "ma_mail_sendbtn", "ma_mail_cancelbtn",
+}
+
+local mailOnlyElements = {
+  "ma_mail_tolabel", "ma_mail_to", "ma_mail_sublabel", "ma_mail_subject",
+}
+
+local function SetElementsVisible(names, visible)
+  for _, name in ipairs(names) do
+    local f = getglobal(name)
+    if f then
+      if visible then f:Show() else f:Hide() end
+    end
+  end
+end
+
+function GMCommands.ShowCompose(mode)
+  local ticketId = ma_ticketid:GetText() or ""
+  local recipient = ma_ticketwho:GetText() or ""
+
+  SetElementsVisible(detailElements, false)
+  SetElementsVisible(composeElements, true)
+
+  if mode == "mail" then
+    ma_compose_header:Hide()
+    local subject = (ticketId ~= "") and "Ticket("..ticketId..")" or ""
+    ma_mail_to:SetText(recipient)
+    ma_mail_subject:SetText(subject)
+    ma_mail_body:SetText(ma_ticketdetail:GetText() or "")
+  else
+    SetElementsVisible(mailOnlyElements, false)
+    ma_compose_header:Show()
+    if mode == "respond" then
+      ma_compose_header:SetText("Responding to Ticket #" .. ticketId)
     else
-      wipe(MangAdmin.db.account.buffer.tickets)
-      wipe(MangAdmin.db.account.buffer.tickets)
-      wipe(MangAdmin.db.account.buffer.tickets)
-      MangAdmin.db.account.buffer.tickets = {}
-      MangAdmin.db.account.buffer.tickets = {}
-      MangAdmin.db.account.buffer.tickets = {}
-      MangAdmin.db.char.requests.ticket = true
-      for i=1,12 do
-         getglobal("ma_ticketscrollframe"..i):Hide()
+      ma_compose_header:SetText("GM Comment on Ticket #" .. ticketId)
+    end
+    ma_mail_body:SetText("")
+  end
+
+  ma_mail_sendbtn:SetScript("OnClick", function()
+    if mode == "mail" then
+      MangAdmin:SendMail(ma_mail_to:GetText(), ma_mail_subject:GetText(), ma_mail_body:GetText())
+    elseif mode == "respond" then
+      local body = strtrim(ma_mail_body:GetText() or "")
+      if body ~= "" and ticketId ~= "" then
+        local lines = {}
+        for line in body:gmatch("[^\n]+") do
+          local trimmed = strtrim(line)
+          if trimmed ~= "" then
+            table.insert(lines, trimmed)
+          end
+        end
+        if #lines > 0 then
+          TicketService.pendingResponseSuppression = (TicketService.pendingResponseSuppression or 0) + #lines
+          TicketService.suppressTimestamp = GetTime()
+          for _, line in ipairs(lines) do
+            MangAdmin:ChatMsg(".ticket response appendln " .. ticketId .. " " .. line)
+          end
+          MangAdmin:LogAction("Responded to ticket #" .. ticketId .. " (" .. #lines .. " lines)")
+        end
+      end
+    elseif mode == "comment" then
+      local raw = strtrim(ma_mail_body:GetText() or "")
+      local body = strtrim(string.gsub(raw, "\n", " "))
+      if body ~= "" and ticketId ~= "" then
+        TicketService.pendingResponseSuppression = (TicketService.pendingResponseSuppression or 0) + 1
+        TicketService.suppressTimestamp = GetTime()
+        MangAdmin:ChatMsg(".ticket comment " .. ticketId .. " " .. body)
+        MangAdmin:LogAction("Added comment to ticket #" .. ticketId)
       end
     end
-    getglobal("ma_showticketsbutton"):Show()
-    getglobal("ma_showonlineticketsbutton"):Show()
-    
+    HideCompose()
+    if mode == "respond" or mode == "comment" then
+      ScheduleTicketReread()
+    end
+  end)
+
+  ma_mail_cancelbtn:SetScript("OnClick", function()
+    HideCompose()
+  end)
 end
 
-function GMCommands.ShowTickets()
- InlineScrollUpdate()
+function GMCommands.HideCompose()
+  SetElementsVisible(composeElements, false)
+  SetElementsVisible(detailElements, true)
 end
 
+function GMCommands.ShowTicketTab()
+  MangAdmin:InstantGroupToggle("ticket")
+  HideCompose()
+  LoadTickets()
+end
+
+function GMCommands.LoadTickets()
+  HideCompose()
+  TicketService.pendingResponseSuppression = 0
+  TicketService.pendingTicketRead = false
+  TicketService.ticketDetailContinuation = false
+  TicketService.ticketDetailBuffer = ""
+  if MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer then
+    MangAdmin.db.account.buffer.ticketread = false
+  end
+  selectedTicketId = nil
+  ma_ticketid:SetText("")
+  ma_ticketwho:SetText("")
+  ma_ticketwhen:SetText("")
+  ma_ticketdetail:SetText("")
+  TicketService:ResetTicketList()
+  TicketService:HideTicketRows()
+  ma_ticketscrollframe:SetScript("OnVerticalScroll", function(self, offset)
+    FauxScrollFrame_OnVerticalScroll(self, offset - 1, 16, InlineScrollUpdate)
+  end)
+  ma_ticketscrollframe:SetScript("OnShow", function() InlineScrollUpdate() end)
+  rereadTimer:Hide()
+  TicketService:SetRequestActive(true)
+  local onlineOnly = ma_onlineonlycheck and ma_onlineonlycheck:GetChecked()
+  local cmd = onlineOnly and ".ticket onlinelist" or ".ticket list"
+  MangAdmin:LogAction("Getting tickets.")
+  MangAdmin:ChatMsg(cmd)
+end
 
 function GMCommands.Ticket(value)
-  local ticket = MangAdmin.db.account.tickets.selected
-  if value == "delete" then
-    MangAdmin:ChatMsg(".ticket close "..ma_ticketid:GetText())
-    MangAdmin:LogAction("Closed ticket with number: "..ma_ticketid:GetText())
-    wipe(MangAdmin.db.account.buffer.tickets)
-    MangAdmin.db.account.buffer.tickets={}
+  if value == "close" then
+    StaticPopup_Show("GMADMIN_CONFIRM_CLOSE_TICKET")
+  elseif value == "resolve" then
+    MangAdmin:ChatMsg(".ticket complete "..ma_ticketid:GetText())
+    MangAdmin:LogAction("Resolved ticket #"..ma_ticketid:GetText())
+    TicketService:ResetTicketList()
     ShowTicketTab()
-    ResetTickets()
+  elseif value == "respond" then
+    ShowCompose("respond")
+  elseif value == "comment" then
+    ShowCompose("comment")
   elseif value == "gochar" then
-    MangAdmin:ChatMsg(".appear "..ma_ticketwho:GetText())
+    lastTeleportAction = "self"
+    lastTeleportPlayer = ma_ticketwho:GetText()
+    MangAdmin:ChatMsg(".appear "..lastTeleportPlayer)
   elseif value == "getchar" then
-    MangAdmin:ChatMsg(".summon "..ma_ticketwho:GetText())
-  elseif value == "answer" then
-    MangAdmin:TogglePopup("mail", {recipient = ma_ticketwho:GetText(), subject = "Ticket("..ma_ticketid:GetText()..")"})
-    ma_maileditbox:SetText(ma_ticketdetail:GetText())
+    lastTeleportAction = "player"
+    lastTeleportPlayer = ma_ticketwho:GetText()
+    MangAdmin:ChatMsg(".summon "..lastTeleportPlayer)
+  elseif value == "recall" then
+    if lastTeleportAction == "player" and lastTeleportPlayer and lastTeleportPlayer ~= "" then
+      MangAdmin:ChatMsg(".recall "..lastTeleportPlayer)
+      MangAdmin:LogAction("Recalled player "..lastTeleportPlayer)
+    else
+      MangAdmin:ChatMsg(".recall")
+      MangAdmin:LogAction("Recalled self")
+    end
+    lastTeleportAction = nil
   elseif value == "whisper" then
     local editbox = ChatFrame1EditBox or ChatEdit_GetActiveWindow()
     ChatEdit_ActivateChat(editbox)
     if editbox then
       editbox:Insert("/w "..ma_ticketwho:GetText().." ")
     end
-
   elseif value == "goticket" then
+    lastTeleportAction = "self"
+    lastTeleportPlayer = ma_ticketwho:GetText()
     MangAdmin:ChatMsg(".go ticket "..ma_ticketid:GetText())
   end
 end
 
 function GMCommands.InlineScrollUpdate()
-    MangAdmin:LogAction("Showing tickets.")
-    local ticketCount = 0
-    table.foreachi(MangAdmin.db.account.buffer.tickets, function() ticketCount = ticketCount + 1 end)
-    if ticketCount > 0 then
-      ma_ticketscrollframe1:SetText("Loading")
-      local lineplusoffset
-      local line
-      ma_ticketscrollframe:Show()
-      FauxScrollFrame_Update(ma_ticketscrollframe,ticketCount,12,16);
-      for line = 1,12 do
-        lineplusoffset = line + FauxScrollFrame_GetOffset(ma_ticketscrollframe)
-        if lineplusoffset <= ticketCount then
-          local object = MangAdmin.db.account.buffer.tickets[lineplusoffset]
-          if object then
-            getglobal("ma_ticketscrollframe"..line):SetText("Id: |cffffffff"..object["tNumber"].."|r Who: |cffffffff"..object["tChar"].."|r When: |cffffffff"..object["tLCreate"].."|r")
-            MangAdmin.db.account.tickets.selected = object
-            ma_deleteticketbutton:Enable()
-            ma_answerticketbutton:Enable()
-            ma_getcharticketbutton:Enable()
-            ma_gocharticketbutton:Enable()
-            ma_whisperticketbutton:Enable()
-            getglobal("ma_ticketscrollframe"..line):SetScript("OnEnter", function() --[[Do nothing]] end)
-            getglobal("ma_ticketscrollframe"..line):SetScript("OnLeave", function() --[[Do nothing]] end)
-            getglobal("ma_ticketscrollframe"..line):SetScript("OnClick", function() ReadTicket(object["tNumber"], object["tChar"]) end)
-            getglobal("ma_ticketscrollframe"..line):Enable()
-            getglobal("ma_ticketscrollframe"..line):Show()
-          end
-        else
-          getglobal("ma_ticketscrollframe"..line):Hide()
-        end
+  MangAdmin:LogAction("Showing tickets.")
+  local ticketCount = #MangAdmin.db.account.buffer.tickets
+
+  for line = 1, ROW_COUNT do
+    local row = getglobal("ma_ticketscrollframe"..line)
+    if not row then break end
+    SetRowSelected(row, false)
+    row:Hide()
+  end
+
+  if ticketCount == 0 then return end
+
+  ma_ticketscrollframe:Show()
+  FauxScrollFrame_Update(ma_ticketscrollframe, ticketCount, ROW_COUNT, 22)
+
+  for line = 1, ROW_COUNT do
+    local row = getglobal("ma_ticketscrollframe"..line)
+    if not row then break end
+    local lineplusoffset = line + FauxScrollFrame_GetOffset(ma_ticketscrollframe)
+    if lineplusoffset <= ticketCount then
+      local object = MangAdmin.db.account.buffer.tickets[lineplusoffset]
+      if object then
+        EnsureRowTextures(row)
+        row:SetText(
+          "#|cffffffff"..object["tNumber"].."|r |cffffffff"..object["tChar"].."|r |cff888888"..object["tLCreate"].."|r"
+        )
+        SetRowSelected(row, selectedTicketId == object["tNumber"])
+        row:SetScript("OnClick", function()
+          ReadTicket(object["tNumber"], object["tChar"], object["tLCreate"])
+        end)
+        row:Enable()
+        row:Show()
       end
     else
-      --MangAdmin:NoResults("ticket")
+      SetRowSelected(row, false)
+      row:Hide()
     end
---  else
---  end
---MangAdmin.db.account.buffer.tickets = {}
---MangAdmin.db.char.requests.ticket = false
+  end
 end
 
-function GMCommands.ReadTicket(tNumber, tChar)
-     if TicketService and TicketService.SetRequestActive then
-       TicketService:SetRequestActive(false)
-       TicketService:SetActionButtonsEnabled(true)
-     else
-       MangAdmin.db.char.requests.ticket = false
-       ma_deleteticketbutton:Enable()
-       ma_answerticketbutton:Enable()
-       ma_getcharticketbutton:Enable()
-       ma_gocharticketbutton:Enable()
-       ma_whisperticketbutton:Enable()
-     end
---   MangAdmin:ChatMsg(tNumber)
---   tNumber=string.gsub(tNumber, ".", "")
---   MangAdmin:ChatMsg(tNumber)
-    --x = x - 1 
-    tNumber = string.match(tNumber, "%d+")
-    MangAdmin:ChatMsg(".ticket viewid "..tNumber)
-    ma_ticketid:SetText(tNumber)
-    ma_ticketwho:SetText(tChar)
-    --MangAdmin:ChatMsg(".pinfo "..tChar)
-    MangAdmin:LogAction("Displaying ticket number "..tNumber.." from player "..tChar)
-
-    --MangAdmin:ChatMsg("???")
-    --ma_ticketdetail:SetText("Hello")
-    --MangAdmin:ChatMsg(MangAdmin.db.account.buffer.ticketsfull["tMsg"])
-    local ticketdetail = MangAdmin.db.account.buffer.ticketsfull
-    --ma_ticketdetail:SetText(ticketdetail["tMsg"])
-    --    getglobal("ma_ticketdetail"):SetText("Id: |cffffffff"..tNumber.."|r Who: |cffffffff"..tChar.."|r Msg: |cffffffff"..ticketdetail["tMsg"].."|r")
---    ma_ticketdetail:SetText("Id: |cffffffff"..tNumber.."|r Who: |cffffffff"..tChar.."|r Msg: |cffffffff"..ticketdetail["tMsg"].."|r")
---    ma_ticketdetail:SetText(ticketdetail["tMsg"].."|r")
-    --ma_ticketdetail:SetText("Hello")
-
+function GMCommands.ReadTicket(tNumber, tChar, tWhen)
+  TicketService.pendingResponseSuppression = 0
+  TicketService.pendingTicketRead = true
+  TicketService.ticketDetailContinuation = false
+  TicketService.ticketDetailBuffer = ""
+  if MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer then
+    MangAdmin.db.account.buffer.ticketread = false
+  end
+  TicketService:SetRequestActive(false)
+  TicketService:SetActionButtonsEnabled(true)
+  tNumber = string.match(tNumber, "%d+")
+  selectedTicketId = tNumber
+  MangAdmin:ChatMsg(".ticket viewid "..tNumber)
+  ma_ticketid:SetText(tNumber)
+  ma_ticketwho:SetText(tChar)
+  ma_ticketwhen:SetText(tWhen or "")
+  MangAdmin:LogAction("Displaying ticket number "..tNumber.." from player "..tChar)
+  InlineScrollUpdate()
 end
 
 -- Global aliases for backwards compatibility with FunctionInit.lua
 ShowTicketTab = GMCommands.ShowTicketTab
-RefreshOnlineTickets = GMCommands.RefreshOnlineTickets
-RefreshTickets = GMCommands.RefreshTickets
-ResetTickets = GMCommands.ResetTickets
-ShowTickets = GMCommands.ShowTickets
+LoadTickets = GMCommands.LoadTickets
 Ticket = GMCommands.Ticket
 InlineScrollUpdate = GMCommands.InlineScrollUpdate
 ReadTicket = GMCommands.ReadTicket
+ShowCompose = GMCommands.ShowCompose
+HideCompose = GMCommands.HideCompose
