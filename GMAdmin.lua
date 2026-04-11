@@ -371,6 +371,10 @@ function MangAdmin:InstantGroupToggle(group)
   FrameLib:HandleGroup("bg", function(frame) frame:Show() end)
   MangAdmin:ToggleTabButton(group)
   MangAdmin:ToggleContentGroup(group)
+  if group == "tele" then
+    TeleScrollUpdate()
+    SubzoneScrollUpdate()
+  end
   if group == "search" then
     if ma_srch_activeevtbtn then ma_srch_activeevtbtn:Hide() end
     if ma_srch_var1text then ma_srch_var1text:Hide() end
