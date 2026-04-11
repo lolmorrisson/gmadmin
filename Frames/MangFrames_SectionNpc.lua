@@ -77,11 +77,7 @@ function MangAdmin:CreateNpcSection()
     { "ma_npcdelbutton",            -76,  Locale["ma_NPCDel"] },
     { "ma_npcmovebutton",           -100, Locale["ma_NPCMove"] },
     { "ma_npcgobutton",             -124, Locale["ma_NPCGo"] },
-  })
-
-  BuildNpcGroup("Comms", 160, -176, {
-    { "ma_npcsaybutton",            -196, Locale["ma_NPCSay"] },
-    { "ma_npcyellbutton",           -220, Locale["ma_NPCYell"] },
+    { "ma_npccometomebutton",       -148, Locale["ma_NPCComeToMe"] },
   })
 
   BuildNpcGroup("Waypoints", 246, -8, {
@@ -92,6 +88,7 @@ function MangAdmin:CreateNpcSection()
     { "ma_way_showonbutton",        -124, Locale["ma_WayShow1"] },
     { "ma_way_showoffbutton",       -148, Locale["ma_WayShow0"] },
     { "ma_npcunfreeze_addway_showonbutton", -172, Locale["ma_WayShow"] },
+    { "ma_movestackbutton",         -196, Locale["ma_MoveStackButton"] },
   })
 
   BuildNpcGroup("Move Type", 332, -8, {
@@ -99,16 +96,11 @@ function MangAdmin:CreateNpcSection()
     { "ma_npcfreezedelbutton",      -52,  Locale["ma_WayAllDel"] },
     { "ma_npcunfreeze_waybutton",   -76,  Locale["ma_NPCUnFreeze_WayButton"] },
     { "ma_npcunfreeze_randombutton",-100, Locale["ma_NPCUnFreeze_RandomButton"] },
-    { "ma_npccometomebutton",       -148, Locale["ma_NPCComeToMe"] },
-    { "ma_movestackbutton",         -172, Locale["ma_MoveStackButton"] },
   })
 
-  -- Wander distance editbox (paired with Wander button)
-  FrameLib:BuildFrame({
-    type = "EditBox", name = "ma_npcunfreeze_random_distancebutton", group = "npc", parent = ma_midframe,
-    size = { width = 84, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 332, offY = -124 },
-    inherits = "InputBoxTemplate",
+  BuildNpcGroup("Comms", 332, -128, {
+    { "ma_npcsaybutton",            -148, Locale["ma_NPCSay"] },
+    { "ma_npcyellbutton",           -172, Locale["ma_NPCYell"] },
   })
 
   BuildNpcGroup("Modify", 418, -8, {
@@ -123,29 +115,27 @@ function MangAdmin:CreateNpcSection()
   })
 
   -- Unified "Identify" section
-  local idCol = 504
-  local fs = FrameLib:BuildFontString({
+  local idCol = 534
+  FrameLib:BuildFontString({
     name = "ma_npcgrid_identify_header", group = "npc", parent = ma_midframe,
     text = lblColor.."Identify|r",
     setpoint = { pos = "TOPLEFT", offX = idCol, offY = -8 },
-    justifyH = "CENTER",
   })
-  fs:SetWidth(170)
 
   -- Row 1: action buttons
-  BuildBtn("ma_NPC_guidgetbutton", 84, 20, "TOPLEFT", idCol, -28, Locale["ma_getguid"])
-  BuildBtn("ma_npcguidbutton",    84, 20, "TOPLEFT", idCol + 86, -28, Locale["ma_NPCGUIDButton"])
+  BuildBtn("ma_NPC_guidgetbutton", 84, 20, "TOPLEFT", idCol, -30, Locale["ma_getguid"])
+  BuildBtn("ma_npcguidbutton",    84, 20, "TOPLEFT", idCol + 86, -30, Locale["ma_NPCGUIDButton"])
 
   -- Row 2: GUID label + editbox
   FrameLib:BuildFontString({
     name = "ma_npc_guid_label", group = "npc", parent = ma_midframe,
     text = lblColor.."GUID:|r",
-    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -56 },
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -60 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_NPC_guidbutton", group = "npc", parent = ma_midframe,
-    size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -52 },
+    size = { width = 120, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 50, offY = -56 },
     inherits = "InputBoxTemplate",
   })
 
@@ -153,64 +143,80 @@ function MangAdmin:CreateNpcSection()
   FrameLib:BuildFontString({
     name = "ma_npc_entry_label", group = "npc", parent = ma_midframe,
     text = lblColor.."Entry:|r",
-    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -80 },
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -88 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_NPC_idbutton", group = "npc", parent = ma_midframe,
     size = { width = 64, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -76 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 50, offY = -84 },
     inherits = "InputBoxTemplate",
   })
-  BuildBtn("ma_NPC_addbutton",    44, 20, "TOPLEFT", idCol + 108, -76, Locale["ma_NPCAdd"])
-  BuildBtn("ma_npcID_DOWNbutton", 25, 20, "TOPLEFT", idCol + 154, -76, "<<")
-  BuildBtn("ma_npcID_UPbutton",   25, 20, "TOPLEFT", idCol + 181, -76, ">>")
+  BuildBtn("ma_npcID_DOWNbutton", 25, 20, "TOPLEFT", idCol + 118, -84, "<<")
+  BuildBtn("ma_npcID_UPbutton",   25, 20, "TOPLEFT", idCol + 145, -84, ">>")
+  BuildBtn("ma_NPC_addbutton",    44, 20, "TOPLEFT", idCol + 174, -84, Locale["ma_NPCAdd"])
 
   -- Row 4: Model label + editbox + arrows
   FrameLib:BuildFontString({
     name = "ma_npc_model_label", group = "npc", parent = ma_midframe,
     text = lblColor.."Model:|r",
-    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -104 },
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -116 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_npcdisplayid", group = "npc", parent = ma_midframe,
     size = { width = 64, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = idCol + 40, offY = -100 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 50, offY = -112 },
     inherits = "InputBoxTemplate",
   })
-  BuildBtn("ma_npcdisplaydownbutton", 25, 20, "TOPLEFT", idCol + 108, -100, "<<")
-  BuildBtn("ma_npcdisplayupbutton",   25, 20, "TOPLEFT", idCol + 135, -100, ">>")
+  BuildBtn("ma_npcdisplaydownbutton", 25, 20, "TOPLEFT", idCol + 118, -112, "<<")
+  BuildBtn("ma_npcdisplayupbutton",   25, 20, "TOPLEFT", idCol + 145, -112, ">>")
 
   -- Row 5: Distance
-  BuildBtn("ma_npcdistancebutton", 84, 20, "TOPLEFT", idCol, -128, Locale["ma_NPCDistanceButton"])
+  BuildBtn("ma_npcdistancebutton", 84, 20, "TOPLEFT", idCol, -148, Locale["ma_NPCDistanceButton"])
 
-  -- Parameter edit box + clear button
+  -- Parameter edit box + clear button (under the four button columns)
   FrameLib:BuildFontString({
     name = "ma_npcparameterboxtext", group = "npc", parent = ma_midframe,
     text = Locale["ma_parameters"],
-    setpoint = { pos = "TOPLEFT", offX = 265, offY = -248 },
+    setpoint = { pos = "TOPLEFT", offX = 160, offY = -262 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_npccharactertarget", group = "npc", parent = ma_midframe,
-    size = { width = 260, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 352, offY = -246 },
+    size = { width = 200, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 248, offY = -260 },
     inherits = "InputBoxTemplate",
   })
-  BuildBtn("ma_npcclearbutton", 45, 20, "TOPLEFT", 615, -246, Locale["ma_GmClear"])
+  BuildBtn("ma_npcclearbutton", 45, 20, "TOPLEFT", 457, -260, Locale["ma_GmClear"])
 
-  -- Emote dropdowns horizontal row below parameter box
+  -- Emotes section (under Identify, with clear separation)
+  FrameLib:BuildFontString({
+    name = "ma_npc_emotes_header", group = "npc", parent = ma_midframe,
+    text = lblColor.."Emotes|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -210 },
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_npc_emotelabel_social", group = "npc", parent = ma_midframe,
+    text = lblColor.."Social:|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -234 },
+  })
   FrameLib:BuildFrame({
     name = "ma_npcemotedropdown", group = "npc", parent = ma_midframe,
-    size = { width = 80, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 200, offY = -307 },
+    size = { width = 120, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 50, offY = -228 },
     inherits = "UIDropDownMenuTemplate",
   })
-  BuildBtn("ma_npcemotebutton", 50, 20, "TOPLEFT", 335, -311, Locale["ma_PlayEmote1"])
+  BuildBtn("ma_npcemotebutton", 45, 20, "TOPLEFT", idCol + 186, -232, "Play")
 
+  FrameLib:BuildFontString({
+    name = "ma_npc_emotelabel_combat", group = "npc", parent = ma_midframe,
+    text = lblColor.."Combat:|r",
+    setpoint = { pos = "TOPLEFT", offX = idCol, offY = -262 },
+  })
   FrameLib:BuildFrame({
     name = "ma_npcemotedropdown_a", group = "npc", parent = ma_midframe,
-    size = { width = 80, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 395, offY = -307 },
+    size = { width = 120, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = idCol + 50, offY = -256 },
     inherits = "UIDropDownMenuTemplate",
   })
-  BuildBtn("ma_npcemotebutton_a", 50, 20, "TOPLEFT", 530, -311, Locale["ma_PlayEmote2"])
+  BuildBtn("ma_npcemotebutton_a", 45, 20, "TOPLEFT", idCol + 186, -260, "Play")
 end

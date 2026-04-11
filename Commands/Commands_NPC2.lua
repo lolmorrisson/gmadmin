@@ -86,7 +86,7 @@ end
 
 function GMCommands.NPCUnFreeze_Random()
     local player = UnitName("target") or UnitName("player")
-    local rdistancecname = ma_npcunfreeze_random_distancebutton:GetText()
+    local rdistancecname = ma_npccharactertarget:GetText()
     MangAdmin:ChatMsg(".npc set spawndist "..rdistancecname)
     MangAdmin:LogAction("Set NPC spawndist "..rdistancecname..".")
     MangAdmin:ChatMsg(".npc set movetype random NODEL")

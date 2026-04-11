@@ -748,24 +748,34 @@ function MangAdmin:InitDropDowns()
   }, "0 0")
 
   BuildDropDown(ma_npcemotedropdown, {
-    {"None","0"},{"Talk","1"},{"Bow","2"},{"Wave","3"},{"Cheer","4"},
-    {"Exclamation","5"},{"Question","6"},{"Eat","7"},{"Dance","10"},{"Laugh","11"},
-    {"Sleep","12"},{"Rude","14"},{"Roar","15"},{"Kneel","16"},{"Kiss","17"},
-    {"Cry","18"},{"Chicken","19"},{"Beg","20"},{"Applaud","21"},{"Shout","22"},
-    {"Flex","23"},{"Shy","24"},{"Point","25"},{"Stand","26"},{"ReadyUnarmed","27"},
-    {"Work","28"},{"Point","29"},{"None","30"},{"Wound","33"},{"WoundCritical","34"},
-    {"AttackUnarmed","35"},{"Attack1H","36"},{"Attack2H","37"},
+    {"None","0"},
+    {"Applaud","21"},{"At Ease","313"},{"Beg","20"},{"Bow","2"},
+    {"Cheer","4"},{"Chicken","19"},{"Cry","18"},
+    {"Dance","10"},{"Eat","7"},{"Exclamation","5"},
+    {"Flex","23"},{"Golf Clap","253"},
+    {"Kiss","17"},{"Kneel","16"},{"Laugh","11"},
+    {"No","274"},{"Point","25"},{"Question","6"},
+    {"Roar","15"},{"Rude","14"},{"Salute","66"},
+    {"Shout","22"},{"Shy","24"},{"Sleep","12"},
+    {"Stand","26"},{"Talk","1"},{"Train","275"},
+    {"Use Stand","69"},{"Wave","3"},{"Work","28"},{"Yes","273"},
   }, "0")
 
   BuildDropDown(ma_npcemotedropdown_a, {
-    {"None","0"},{"Attack2H","38"},{"ParryUnarmed","39"},{"ParryShield","43"},
-    {"ReadyUnarmed","44"},{"Ready1H","45"},{"ReadyBow","48"},{"SpellCast","51"},
-    {"Battleroar","53"},{"SpecialAttack1H","54"},{"Kick","60"},{"AttackThrow","61"},
-    {"Stun","64"},{"Salute","66"},{"UseStand","69"},{"CheerArmed","71"},
-    {"EatArmed","92"},{"StunArmed","93"},{"Dance","94"},{"SaluteArmed","113"},
-    {"UseArmed","133"},{"LaughArmed","153"},{"WorkArmed","173"},{"ReadyRifle","213"},
-    {"MineArmed","233"},{"ChopArmed","234"},{"GolfClap","253"},{"Yes","273"},
-    {"No","274"},{"Train","275"},{"Ready1H","333"},{"AtEase","313"},{"SpellKneel","353"},
+    {"None","0"},
+    {"Attack 1H","36"},{"Attack 2H","37"},{"Attack 2H (Alt)","38"},
+    {"Attack Throw","61"},{"Attack Unarmed","35"},{"Battleroar","53"},
+    {"Cheer Armed","71"},{"Chop Armed","234"},
+    {"Dance Armed","94"},{"Eat Armed","92"},
+    {"Kick","60"},{"Laugh Armed","153"},{"Mine Armed","233"},
+    {"Parry Shield","43"},{"Parry Unarmed","39"},
+    {"Ready 1H","45"},{"Ready 1H (Alt)","333"},{"Ready Bow","48"},
+    {"Ready Rifle","213"},{"Ready Unarmed","27"},{"Ready Unarmed (Alt)","44"},
+    {"Salute Armed","113"},{"Special Attack 1H","54"},
+    {"Spell Cast","51"},{"Spell Kneel","353"},
+    {"Stun","64"},{"Stun Armed","93"},
+    {"Use Armed","133"},{"Work Armed","173"},
+    {"Wound","33"},{"Wound Critical","34"},
   }, "0")
 
   BuildDropDown(ma_languagedropdown, {
