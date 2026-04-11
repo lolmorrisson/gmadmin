@@ -222,20 +222,33 @@ function MangAdmin:CreateTeleSection()
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     text = "Search DB",
-    size = { width = 90, height = 22 },
+    size = { width = 80, height = 22 },
   })
 
   FrameLib:BuildButton({
     name = "ma_tele_custombtn",
     group = "tele",
     parent = ma_midframe,
-    setpoint = { pos = "TOPLEFT", offX = col1X + 100, offY = bottomY },
+    setpoint = { pos = "TOPLEFT", offX = col1X + 85, offY = bottomY },
     texture = {
       name = "ma_tele_custombtn_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     text = "Custom",
-    size = { width = 90, height = 22 },
+    size = { width = 70, height = 22 },
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_tele_recorderbtn",
+    group = "tele",
+    parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = col1X + 160, offY = bottomY },
+    texture = {
+      name = "ma_tele_recorderbtn_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    text = "Recorder",
+    size = { width = 70, height = 22 },
   })
 
   FrameLib:BuildFontString({
@@ -243,7 +256,7 @@ function MangAdmin:CreateTeleSection()
     group = "tele",
     parent = ma_midframe,
     text = lblColor.."Name:|r",
-    setpoint = { pos = "TOPLEFT", offX = col2X, offY = bottomY - 4 }
+    setpoint = { pos = "TOPLEFT", offX = 265, offY = bottomY - 4 }
   })
 
   FrameLib:BuildFrame({
@@ -251,8 +264,8 @@ function MangAdmin:CreateTeleSection()
     name = "ma_tele_customnamebox",
     group = "tele",
     parent = ma_midframe,
-    size = { width = 280, height = 22 },
-    setpoint = { pos = "TOPLEFT", offX = col2X + 45, offY = bottomY },
+    size = { width = 330, height = 22 },
+    setpoint = { pos = "TOPLEFT", offX = 310, offY = bottomY },
     inherits = "InputBoxTemplate"
   })
 
@@ -260,12 +273,12 @@ function MangAdmin:CreateTeleSection()
     name = "ma_tele_addcustombtn",
     group = "tele",
     parent = ma_midframe,
-    setpoint = { pos = "TOPLEFT", offX = 595, offY = bottomY },
+    setpoint = { pos = "TOPLEFT", offX = 660, offY = bottomY },
     texture = {
       name = "ma_tele_addcustombtn_texture",
       color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
-    text = "Add Current",
-    size = { width = 160, height = 22 },
+    text = "Save Custom",
+    size = { width = 115, height = 22 },
   })
 end

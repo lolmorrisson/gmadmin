@@ -41,6 +41,7 @@ TAConfig.accountDefaults = {
   language = nil,
   localesearchstring = true,
   customTeleports = {},
+  recordedLocations = {},
   favorites = {
     items = {},
     itemsets = {},

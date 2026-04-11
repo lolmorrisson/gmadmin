@@ -309,6 +309,77 @@ function InitControls()
           ma_tele_customnamebox:SetText("")
         end
       end },
+    { ma_tele_recorderbtn, "Open the Location Recorder tool", function()
+        if ma_recorderframe then
+          if ma_recorderframe:IsVisible() then
+            FrameLib:HandleGroup("recorder", function(frame) frame:Hide() end)
+          else
+            FrameLib:HandleGroup("recorder", function(frame) frame:Show() end)
+            ma_recorder_closeexportbtn:Hide()
+            ma_recorder_exportbg:Hide()
+            ma_recorder_exportscroll:Hide()
+            if LocationRecorderService and LocationRecorderService.RefreshList then
+              LocationRecorderService:RefreshList()
+            end
+          end
+        end
+      end },
+  })
+
+  --[[ Recorder Popup ]]
+  BindButtons({
+    { ma_recorder_closebtn, "Close the recorder window", function()
+        FrameLib:HandleGroup("recorder", function(frame) frame:Hide() end)
+      end },
+    { ma_recorder_recordbtn, "Capture your current GPS coordinates for this location", function()
+        if not LocationRecorderService then
+          MangAdmin:LogAction("Location Recorder service not loaded. Please relog.")
+          return
+        end
+        local cont = UIDropDownMenu_GetSelectedValue(ma_recorder_continent)
+        local zone = ma_recorder_zone:GetText()
+        local name = ma_recorder_locname:GetText()
+        LocationRecorderService:RecordLocation(cont, zone, name)
+      end },
+    { ma_recorder_deletebtn, "Delete the selected recorded location", function()
+        if not LocationRecorderService then return end
+        local sel = LocationRecorderService._selectedIndex
+        if not sel then
+          MangAdmin:LogAction("Recorder: no location selected.")
+          return
+        end
+        local list = LocationRecorderService:GetFlatList()
+        local entry = list[sel]
+        if entry then
+          LocationRecorderService:DeleteLocation(entry.continent, entry.zone, entry.name)
+          LocationRecorderService._selectedIndex = nil
+          LocationRecorderService:RefreshList()
+        end
+      end },
+    { ma_recorder_deleteallbtn, "Delete all recorded locations (with confirmation)", function()
+        StaticPopup_Show("GMADMIN_RECORDER_DELETE_ALL")
+      end },
+    { ma_recorder_exportbtn, "Show recorded locations as copyable Lua code", function()
+        if not LocationRecorderService then return end
+        local lua = LocationRecorderService:ExportAsLua()
+        ma_recorder_exportbox:SetText(lua)
+        ma_recorder_exportbg:Show()
+        ma_recorder_exportscroll:Show()
+        ma_recorder_closeexportbtn:Show()
+        ma_recorder_listbg:Hide()
+        ma_recorder_scrollframe:Hide()
+        for i = 1, 10 do getglobal("ma_recorder_row" .. i):Hide() end
+      end },
+    { ma_recorder_closeexportbtn, "Close the export view and return to the list", function()
+        ma_recorder_exportbg:Hide()
+        ma_recorder_exportscroll:Hide()
+        ma_recorder_closeexportbtn:Hide()
+        ma_recorder_listbg:Show()
+        ma_recorder_scrollframe:Show()
+        if LocationRecorderService and LocationRecorderService.RefreshList then
+          LocationRecorderService:RefreshList()
+        end
+      end },
   })
 
   --[[ Tickets Tab ]]

@@ -183,6 +183,7 @@ function MangAdmin:OnEnable()
   self:ChatMsg(".account onlinelist")
   if CheatStatusService then CheatStatusService:RequestStatus() end
   if CustomTeleService then CustomTeleService:LoadSavedLocations() end
+  if LocationRecorderService then LocationRecorderService:InitScrollFrame() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("UNIT_MODEL_CHANGED")
   self:RegisterEvent("PLAYER_DEAD")
@@ -646,6 +647,21 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_mm_searchbutton,  Locale["tt_SearchButton"], function() MangAdmin:InstantGroupToggle("search") end)
   self:PrepareScript(ma_mm_botsbutton,      Locale["tt_BotsButton"],     function() MangAdmin:InstantGroupToggle("bots") end)
   self:PrepareScript(ma_mm_settingsbutton,  Locale["tt_SettingsButton"], function() MangAdmin:InstantGroupToggle("settings") end)
+  self:PrepareScript(ma_mm_recorderbutton, "Toggle the Location Recorder popup", function()
+    if ma_recorderframe then
+      if ma_recorderframe:IsVisible() then
+        FrameLib:HandleGroup("recorder", function(frame) frame:Hide() end)
+      else
+        FrameLib:HandleGroup("recorder", function(frame) frame:Show() end)
+        ma_recorder_closeexportbtn:Hide()
+        ma_recorder_exportbg:Hide()
+        ma_recorder_exportscroll:Hide()
+        if LocationRecorderService and LocationRecorderService.RefreshList then
+          LocationRecorderService:RefreshList()
+        end
+      end
+    end
+  end)
   -- Popup / search buttons
   self:PrepareScript(ma_languagebutton,    Locale["tt_LanguageButton"], function() MangAdmin:ChangeLanguage(UIDropDownMenu_GetSelectedValue(ma_languagedropdown)) end)
   self:PrepareScript(ma_itembutton,        Locale["tt_ItemButton"],       function() MangAdmin:SetSearchType("item") end)

@@ -43,6 +43,7 @@ Services\WhoService.lua
 Services\TicketService.lua
 Services\TeleService.lua
 Services\CustomTeleService.lua
+Services\LocationRecorderService.lua
 Services\ListViewService.lua
 Services\NPCParserService.lua
 
@@ -84,6 +85,7 @@ Frames\MangFrames_PopupFrames.lua
 Frames\MangFrames_SmallPopupFrames.lua
 Frames\MangFrames_SectionMain.lua
 Frames\MangFrames_SectionTele.lua
+Frames\MangFrames_RecorderPopup.lua
 Frames\MangFrames_SectionLog.lua
 Frames\MangFrames_SectionChar.lua
 Frames\MangFrames_SectionTicket.lua
