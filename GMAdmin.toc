@@ -38,6 +38,7 @@ Core\ChatBridge.lua
 Core\Toolkit.lua
 
 Services\CheatStatusService.lua
+Services\GMSettingsStatusService.lua
 Services\ServerService.lua
 Services\WhoService.lua
 Services\TicketService.lua

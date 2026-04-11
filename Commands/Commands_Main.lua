@@ -24,6 +24,10 @@ function GMCommands.ToggleGMMode(value)
   MangAdmin:LogAction("Turned GM-mode to "..value..".")
   MangAdmin:ChatMsg(".gm chat "..value)
   MangAdmin:LogAction("Turned Gm-Chat to "..value..".")
+  if GMSettingsStatusService then
+    GMSettingsStatusService.state.gm = (value == "on")
+    GMSettingsStatusService:UpdateButtons()
+  end
 end
 
 function GMCommands.ToggleGodMode(value)
@@ -54,6 +58,10 @@ function GMCommands.ToggleFlyMode(value)
   local player = UnitName("target") or UnitName("player")
   MangAdmin:ChatMsg(".gm fly "..value)
   MangAdmin:LogAction("Turned Fly-mode "..value.." for "..player..".")
+  if GMSettingsStatusService then
+    GMSettingsStatusService.state.fly = (value == "on")
+    GMSettingsStatusService:UpdateButtons()
+  end
 end
 
 function GMCommands.ToggleHoverMode(value)
@@ -70,6 +78,10 @@ end
 function GMCommands.ToggleWhisper(value)
   MangAdmin:ChatMsg(".whispers "..value)
   MangAdmin:LogAction("Turned accepting whispers to "..value..".")
+  if GMSettingsStatusService then
+    GMSettingsStatusService.state.whisper = (value == "on")
+    GMSettingsStatusService:UpdateButtons()
+  end
 end
 
 function GMCommands.ToggleVisible(value)
@@ -78,7 +90,11 @@ function GMCommands.ToggleVisible(value)
     MangAdmin:LogAction("Turned you visible.")
   else
     MangAdmin:LogAction("Turned you invisible.")
-  end  
+  end
+  if GMSettingsStatusService then
+    GMSettingsStatusService.state.invisible = (value == "off")
+    GMSettingsStatusService:UpdateButtons()
+  end
 end
 
 function GMCommands.ToggleTaxicheat(value)

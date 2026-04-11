@@ -182,6 +182,17 @@ function MangAdmin:OnEnable()
   self:ChatMsg(".account")
   self:ChatMsg(".account onlinelist")
   if CheatStatusService then CheatStatusService:RequestStatus() end
+  if GMSettingsStatusService then
+    local delayFrame = CreateFrame("Frame")
+    delayFrame.elapsed = 0
+    delayFrame:SetScript("OnUpdate", function(self, dt)
+      self.elapsed = self.elapsed + dt
+      if self.elapsed >= 1 then
+        self:SetScript("OnUpdate", nil)
+        GMSettingsStatusService:RequestStatus()
+      end
+    end)
+  end
   if CustomTeleService then CustomTeleService:LoadSavedLocations() end
   if LocationRecorderService then LocationRecorderService:InitScrollFrame() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
