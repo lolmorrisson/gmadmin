@@ -435,13 +435,28 @@ function InitControls()
   --[[ Who Tab ]]
   MangAdmin:PrepareScript(ma_whofilterbotsbutton, nil, function()
     if not MangAdmin.db.account.who then
-      MangAdmin.db.account.who = { filterBots = true }
+      MangAdmin.db.account.who = { filterBots = true, showGMsOnly = false }
     end
     MangAdmin.db.account.who.filterBots = ma_whofilterbotsbutton:GetChecked() and true or false
     WhoUpdate()
   end)
+  MangAdmin:PrepareScript(ma_whoshowgmsbutton, nil, function()
+    if not MangAdmin.db.account.who then
+      MangAdmin.db.account.who = { filterBots = true, showGMsOnly = false }
+    end
+    MangAdmin.db.account.who.showGMsOnly = ma_whoshowgmsbutton:GetChecked() and true or false
+    WhoUpdate()
+  end)
   BindButtons({
-    { ma_resetwhobutton,        nil,                              function() ResetWho() end },
+    { ma_resetwhobutton,        nil,                              function()
+        if ma_whoid then ma_whoid:SetText("") end
+        if ma_who then ma_who:SetText("") end
+        if ma_whowhere then ma_whowhere:SetText("") end
+        if ma_whophase then ma_whophase:SetText("") end
+        if ma_whodetail then ma_whodetail:SetText("") end
+        if ma_whodetail2 then ma_whodetail2:SetText("") end
+      end },
+    { ma_showwhobutton,         nil,                              function() ResetWho(); MangAdmin:ChatMsg(".account onlinelist") end },
     { ma_deletewhobutton,       nil,                              function() Who("delete") end },
     { ma_answerwhobutton,       nil,                              function() Who("answer") end },
     { ma_summonwhobutton,       nil,                              function() Who("getchar") end },

@@ -15,12 +15,21 @@ end
 function WhoService:GetDisplayBuffer()
   local whoDisplayBuffer = {}
   local filterBots = true
-  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who and MangAdmin.db.account.who.filterBots ~= nil then
-    filterBots = MangAdmin.db.account.who.filterBots
+  local showGMsOnly = false
+  if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who then
+    if MangAdmin.db.account.who.filterBots ~= nil then
+      filterBots = MangAdmin.db.account.who.filterBots
+    end
+    if MangAdmin.db.account.who.showGMsOnly then
+      showGMsOnly = true
+    end
   end
   if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer and MangAdmin.db.account.buffer.who then
     for _, object in ipairs(MangAdmin.db.account.buffer.who) do
-      if (not filterBots) or (not self:IsBotAccount(object["tAcc"])) then
+      local dominated = false
+      if filterBots and self:IsBotAccount(object["tAcc"]) then dominated = true end
+      if showGMsOnly and tonumber(object["tGMLevel"] or "0") == 0 then dominated = true end
+      if not dominated then
         table.insert(whoDisplayBuffer, object)
       end
     end
@@ -62,10 +71,13 @@ end
 function WhoService:ApplyAccountSecondaryInfo(race, class, playedtime, level, money)
   local labelColor = "|cffd7c8a7"
   local valueColor = "|cffffffff"
+  local m = money or ""
+  m = string.gsub(m, "g", "g ")
+  m = string.gsub(m, "s", "s ")
   if ma_whodetail2 then
     ma_whodetail2:SetText(
       labelColor.."Race:|r "..valueColor..(race or "").."|r  "..labelColor.."Class:|r "..valueColor..(class or "").."|r\n"..
-      labelColor.."Level:|r "..valueColor..(level or "").."|r  "..labelColor.."Money:|r "..valueColor..(money or "").."|r\n"..
+      labelColor.."Level:|r "..valueColor..(level or "").."|r  "..labelColor.."Money:|r "..valueColor..m.."|r\n"..
       labelColor.."Played:|r "..valueColor..(playedtime or "").."|r\n"
     )
   end
@@ -73,7 +85,10 @@ end
 
 function WhoService:ApplyMapAreaZonePhase(mapName, areaName, zoneName, phaseId)
   if ma_whowhere then
-    ma_whowhere:SetText("Map: "..strtrim(mapName or "").."  Area: "..strtrim(areaName or "").."  Zone: "..strtrim(zoneName or "").."  Phase: "..(phaseId or ""))
+    ma_whowhere:SetText("Map: "..strtrim(mapName or "").."  Area: "..strtrim(areaName or "").."  Zone: "..strtrim(zoneName or ""))
+  end
+  if ma_whophase then
+    ma_whophase:SetText("Phase: "..(phaseId or ""))
   end
 end
 

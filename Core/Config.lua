@@ -75,7 +75,8 @@ TAConfig.accountDefaults = {
   },
   logEntries = {},
   who = {
-    filterBots = true
+    filterBots = true,
+    showGMsOnly = false
   },
   style = {
     updatedelay = "4000",

@@ -26,7 +26,7 @@ function GMCommands.WhoUpdate()
       if ma_whoscrollframe then
         ma_whoscrollframe:Hide()
       end
-      for line = 1,12 do
+      for line = 1,17 do
         local row = getglobal("ma_whoscrollframe"..line)
         if row then
           row:Hide()
@@ -38,7 +38,6 @@ function GMCommands.WhoUpdate()
     if WhoService and WhoService.GetDisplayBuffer then
       whoDisplayBuffer = WhoService:GetDisplayBuffer()
     else
-      -- Fallback path keeps WHO usable if service module is unavailable.
       local filterBots = true
       if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.who and MangAdmin.db.account.who.filterBots ~= nil then
         filterBots = MangAdmin.db.account.who.filterBots
@@ -58,8 +57,8 @@ function GMCommands.WhoUpdate()
       ma_whoscrollframe1:SetText("Loading")
       local lineplusoffset
       local line
-      FauxScrollFrame_Update(ma_whoscrollframe,whoCount,12,16);
-      for line = 1,12 do
+      FauxScrollFrame_Update(ma_whoscrollframe,whoCount,17,16);
+      for line = 1,17 do
         lineplusoffset = line + FauxScrollFrame_GetOffset(ma_whoscrollframe)
         if lineplusoffset <= whoCount then
           local object = whoDisplayBuffer[lineplusoffset]
@@ -81,7 +80,7 @@ function GMCommands.WhoUpdate()
         end
       end
     else
-      for line = 1,12 do
+      for line = 1,17 do
         getglobal("ma_whoscrollframe"..line):Hide()
       end
     end
@@ -120,6 +119,12 @@ function GMCommands.ResetWho()
       wipe(MangAdmin.db.account.buffer.who)
       MangAdmin.db.account.buffer.who = {}
     end
+    if ma_whoid then ma_whoid:SetText("") end
+    if ma_who then ma_who:SetText("") end
+    if ma_whowhere then ma_whowhere:SetText("") end
+    if ma_whophase then ma_whophase:SetText("") end
+    if ma_whodetail then ma_whodetail:SetText("") end
+    if ma_whodetail2 then ma_whodetail2:SetText("") end
     WhoUpdate()
 end
 

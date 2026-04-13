@@ -57,6 +57,9 @@ function MangAdmin:InitCheckButtons()
   if ma_whofilterbotsbutton then
     ma_whofilterbotsbutton:SetChecked(self.db.account.who and self.db.account.who.filterBots)
   end
+  if ma_whoshowgmsbutton then
+    ma_whoshowgmsbutton:SetChecked(self.db.account.who and self.db.account.who.showGMsOnly)
+  end
   local dp = MangAdmin.db.account.style.delayparam
   if dp == nil or dp == "" then dp = "4000" end
   ma_delayparam:SetText(dp)

@@ -660,8 +660,9 @@ function Return_enUS()
     ["tt_who_unjailbutton"]           = "UnJails the character",
   --[[Control Labels]]
     ["ma_ShowWhoButton"]              = "Refresh",
-    ["ma_resetwhobutton"]             = "Reset",
+    ["ma_resetwhobutton"]             = "Clear",
     ["ma_who_filterbots"]             = "Filter Bots",
+    ["ma_who_showgms"]                = "Show GMs Only",
     ["ma_acctdetail"]                 = "Acct:",
     ["ma_chardetail"]                 = "Char:",
     ["ma_whisperbutton"]              = "Whisper",
