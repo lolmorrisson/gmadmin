@@ -5,8 +5,128 @@
 --
 -------------------------------------------------------------------------------------------------------------
 
+-------------------------------------------------------------------------------------------------------------
+-- LogService: backing store, auto-categorisation, filtering, persistence
+-------------------------------------------------------------------------------------------------------------
+
+LogService = LogService or {}
+LogService.entries = {}
+LogService.filters = {}
+LogService.MAX_ENTRIES = 500
+
+LogService.categories = {
+  { key = "gob",    color = "|cff33ff33", patterns = { "Object", "Waypoint", "gobject", "GOB" } },
+  { key = "npc",    color = "|cff33ccff", patterns = { "NPC", "creature", "Creature" } },
+  { key = "tele",   color = "|cffcc66ff", patterns = { "Teleport", "grid", "Grid", "location", "Recorded", "Custom teleport" } },
+  { key = "ticket", color = "|cffffaa33", patterns = { "[Tt]icket" } },
+  { key = "server", color = "|cffff4444", patterns = { "[Ss]erver", "Shut down", "shut down", "Announced", "Reload", "Smart Scripts" } },
+  { key = "search", color = "|cff44ffff", patterns = { "Search", "Lookup" } },
+  { key = "system", color = "|cff999999", patterns = { "ChatBridge", "handler" } },
+}
+
+function LogService:DetectCategory(msg)
+  for _, cat in ipairs(self.categories) do
+    for _, pat in ipairs(cat.patterns) do
+      if string.find(msg, pat) then return cat.key end
+    end
+  end
+  return "other"
+end
+
+function LogService:GetCategoryColor(key)
+  for _, cat in ipairs(self.categories) do
+    if cat.key == key then return cat.color end
+  end
+  return "|cffffff00"
+end
+
+function LogService:IsFiltered(category)
+  return self.filters[category]
+end
+
+function LogService:ToggleFilter(category)
+  self.filters[category] = not self.filters[category]
+  self:Refresh()
+end
+
+function LogService:ShowAll()
+  for k in pairs(self.filters) do self.filters[k] = nil end
+  self.filters = {}
+  self:Refresh()
+end
+
+function LogService:Add(msg, category)
+  local entry = {
+    time = date("%H:%M:%S"),
+    cat = category or self:DetectCategory(msg),
+    msg = msg,
+  }
+  table.insert(self.entries, entry)
+  if #self.entries > self.MAX_ENTRIES then
+    table.remove(self.entries, 1)
+  end
+  if not self:IsFiltered(entry.cat) and ma_logframe then
+    local catColor = self:GetCategoryColor(entry.cat)
+    local ts = TAConfig:GetColorCode("labeltext") .. "[" .. entry.time .. "]|r "
+    ma_logframe:AddMessage(ts .. catColor .. entry.msg .. "|r", 1.0, 1.0, 1.0)
+  end
+  self:UpdateStatus()
+end
+
+function LogService:Refresh()
+  if not ma_logframe then return end
+  ma_logframe:Clear()
+  for _, entry in ipairs(self.entries) do
+    if not self:IsFiltered(entry.cat) then
+      local catColor = self:GetCategoryColor(entry.cat)
+      local ts = TAConfig:GetColorCode("labeltext") .. "[" .. entry.time .. "]|r "
+      ma_logframe:AddMessage(ts .. catColor .. entry.msg .. "|r", 1.0, 1.0, 1.0)
+    end
+  end
+  self:UpdateStatus()
+end
+
+function LogService:Clear()
+  self.entries = {}
+  if ma_logframe then ma_logframe:Clear() end
+  self:UpdateStatus()
+end
+
+function LogService:GetVisibleCount()
+  local count = 0
+  for _, entry in ipairs(self.entries) do
+    if not self:IsFiltered(entry.cat) then count = count + 1 end
+  end
+  return count
+end
+
+function LogService:UpdateStatus()
+  if not ma_log_status then return end
+  local vis = self:GetVisibleCount()
+  local total = #self.entries
+  if vis == total then
+    ma_log_status:SetText("|cffaaaaaa" .. total .. " entries|r")
+  else
+    ma_log_status:SetText("|cffaaaaaa" .. vis .. " / " .. total .. " entries|r")
+  end
+end
+
+function LogService:Save()
+  if not MangAdmin or not MangAdmin.db or not MangAdmin.db.account then return end
+  MangAdmin.db.account.logEntries = self.entries
+end
+
+function LogService:Restore()
+  if not MangAdmin or not MangAdmin.db or not MangAdmin.db.account then return end
+  local saved = MangAdmin.db.account.logEntries
+  if saved and type(saved) == "table" then
+    self.entries = saved
+  end
+  self:Refresh()
+end
+
 function MangAdmin:LogAction(msg)
-  ma_logframe:AddMessage(TAConfig:GetColorCode("labeltext").."["..date("%H:%M:%S").."]|r "..msg, 1.0, 1.0, 0.0)
+  LogService:Add(msg)
 end
 
 function MangAdmin:ChatMsg(msg, msgt, recipient)

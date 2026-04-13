@@ -630,6 +630,16 @@ function Return_enUS()
 --[[Log Tab]]
     ["tabmenu_log"]                   = "LOG",
     ["tt_LogButton"]                  = "Show the log of all actions done with GMAdmin.",
+    ["ma_log_filter_gob"]             = "GOB",
+    ["ma_log_filter_npc"]             = "NPC",
+    ["ma_log_filter_tele"]            = "Tele",
+    ["ma_log_filter_ticket"]          = "Tkt",
+    ["ma_log_filter_server"]          = "Svr",
+    ["ma_log_filter_search"]          = "Srch",
+    ["ma_log_filter_system"]          = "Sys",
+    ["ma_log_filter_other"]           = "Other",
+    ["ma_log_show_all"]               = "All",
+    ["ma_log_clear"]                  = "Clear Log",
   --[[Tooltips]]
   --[[Control Labels]]
   --[[Other]]

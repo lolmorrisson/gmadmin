@@ -73,6 +73,7 @@ TAConfig.accountDefaults = {
     playerinfo = {},
     loading = false
   },
+  logEntries = {},
   who = {
     filterBots = true
   },

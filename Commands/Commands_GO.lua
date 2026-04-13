@@ -213,6 +213,7 @@ function GMCommands.DMUP()
         BeginDpadMove()
         GOBState.incZ = getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Up "..getDpadDist())
     end
 end
 
@@ -222,6 +223,7 @@ function GMCommands.DMDown()
         BeginDpadMove()
         GOBState.incZ = 0 - getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Down "..getDpadDist())
     end
 end
 
@@ -231,6 +233,7 @@ function GMCommands.DMLeft()
         BeginDpadMove()
         GOBState.incY = getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Left "..getDpadDist())
     end
 end
 
@@ -240,6 +243,7 @@ function GMCommands.DMRight()
         BeginDpadMove()
         GOBState.incY = 0 - getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Right "..getDpadDist())
     end
 end
 
@@ -248,6 +252,7 @@ function GMCommands.DMSS()
     if GOBState.cWorking == 0 then
         BeginDpadMove()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Center")
     end
 end
 
@@ -257,10 +262,12 @@ function GMCommands.DMSS2()
     if isChecked == 1 then
         local ObjectN = ma_Obj_idbutton:GetText()
         MangAdmin:ChatMsg('.gobject add '..ObjectN)
+        MangAdmin:LogAction("Object spawn-on-move: added "..ObjectN)
     elseif isChecked2 == 1 then
         MangAdmin:ChatMsg('.gobject delete '..ma_Obj_guidbutton:GetText())
         local ObjectN = ma_Obj_idbutton:GetText()
         MangAdmin:ChatMsg('.gobject add '..ObjectN)
+        MangAdmin:LogAction("Object move-on-move: deleted and re-added "..ObjectN)
     end
     OBJTarget()
 end
@@ -271,6 +278,7 @@ function GMCommands.DMFront()
         BeginDpadMove()
         GOBState.incX = getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Forward "..getDpadDist())
     end
 end
 
@@ -280,6 +288,7 @@ function GMCommands.DMBack()
         BeginDpadMove()
         GOBState.incX = 0 - getDpadDist()
         MangAdmin:ChatMsg(".gps")
+        MangAdmin:LogAction("Object D-pad move: Back "..getDpadDist())
     end
 end
 

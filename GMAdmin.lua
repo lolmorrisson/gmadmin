@@ -195,20 +195,27 @@ function MangAdmin:OnEnable()
   if CustomTeleService then CustomTeleService:LoadSavedLocations() end
   if LocationRecorderService then LocationRecorderService:InitScrollFrame() end
   if GOBNearbyService then GOBNearbyService:InitScrollFrame() end
+  if LogService then LogService:Restore() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("UNIT_MODEL_CHANGED")
   self:RegisterEvent("PLAYER_DEAD")
   self:RegisterEvent("PLAYER_ALIVE")
+  self:RegisterEvent("PLAYER_LOGOUT")
   self:PLAYER_TARGET_CHANGED()
 end
 
 function MangAdmin:OnDisable()
+  if LogService then LogService:Save() end
   self:SearchReset()
 end
 
 -------------------------------------------------------------------------------------------------------------
 -- Events
 -------------------------------------------------------------------------------------------------------------
+function MangAdmin:PLAYER_LOGOUT()
+  if LogService then LogService:Save() end
+end
+
 function MangAdmin:PLAYER_DEAD()
   ma_mm_revivebutton:Show()
 end
@@ -702,6 +709,41 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_frmtrslider, Locale["tt_FrmTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("frames") end}, {"OnValueChanged", function() ma_frmtrsliderText:SetText(string.format("%.2f", ma_frmtrslider:GetValue())) end}})
   self:PrepareScript(ma_btntrslider, Locale["tt_BtnTrSlider"], {{"OnMouseUp", function() MangAdmin:ChangeTransparency("buttons") end}, {"OnValueChanged", function() ma_btntrsliderText:SetText(string.format("%.2f", ma_btntrslider:GetValue())) end}})
   self:PrepareScript(ma_mm_revivebutton, nil, function() SendChatMessage(".revive", "GUILD", nil, nil) end)
+
+  -- Log filter buttons
+  local logFilterKeys = { "gob", "npc", "tele", "ticket", "server", "search", "system", "other" }
+  for _, key in ipairs(logFilterKeys) do
+    local btn = getglobal("ma_log_filter_" .. key .. "_btn")
+    if btn then
+      btn:SetScript("OnClick", function()
+        LogService:ToggleFilter(key)
+        local tex = getglobal("ma_log_filter_" .. key .. "_btn_texture")
+        if tex then
+          if LogService:IsFiltered(key) then
+            tex:SetTexture(0.15, 0.15, 0.15, 0.4)
+          else
+            local c = TAConfig:GetStyleColors()
+            local t = TAConfig:GetTransparency("buttons")
+            tex:SetTexture(c.btn.r, c.btn.g, c.btn.b, t)
+          end
+        end
+      end)
+    end
+  end
+  if ma_log_show_all_btn then
+    ma_log_show_all_btn:SetScript("OnClick", function()
+      LogService:ShowAll()
+      local c = TAConfig:GetStyleColors()
+      local t = TAConfig:GetTransparency("buttons")
+      for _, k in ipairs(logFilterKeys) do
+        local tex = getglobal("ma_log_filter_" .. k .. "_btn_texture")
+        if tex then tex:SetTexture(c.btn.r, c.btn.g, c.btn.b, t) end
+      end
+    end)
+  end
+  if ma_log_clear_btn then
+    ma_log_clear_btn:SetScript("OnClick", function() LogService:Clear() end)
+  end
 end
 
 -------------------------------------------------------------------------------------------------------------
@@ -816,16 +858,18 @@ function MangAdmin:InitScrollFrames()
   ma_mailscrollframe:SetScrollChild(ma_maileditbox)
   ma_maileditbox:SetScript("OnTextChanged", function() MangAdmin:UpdateMailBytesLeft() end)
   ma_maileditbox:SetScript("OnCursorChanged", function() ScrollingEdit_OnCursorChanged(self, x, y, w, h) end)
-  ma_logframe:SetScript("OnUpdate", function() MangAdminLogOnUpdate(self, 0, ma_logframe) end)
-end
-
-function MangAdminLogOnUpdate(elapsedTime)
-  if ma_logscrollupbutton:GetButtonState() == "PUSHED" then
-    ma_logframe:ScrollUp()
-  end
-  if ma_logscrolldownbutton:GetButtonState() == "PUSHED" then
-    ma_logframe:ScrollDown()
-  end
+  ma_logframe:SetMaxLines(500)
+  ma_logframe:SetScript("OnMouseWheel", function(self, delta)
+    if delta > 0 then
+      self:ScrollUp()
+      self:ScrollUp()
+      self:ScrollUp()
+    else
+      self:ScrollDown()
+      self:ScrollDown()
+      self:ScrollDown()
+    end
+  end)
 end
 
 -------------------------------------------------------------------------------------------------------------

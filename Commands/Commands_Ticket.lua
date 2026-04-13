@@ -246,10 +246,12 @@ function GMCommands.Ticket(value)
     lastTeleportAction = "self"
     lastTeleportPlayer = ma_ticketwho:GetText()
     MangAdmin:ChatMsg(".appear "..lastTeleportPlayer)
+    MangAdmin:LogAction("Appeared to ticket player: "..lastTeleportPlayer)
   elseif value == "getchar" then
     lastTeleportAction = "player"
     lastTeleportPlayer = ma_ticketwho:GetText()
     MangAdmin:ChatMsg(".summon "..lastTeleportPlayer)
+    MangAdmin:LogAction("Summoned ticket player: "..lastTeleportPlayer)
   elseif value == "recall" then
     if lastTeleportAction == "player" and lastTeleportPlayer and lastTeleportPlayer ~= "" then
       MangAdmin:ChatMsg(".recall "..lastTeleportPlayer)
@@ -269,6 +271,7 @@ function GMCommands.Ticket(value)
     lastTeleportAction = "self"
     lastTeleportPlayer = ma_ticketwho:GetText()
     MangAdmin:ChatMsg(".go ticket "..ma_ticketid:GetText())
+    MangAdmin:LogAction("Teleported to ticket #"..ma_ticketid:GetText())
   end
 end
 

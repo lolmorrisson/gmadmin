@@ -222,12 +222,14 @@ function GMCommands.DisplayUP()
     currentid = currentid + 1
     ma_npcdisplayid:SetText(currentid)
     MangAdmin:ChatMsg(".npc set model "..currentid)
+    MangAdmin:LogAction("NPC display model set to "..currentid..".")
 end
 function GMCommands.DisplayDown()
     local currentid = ma_npcdisplayid:GetText()
     currentid = currentid - 1
     ma_npcdisplayid:SetText(currentid)
     MangAdmin:ChatMsg(".npc set model "..currentid)
+    MangAdmin:LogAction("NPC display model set to "..currentid..".")
 end
 
 function GMCommands.ID_UP()    

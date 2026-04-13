@@ -163,6 +163,7 @@ end
 
 function GMCommands.ShowBank()
   MangAdmin:ChatMsg(".bank")
+  MangAdmin:LogAction("Opened bank.")
 end
 
 function GMCommands.DismountPlayer()
@@ -299,6 +300,7 @@ function GMCommands.ResetSpeed()
   ma_speedslider:SetValue(1)
   ma_speedsliderText:SetText(lbl.."Speed:|r |cFFFFFF001.0|r")
   MangAdmin:ChatMsg(".mod speed 1")
+  MangAdmin:LogAction("Reset speed to 1.")
 end
 
 function GMCommands.ResetScale()
@@ -306,6 +308,7 @@ function GMCommands.ResetScale()
   ma_scaleslider:SetValue(1)
   ma_scalesliderText:SetText(lbl.."Scale:|r |cFFFFFF001.0|r")
   MangAdmin:ChatMsg(".mod scale 1")
+  MangAdmin:LogAction("Reset scale to 1.")
 end
 
 -- Global aliases for backwards compatibility with FunctionInit.lua

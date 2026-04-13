@@ -162,6 +162,7 @@ function GMCommands.SubzoneScrollUpdate()
           StaticPopup_Show("GMADMIN_DELETE_CUSTOM_TELE", teleobj.name)
         else
           MangAdmin:ChatMsg(teleobj.command)
+          MangAdmin:LogAction("Teleported to " .. teleobj.name .. ".")
         end
       end)
       row:Enable()

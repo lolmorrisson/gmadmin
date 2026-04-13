@@ -130,8 +130,10 @@ function GMCommands.Who(value)
     ResetWho()
   elseif value == "gochar" then
     MangAdmin:ChatMsg(".appear "..ma_who:GetText())
+    MangAdmin:LogAction("Appeared to player: "..ma_who:GetText())
   elseif value == "getchar" then
     MangAdmin:ChatMsg(".summon "..ma_who:GetText())
+    MangAdmin:LogAction("Summoned player: "..ma_who:GetText())
   elseif value == "answer" then
     MangAdmin:TogglePopup("mail", {recipient = ma_who:GetText(), subject = ""})
   elseif value == "whisper" then
@@ -151,14 +153,19 @@ function GMCommands.Who(value)
        end 
   elseif value == "customize" then
     MangAdmin:ChatMsg(".character customize "..ma_who:GetText())
+    MangAdmin:LogAction("Forced character customize: "..ma_who:GetText())
   elseif value == "chardelete" then
     MangAdmin:ChatMsg(".character delete "..ma_who:GetText())
+    MangAdmin:LogAction("Character delete requested: "..ma_who:GetText())
   elseif value == "charrename" then
     MangAdmin:ChatMsg(".character rename "..ma_who:GetText())
+    MangAdmin:LogAction("Forced character rename: "..ma_who:GetText())
   elseif value == "1dayban" then
     MangAdmin:ChatMsg(".ban character "..ma_who:GetText().." 1d 1Day ban by GM")
+    MangAdmin:LogAction("1-day ban: "..ma_who:GetText())
   elseif value == "permban" then
     MangAdmin:ChatMsg(".ban character "..ma_who:GetText().." -1d Permanent ban by GM")
+    MangAdmin:LogAction("Permanent ban: "..ma_who:GetText())
   elseif value == "jaila" then
     cname=ma_who:GetText()
     MangAdmin:ChatMsg(".tele name "..cname.." ma_AllianceJail")

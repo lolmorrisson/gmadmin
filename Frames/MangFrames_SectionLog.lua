@@ -1,26 +1,9 @@
 -------------------------------------------------------------------------------------------------------------
 --
 -- TrinityAdmin Version 3.x
--- TrinityAdmin is a derivative of MangAdmin.
+-- Frames/MangFrames_SectionLog.lua - Action log with filtering, persistence, and category colors
 --
--- Copyright (C) 2018 Free Software Foundation, Inc.
--- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
--- This is free software: you are free to change and redistribute it.
--- There is NO WARRANTY, to the extent permitted by law.
---
--- You should have received a copy of the GNU General Public License
--- along with this program; if not, write to the Free Software
--- Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
---
--- Official Forums: http://groups.google.com/group/trinityadmin
--- GoogleCode Website: http://code.google.com/p/trinityadmin/
--- Subversion Repository: http://trinityadmin.googlecode.com/svn/
--- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
-
--- Initializing dynamic frames with LUA and FrameLib
--- This script must be listed in the .toc after "MangFrames_SectionTele.lua"
--- Also some variables are globally taken from MangAdmin.lua
 
 function MangAdmin:CreateLogSection()
   local transparency = {
@@ -29,60 +12,120 @@ function MangAdmin:CreateLogSection()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
-  
+
+  local PAD = 12
+  local TOP_BAR_H = 22
+  local BOTTOM_BAR_H = 18
+  local FRAME_W = 790 - PAD * 2
+  local LOG_W = FRAME_W
+  local LOG_H = 355 - PAD * 2 - TOP_BAR_H - BOTTOM_BAR_H - 8
+  local LOG_TOP = -(PAD + TOP_BAR_H + 4)
+
+  ---------------------------------------------------------------------------
+  -- Filter buttons (top bar)
+  ---------------------------------------------------------------------------
+  local filterDefs = {
+    { key = "gob",    locale = "ma_log_filter_gob",    colorHex = "33ff33" },
+    { key = "npc",    locale = "ma_log_filter_npc",    colorHex = "33ccff" },
+    { key = "tele",   locale = "ma_log_filter_tele",   colorHex = "cc66ff" },
+    { key = "ticket", locale = "ma_log_filter_ticket", colorHex = "ffaa33" },
+    { key = "server", locale = "ma_log_filter_server", colorHex = "ff4444" },
+    { key = "search", locale = "ma_log_filter_search", colorHex = "44ffff" },
+    { key = "system", locale = "ma_log_filter_system", colorHex = "999999" },
+    { key = "other",  locale = "ma_log_filter_other",  colorHex = "ffff00" },
+  }
+
+  local btnW = 42
+  local btnH = 18
+  local btnGap = 3
+  local btnX = PAD
+
+  for i, def in ipairs(filterDefs) do
+    local name = "ma_log_filter_" .. def.key .. "_btn"
+    FrameLib:BuildButton({
+      name = name,
+      group = "log",
+      parent = ma_midframe,
+      texture = {
+        name = name .. "_texture",
+        color = { color.btn.r, color.btn.g, color.btn.b, transparency.btn },
+      },
+      size = { width = btnW, height = btnH },
+      setpoint = { pos = "TOPLEFT", offX = btnX, offY = -(PAD) },
+      text = "|cff" .. def.colorHex .. (Locale[def.locale] or def.key) .. "|r",
+    })
+    btnX = btnX + btnW + btnGap
+  end
+
+  -- "All" button
+  FrameLib:BuildButton({
+    name = "ma_log_show_all_btn",
+    group = "log",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_log_show_all_btn_texture",
+      color = { color.btn.r, color.btn.g, color.btn.b, transparency.btn },
+    },
+    size = { width = 30, height = btnH },
+    setpoint = { pos = "TOPLEFT", offX = btnX, offY = -(PAD) },
+    text = Locale["ma_log_show_all"] or "All",
+  })
+
+  -- "Clear Log" button (right-aligned)
+  local clearW = 60
+  FrameLib:BuildButton({
+    name = "ma_log_clear_btn",
+    group = "log",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_log_clear_btn_texture",
+      color = { color.btn.r, color.btn.g, color.btn.b, transparency.btn },
+    },
+    size = { width = clearW, height = btnH },
+    setpoint = { pos = "TOPRIGHT", offX = -(PAD), offY = -(PAD) },
+    text = Locale["ma_log_clear"] or "Clear Log",
+  })
+
+  ---------------------------------------------------------------------------
+  -- Main log message frame (flat dark background, no gradient)
+  ---------------------------------------------------------------------------
   FrameLib:BuildFrame({
     type = "ScrollingMessageFrame",
     name = "ma_logframe",
     group = "log",
     parent = ma_midframe,
     texture = {
-      color = {10,10,10,0.7},
-      gradient = {
-        orientation = "horizontal",
-        min = {10,10,10,0.7},
-        max = {10,10,10,0}
-      }
+      color = { 0.04, 0.04, 0.04, 0.75 },
     },
     size = {
-      width = 400,
-      height = 234
+      width = LOG_W,
+      height = LOG_H,
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -10
+      offX = PAD,
+      offY = LOG_TOP,
     },
     justify = {
       h = "LEFT",
-      v = "TOP"
+      v = "TOP",
     },
     fading = false,
-    scrollMouseWheel = true
+    scrollMouseWheel = true,
   })
 
-  FrameLib:BuildButton({
-    name = "ma_logscrollupbutton",
+  ---------------------------------------------------------------------------
+  -- Status text (bottom-right)
+  ---------------------------------------------------------------------------
+  FrameLib:BuildFontString({
+    name = "ma_log_status",
     group = "log",
     parent = ma_midframe,
-    setpoint = {
-      pos = "TOPRIGHT",
-      offX = -10,
-      offY = -10
-    },
-    inherits = "UIPanelScrollUpButtonTemplate",
-    --script = function() ma_logframe:ScrollUp() end
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_logscrolldownbutton",
-    group = "log",
-    parent = ma_midframe,
+    text = "|cffaaaaaa0 entries|r",
     setpoint = {
       pos = "BOTTOMRIGHT",
-      offX = -10,
-      offY = 10
+      offX = -(PAD),
+      offY = PAD,
     },
-    inherits = "UIPanelScrollDownButtonTemplate",
-    --script = function() ma_logframe:ScrollDown() end
   })
 end
