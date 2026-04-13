@@ -20,6 +20,34 @@
 
 GMCommands = GMCommands or {}
 
+StaticPopupDialogs["GMADMIN_CONFIRM_CHAR_DELETE"] = {
+  text = "Permanently delete this character?\n\nThis cannot be undone.",
+  button1 = "Delete",
+  button2 = "Cancel",
+  OnAccept = function()
+    local name = ma_who and ma_who:GetText() or ""
+    MangAdmin:ChatMsg(".character delete "..name)
+    MangAdmin:LogAction("Character delete requested: "..name)
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
+
+StaticPopupDialogs["GMADMIN_CONFIRM_PERM_BAN"] = {
+  text = "Permanently ban this character?\n\nThis cannot be undone.",
+  button1 = "Ban",
+  button2 = "Cancel",
+  OnAccept = function()
+    local name = ma_who and ma_who:GetText() or ""
+    MangAdmin:ChatMsg(".ban character "..name.." -1d Permanent ban by GM")
+    MangAdmin:LogAction("Permanent ban: "..name)
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
+
 function GMCommands.WhoUpdate()
     local whoTabVisible = ma_showwhobutton and ma_showwhobutton:IsVisible()
     if not whoTabVisible then
@@ -160,8 +188,7 @@ function GMCommands.Who(value)
     MangAdmin:ChatMsg(".character customize "..ma_who:GetText())
     MangAdmin:LogAction("Forced character customize: "..ma_who:GetText())
   elseif value == "chardelete" then
-    MangAdmin:ChatMsg(".character delete "..ma_who:GetText())
-    MangAdmin:LogAction("Character delete requested: "..ma_who:GetText())
+    StaticPopup_Show("GMADMIN_CONFIRM_CHAR_DELETE")
   elseif value == "charrename" then
     MangAdmin:ChatMsg(".character rename "..ma_who:GetText())
     MangAdmin:LogAction("Forced character rename: "..ma_who:GetText())
@@ -169,8 +196,7 @@ function GMCommands.Who(value)
     MangAdmin:ChatMsg(".ban character "..ma_who:GetText().." 1d 1Day ban by GM")
     MangAdmin:LogAction("1-day ban: "..ma_who:GetText())
   elseif value == "permban" then
-    MangAdmin:ChatMsg(".ban character "..ma_who:GetText().." -1d Permanent ban by GM")
-    MangAdmin:LogAction("Permanent ban: "..ma_who:GetText())
+    StaticPopup_Show("GMADMIN_CONFIRM_PERM_BAN")
   elseif value == "jaila" then
     cname=ma_who:GetText()
     MangAdmin:ChatMsg(".tele name "..cname.." ma_AllianceJail")
