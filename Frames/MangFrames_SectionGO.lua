@@ -106,7 +106,7 @@ function MangAdmin:CreateGOSection()
   ---------------------------------------------------------------------------
   -- ACTIONS (column right of Identify)
   ---------------------------------------------------------------------------
-  local col2 = 270
+  local col2 = 258
 
   BuildGroup("Object Actions", col2, -8, {
     { "ma_objgobutton",        -28,  Locale["ma_OBJGo"] },
@@ -123,8 +123,8 @@ function MangAdmin:CreateGOSection()
   ---------------------------------------------------------------------------
   -- NEARBY OBJECTS (center, scrollable list)
   ---------------------------------------------------------------------------
-  local nearbyX = 360
-  local nearbyW = 220
+  local nearbyX = 366
+  local nearbyW = 248
   local nearbyListH = NEARBY_ROWS * (NEARBY_ROW_H + 2) + 4
 
   FrameLib:BuildFontString({
@@ -134,9 +134,9 @@ function MangAdmin:CreateGOSection()
   })
 
   -- List Near / distance / Target row — centered across nearbyW
-  local nbBtnW = 80
-  local nbDistW = 40
-  local nbGap = 8
+  local nbBtnW = 96
+  local nbDistW = 36
+  local nbGap = 6
   local nbTotalW = nbBtnW + nbGap + nbDistW + nbGap + nbBtnW
   local nbStartX = nearbyX + (nearbyW - nbTotalW) / 2
 
@@ -207,7 +207,7 @@ function MangAdmin:CreateGOSection()
   ---------------------------------------------------------------------------
   -- PLACEMENT (far right): directional pad + distance settings
   ---------------------------------------------------------------------------
-  local padCol = 609
+  local padCol = 625
   local padTop = -8
 
   -- D-pad dimensions
@@ -239,7 +239,7 @@ function MangAdmin:CreateGOSection()
   BuildBtn("ma_gobmovedownbutton",    btnW, 20, "TOPLEFT", zRight, -120, "DOWN")
 
   -- Checkboxes centered under the d-pad
-  local cbX = padCenter - 52
+  local cbX = padCenter - 62
   FrameLib:BuildButton({
     type = "CheckButton", name = "ma_spawnonmovecheck", group = "go", parent = ma_midframe,
     setpoint = { pos = "TOPLEFT", offX = cbX, offY = -162 },
@@ -253,7 +253,7 @@ function MangAdmin:CreateGOSection()
 
   -- Move Distance centered under checkboxes
   local distTotalW = 88
-  local distX = padCenter - distTotalW / 2
+  local distX = padCenter - distTotalW / 2 - 10
   FrameLib:BuildFontString({
     name = "ma_gobmovedistlabel", group = "go", parent = ma_midframe,
     text = "Dist:",
