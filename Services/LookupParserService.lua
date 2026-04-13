@@ -31,6 +31,7 @@ function LookupParserService:RegisterChatBridge()
     if patStr then
       ChatBridge:Register("lookup_"..lt.requestKey, {
         patterns = { patStr },
+        useRawText = true,
         precondition = function()
           return MangAdmin and MangAdmin.db and MangAdmin.db.char
             and MangAdmin.db.char.requests and MangAdmin.db.char.requests.toggle

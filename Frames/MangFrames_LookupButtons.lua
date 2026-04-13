@@ -212,13 +212,21 @@ function MangAdmin:CreateLookupButtons()
   -- CENTER: inline scroll frame with 8 result rows
   ---------------------------------------------------------------------------
   FrameLib:BuildFrame({
-    type = "ScrollFrame",
-    name = "ma_srch_scrollbar",
+    name = "ma_srch_bg",
     group = "search",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.7} },
     size = { width = 470, height = 330 },
     setpoint = { pos = "TOPLEFT", offX = 140, offY = -10 },
+  })
+
+  FrameLib:BuildFrame({
+    type = "ScrollFrame",
+    name = "ma_srch_scrollbar",
+    group = "search",
+    parent = ma_midframe,
+    size = { width = 470, height = 330 },
+    setpoint = { pos = "TOPLEFT", offX = 132, offY = -10 },
     inherits = "FauxScrollFrameTemplate"
   })
 
@@ -230,7 +238,7 @@ function MangAdmin:CreateLookupButtons()
     local prevName = (i == 1) and nil or ("ma_srch_row"..tostring(i - 1))
     local sp
     if i == 1 then
-      sp = { pos = "TOPLEFT", relTo = "ma_srch_scrollbar", relPos = "TOPLEFT", offX = 10, offY = -6 }
+      sp = { pos = "TOPLEFT", relTo = "ma_srch_bg", relPos = "TOPLEFT", offX = 10, offY = -6 }
     else
       sp = { pos = "TOPLEFT", relTo = prevName, relPos = "BOTTOMLEFT", offY = -ROW_GAP }
     end

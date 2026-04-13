@@ -47,6 +47,7 @@ function ChatBridge:Register(name, config)
     priority = config.priority or 50,
     primaryOnly = config.primaryOnly ~= false,
     precondition = config.precondition,
+    useRawText = config.useRawText or false,
   }
   table.insert(self.handlers, entry)
   self._sorted = false
@@ -100,8 +101,9 @@ function ChatBridge:Route(frame, text, r, g, b, id)
       end
 
       if passedPrecondition then
+        local matchText = entry.useRawText and text or cleanText
         for _, pattern in ipairs(entry.patterns) do
-          local captures = { string.match(cleanText, pattern) }
+          local captures = { string.match(matchText, pattern) }
           if captures[1] ~= nil then
             local ok, handled, suppress = pcall(entry.handler, text, frame, unpack(captures))
             if not ok then
