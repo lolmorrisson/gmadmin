@@ -262,7 +262,6 @@ function InitControls()
     { ma_gobaddtempbutton,      Locale["tt_ObjAddTemp"],          function() OBJAddTemp() end },
     { ma_gobinfobutton,         Locale["tt_ObjInfo"],             function() OBJInfo() end },
     { ma_gobsetphasebutton,     Locale["tt_ObjSetPhase"],         function() OBJSetPhase() end },
-    { ma_gobshowmodel,          "Shows the model",                function() ShowGobModel() end },
   })
   InitGobModelFrame()
   BindButtons({
@@ -276,7 +275,6 @@ function InitControls()
     { ma_gobmoverightbutton,    "Move right",                     function() DMRight() end },
     { ma_gobmoveupbutton,       "Move up",                        function() DMUP() end },
     { ma_gobmovedownbutton,     "Move down",                      function() DMDown() end },
-    { ma_gobspawnherebutton,    "Spawn here",                     function() DMSS2() end },
     { ma_spawnonmovecheck,      "",                               function() CheckToggle("spawn") end },
     { ma_moveonmovecheck,       "",                               function() CheckToggle("move") end },
   })

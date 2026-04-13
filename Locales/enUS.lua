@@ -523,17 +523,17 @@ function Return_enUS()
     ["tt_ObjInfo"]                    = "Gets extended info about the object",
     ["tt_ObjSetPhase"]                = "Sets the phase of the object",
   --[[Control Labels]]
-    ["ma_OBJGo"]                      = "Obj Go",
-    ["ma_OBJAdd"]                     = "Obj Add",
-    ["ma_OBJMove"]                    = "Obj Move",
-    ["ma_OBJTurn"]                    = "Obj Turn",
-    ["ma_OBJDel"]                     = "Obj Del",
-    ["ma_OBJNear"]                    = "Obj Near",
-    ["ma_OBJTarget"]                  = "Obj Target",
-    ["ma_OBJActivate"]                = "Obj Activate",
-    ["ma_OBJAddTemp"]                 = "Obj Add Tmp",
-    ["ma_OBJInfo"]                    = "Obj Info",
-    ["ma_OBJSetPhase"]                = "Obj Phase",
+    ["ma_OBJGo"]                      = "Go To",
+    ["ma_OBJAdd"]                     = "Add",
+    ["ma_OBJMove"]                    = "Move",
+    ["ma_OBJTurn"]                    = "Turn",
+    ["ma_OBJDel"]                     = "Delete",
+    ["ma_OBJNear"]                    = "List Near",
+    ["ma_OBJTarget"]                  = "Target Nearest",
+    ["ma_OBJActivate"]                = "Activate",
+    ["ma_OBJAddTemp"]                 = "Add Temp",
+    ["ma_OBJInfo"]                    = "Info",
+    ["ma_OBJSetPhase"]                = "Set Phase",
   --[[Other]]
 
 

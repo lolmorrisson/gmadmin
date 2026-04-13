@@ -10,6 +10,10 @@ function MangAdmin:LogAction(msg)
 end
 
 function MangAdmin:ChatMsg(msg, msgt, recipient)
+  if self.db and self.db.account and self.db.account.style and self.db.account.style.showchat then
+    local prefix = "|cff00ccff[CMD]|r "
+    DEFAULT_CHAT_FRAME:AddMessage(prefix .. (msg or ""), 0.6, 0.6, 0.6)
+  end
   msgt = msgt or "say"
   if msgt == "addon" then
     if recipient then

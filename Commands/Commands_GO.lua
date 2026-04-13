@@ -21,6 +21,9 @@
 GMCommands = GMCommands or {}
 
 function GMCommands.OBJGo()
+    if GOBNearbyService then GOBNearbyService._fetchingInfo = false end
+    GOBState.gettingGOBinfo = 0
+    GOBState.gettingGOBinfoinfo = 0
     local player = UnitName("target") or UnitName("player")
     local obj =	ma_Obj_guidbutton:GetText()
     MangAdmin:ChatMsg(".go object "..obj)
@@ -57,18 +60,27 @@ end
 
 function GMCommands.OBJNear()
     local player = UnitName("target") or UnitName("player")
-    MangAdmin:ChatMsg(".gobject near")
-    MangAdmin:LogAction("Object Near for player "..player..".")
+    local dist = "25"
+    if ma_gobnear_dist and ma_gobnear_dist.GetText then
+      local d = strtrim(ma_gobnear_dist:GetText())
+      if d ~= "" then dist = d end
+    end
+    if GOBNearbyService and GOBNearbyService.BeginCollect then
+      GOBNearbyService:BeginCollect()
+    end
+    MangAdmin:ChatMsg(".gobject near " .. dist)
+    MangAdmin:LogAction("Object Near (dist "..dist..") for player "..player..".")
 end
 
 function GMCommands.OBJTarget()
-	if GOBState.gettingGOBinfo == 0 and GOBState.gettingGOBinfoinfo == 0 then
-        GOBState.gettingGOBinfo=1
-        local player =  UnitName("player")
-        MangAdmin:ChatMsg(".gobject target")
-        MangAdmin:LogAction("Object Target for player "..player..".")
-        MangAdmin:ChatMsg(".gobject info")
-    end
+    if GOBNearbyService then GOBNearbyService._fetchingInfo = false end
+    GOBState.gettingGOBinfo = 1
+    GOBState.gettingGOBinfoinfo = 0
+    GOBState._targetInfoStart = nil
+    local player = UnitName("player")
+    MangAdmin:ChatMsg(".gobject target")
+    MangAdmin:LogAction("Object Target for player "..player..".")
+    MangAdmin:ChatMsg(".gobject info")
 end
 
 function GMCommands.OBJActivate()
@@ -156,73 +168,118 @@ function GMCommands.CheckToggle(action)
 
 end
 
+local function BeginDpadMove()
+    GOBState.gettingGOBinfo = 0
+    GOBState.gettingGOBinfoinfo = 0
+    GOBState.cWorking = 1
+    GOBState.incX = 0
+    GOBState.incY = 0
+    GOBState.incZ = 0
+    GOBState.cO = 0
+    GOBState._gotCoords = false
+    GOBState._gotOrientation = false
+    GOBState._moveTimeout = nil
+    GOBState._dpadStart = GetTime()
+    if GOBNearbyService then
+        GOBNearbyService._fetchingInfo = false
+        GOBNearbyService._collecting = false
+    end
+end
+
+local function getDpadDist()
+    if ma_gobmovedist then
+        return tonumber(ma_gobmovedist:GetText()) or 1
+    end
+    return 1
+end
+
+local function checkDpadTimeout()
+    if GOBState.cWorking == 1 and GOBState._dpadStart then
+        if (GetTime() - GOBState._dpadStart) > 3 then
+            GOBState.cWorking = 0
+            GOBState._gotCoords = false
+            GOBState._gotOrientation = false
+            GOBState._moveTimeout = nil
+            GOBState._dpadStart = nil
+            return true
+        end
+    end
+    return false
+end
+
 function GMCommands.DMUP()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incZ = ma_gobmovedistupdown:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incZ = getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMDown()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incZ = 0 - ma_gobmovedistupdown:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incZ = 0 - getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMLeft()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incY = ma_gobmovedistleftright:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incY = getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMRight()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incY = 0 - ma_gobmovedistleftright:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incY = 0 - getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMSS()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMSS2()
-        isChecked = ma_spawnonmovecheck:GetChecked()
-        isChecked2 = ma_moveonmovecheck:GetChecked()
-        if isChecked == 1 then  --AddonMove
-            ObjectN = ma_Obj_idbutton:GetText()
-            SendChatMessage('.gob add '..ObjectN)
-        elseif isChecked2 == 1 then --MoveonMove
-            SendChatMessage('.gob del '..ma_Obj_guidbutton:GetText())
-            ObjectN = ma_Obj_idbutton:GetText()
-            SendChatMessage('.gob add '..ObjectN)
-        else
-        end
-        OBJTarget()
+    local isChecked = ma_spawnonmovecheck:GetChecked()
+    local isChecked2 = ma_moveonmovecheck:GetChecked()
+    if isChecked == 1 then
+        local ObjectN = ma_Obj_idbutton:GetText()
+        MangAdmin:ChatMsg('.gobject add '..ObjectN)
+    elseif isChecked2 == 1 then
+        MangAdmin:ChatMsg('.gobject delete '..ma_Obj_guidbutton:GetText())
+        local ObjectN = ma_Obj_idbutton:GetText()
+        MangAdmin:ChatMsg('.gobject add '..ObjectN)
+    end
+    OBJTarget()
 end
 
 function GMCommands.DMFront()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incX = ma_gobmovedistforwardback:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incX = getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 
 function GMCommands.DMBack()
+    checkDpadTimeout()
     if GOBState.cWorking == 0 then
-        GOBState.cWorking = 1
-        GOBState.incX = 0 - ma_gobmovedistforwardback:GetText()
-        SendChatMessage(GPS)
+        BeginDpadMove()
+        GOBState.incX = 0 - getDpadDist()
+        MangAdmin:ChatMsg(".gps")
     end
 end
 

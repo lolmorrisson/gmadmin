@@ -137,9 +137,8 @@ function MangAdmin:OnInitialize()
   self:InitSliders()
   self:InitScrollFrames()
   self:InitCheckButtons()
-  ma_gobmovedistforwardback:SetText("1")
-  ma_gobmovedistleftright:SetText("1")
-  ma_gobmovedistupdown:SetText("1")
+  ma_gobmovedist:SetText("1")
+  ma_gobnear_dist:SetText("25")
   self.db.account.style.color.buffer = {}
   MangLinkifier_SetItemRef_Original = SetItemRef
   SetItemRef = MangLinkifier_SetItemRef
@@ -195,6 +194,7 @@ function MangAdmin:OnEnable()
   end
   if CustomTeleService then CustomTeleService:LoadSavedLocations() end
   if LocationRecorderService then LocationRecorderService:InitScrollFrame() end
+  if GOBNearbyService then GOBNearbyService:InitScrollFrame() end
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("UNIT_MODEL_CHANGED")
   self:RegisterEvent("PLAYER_DEAD")

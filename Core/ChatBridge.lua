@@ -84,11 +84,12 @@ function ChatBridge:Route(frame, text, r, g, b, id)
   local isPrimary = (frame == DEFAULT_CHAT_FRAME)
     or (frame and frame.GetName and frame:GetName() == "ChatFrame1")
 
-  -- Strip WoW color codes so patterns match plain text
+  -- Strip WoW formatting so patterns match plain text
   local cleanText = text
   if cleanText then
     cleanText = string.gsub(cleanText, "|c%x%x%x%x%x%x%x%x", "")
     cleanText = string.gsub(cleanText, "|r", "")
+    cleanText = string.gsub(cleanText, "|H.-|h(.-)|h", "%1")
   end
 
   for _, entry in ipairs(self.handlers) do
@@ -108,6 +109,7 @@ function ChatBridge:Route(frame, text, r, g, b, id)
                 MangAdmin:LogAction("ChatBridge error in '"..entry.name.."': "..(handled or "unknown"))
               end
             elseif handled then
+              if not self.shouldSuppress() then suppress = false end
               return true, suppress or false
             end
             break

@@ -94,7 +94,12 @@ function MangAdmin:CreateSettingsSection()
       offY = -94
     },
     text = "Show Chat Output",
-    inherits = "OptionsCheckButtonTemplate"
+    inherits = "OptionsCheckButtonTemplate",
+    script = {{"OnClick", function(self)
+      if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.style then
+        MangAdmin.db.account.style.showchat = self:GetChecked() == 1
+      end
+    end}},
   })
 
   FrameLib:BuildFontString({

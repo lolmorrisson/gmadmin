@@ -18,10 +18,6 @@
 -- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
 
--- Initializing dynamic frames with LUA and FrameLib
--- This script must be listed in the .toc after "MangFrames_SectionTele.lua"
--- Also some variables are globally taken from MangAdmin.lua
-
 function MangAdmin:CreateGOSection()
   local transparency = {
     bg = TAConfig:GetTransparency("backgrounds"),
@@ -29,775 +25,245 @@ function MangAdmin:CreateGOSection()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
+  local lblColor = TAConfig:GetColorCode("labeltext")
 
-  FrameLib:BuildButton({
-    name = "ma_objgobutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objgobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -102
-    },
-    text = Locale["ma_OBJGo"]
-  })
+  local NEARBY_ROWS = 10
+  local NEARBY_ROW_H = 18
 
-  FrameLib:BuildButton({
-    name = "ma_objaddbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objaddbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -102
-    },
-    text = Locale["ma_OBJAdd"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_objmovebutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objmovebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -128
-    },
-    text = Locale["ma_OBJMove"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_objturnbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objturnbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -128
-    },
-    text = Locale["ma_OBJTurn"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_objdelbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objdelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -154
-    },
-    text = Locale["ma_OBJDel"]
-  })
-
-
-  FrameLib:BuildButton({
-    name = "ma_objnearbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objnearbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -12
-    },
-    text = Locale["ma_OBJNear"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_objtargetbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_objtargetbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -12
-    },
-    text = Locale["ma_OBJTarget"]
-  })  
-
-  FrameLib:BuildFontString({
-    name = "ma_gobguidlabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "GOb GUID",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -37
-    },
-  })
-
-  FrameLib:BuildFontString({
-    name = "ma_gobentrylabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "GOb EntryID",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 93,
-      offY = -37
-    },
-  })
-  
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_Obj_guidbutton",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -53
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
-  })
-  
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_Obj_idbutton",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -53
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
-  })
-  
-  FrameLib:BuildButton({
-    name = "ma_gobactivatebutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobactivatebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -154
-    },
-    text = Locale["ma_OBJActivate"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_gobaddtempbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobaddtempbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -180
-    },
-    text = Locale["ma_OBJAddTemp"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_gobinfobutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobinfobutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 96,
-      offY = -180
-    },
-    text = Locale["ma_OBJInfo"]
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_gobsetphasebutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobsetphasebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 80,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 12,
-      offY = -206
-    },
-    text = Locale["ma_OBJSetPhase"]
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobsetphaseinput",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 98,
-      offY = -207
-    },
-    maxLetters = 5,
-    multiline = false,
-    inherits = "InputBoxTemplate"
-  })
-  
+  local function BuildBtn(name, w, h, pos, offX, offY, text)
     FrameLib:BuildButton({
-    name = "ma_gobmodelrotatelbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmodelrotatelbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 30,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 191,
-      offY = -12
-    },
-    text = "<<"
-  })
+      name = name, group = "go", parent = ma_midframe,
+      texture = { name = name.."_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+      size = { width = w, height = h },
+      setpoint = { pos = pos, offX = offX, offY = offY },
+      text = text,
+    })
+  end
 
-  FrameLib:BuildButton({
-    name = "ma_gobmodelrotaterbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmodelrotaterbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 30,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 227,
-      offY = -12
-    },
-    text = ">>"
-  })
+  local function BuildGroup(header, offX, headerOffY, buttons)
+    FrameLib:BuildFontString({
+      name = "ma_gobgrid_"..header:lower():gsub("%s", "").."_header",
+      group = "go", parent = ma_midframe,
+      text = lblColor..header.."|r",
+      setpoint = { pos = "TOPLEFT", offX = offX, offY = headerOffY },
+    })
+    for _, def in ipairs(buttons) do
+      BuildBtn(def[1], 84, 20, "TOPLEFT", offX, def[2], def[3])
+    end
+  end
 
-  FrameLib:BuildButton({
-    name = "ma_gobmodelzoominbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmodelzoominbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 261,
-      offY = -12
-    },
-    text = "+"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_gobmodelzoomoutbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmodelzoomoutbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 15,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 282,
-      offY = -12
-    },
-    text = "-"
-  })
-
+  ---------------------------------------------------------------------------
+  -- MODEL PREVIEW (left)
+  ---------------------------------------------------------------------------
   FrameLib:BuildFrame({
-    type = "PlayerModel",
-    name = "ma_gobjectmodel",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 210,
-      height = 210
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 182,
-      offY = -38
-    },
-    inherits = nil
+    type = "PlayerModel", name = "ma_gobjectmodel", group = "go", parent = ma_midframe,
+    size = { width = 160, height = 250 },
+    setpoint = { pos = "TOPLEFT", offX = 0, offY = -8 },
   })
 
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobtargetinfo",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobtargetinfo_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 180,
-      height = 80
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 398,
-      offY = 0
-    },
-    maxLetters = 1000,
-    multiline = true,
-    textcolor = {1, 1, 1, 1.0}
-  })
+  local ctrlBtns = {
+    { "ma_gobmodelrotatelbutton", 25, 35,  "<<=" },
+    { "ma_gobmodelrotaterbutton", 25, 61,  "=>>" },
+    { "ma_gobmodelzoominbutton",  15, 88,  "+" },
+    { "ma_gobmodelzoomoutbutton", 15, 104, "-" },
+  }
+  for _, def in ipairs(ctrlBtns) do
+    BuildBtn(def[1], def[2], 15, "TOPLEFT", def[3], -260, def[4])
+  end
 
-  
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobinfoinfo",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobinfoinfo_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 180,
-      height = 80
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 398,
-      offY = -145
-    },
-    maxLetters = 1000,
-    multiline = true,
-    textcolor = {1, 1, 1, 1.0}
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobdisplayid",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 60,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 116,
-      offY = -79
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
-  })
+  ---------------------------------------------------------------------------
+  -- IDENTIFY (below model controls) — labels stacked above boxes
+  ---------------------------------------------------------------------------
+  local col1 = 174
+  local idBoxW = 70
 
   FrameLib:BuildFontString({
-    name = "ma_gobdisplayidlabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "DisplayID:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 42,
-      offY = -82
-    },
+    name = "ma_gobgrid_identify_header", group = "go", parent = ma_midframe,
+    text = lblColor.."Identify|r",
+    setpoint = { pos = "TOPLEFT", offX = col1, offY = -8 },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_gobmoveforwardbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmoveforwardbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 640,
-      offY = -12
-    },
-    text = "FWD"
+  local idRows = {
+    { "ma_gobguidlabel",      "GUID",    "ma_Obj_guidbutton",   -28 },
+    { "ma_gobentrylabel",     "Entry",   "ma_Obj_idbutton",     -72 },
+    { "ma_gobdisplayidlabel", "Display", "ma_gobdisplayid",     -116 },
+    { "ma_gobphaselabel",     "Phase",   "ma_gobsetphaseinput", -160 },
+  }
+  for _, row in ipairs(idRows) do
+    FrameLib:BuildFontString({
+      name = row[1], group = "go", parent = ma_midframe,
+      text = lblColor..row[2].."|r",
+      setpoint = { pos = "TOPLEFT", offX = col1, offY = row[4] },
+    })
+    FrameLib:BuildFrame({
+      type = "EditBox", name = row[3], group = "go", parent = ma_midframe,
+      size = { width = idBoxW, height = 20 },
+      setpoint = { pos = "TOPLEFT", offX = col1, offY = row[4] - 12 },
+      inherits = "InputBoxTemplate",
+    })
+  end
+
+  ---------------------------------------------------------------------------
+  -- ACTIONS (column right of Identify)
+  ---------------------------------------------------------------------------
+  local col2 = 270
+
+  BuildGroup("Object Actions", col2, -8, {
+    { "ma_objgobutton",        -28,  Locale["ma_OBJGo"] },
+    { "ma_objaddbutton",       -52,  Locale["ma_OBJAdd"] },
+    { "ma_gobaddtempbutton",   -76,  Locale["ma_OBJAddTemp"] },
+    { "ma_objmovebutton",      -100, Locale["ma_OBJMove"] },
+    { "ma_objturnbutton",      -124, Locale["ma_OBJTurn"] },
+    { "ma_objdelbutton",       -148, Locale["ma_OBJDel"] },
+    { "ma_gobactivatebutton",  -172, Locale["ma_OBJActivate"] },
+    { "ma_gobinfobutton",      -196, Locale["ma_OBJInfo"] },
+    { "ma_gobsetphasebutton",  -220, Locale["ma_OBJSetPhase"] },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_gobmoveleftbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmoveleftbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 584,
-      offY = -38
-    },
-    text = "LEFT"
+  ---------------------------------------------------------------------------
+  -- NEARBY OBJECTS (center, scrollable list)
+  ---------------------------------------------------------------------------
+  local nearbyX = 360
+  local nearbyW = 220
+  local nearbyListH = NEARBY_ROWS * (NEARBY_ROW_H + 2) + 4
+
+  FrameLib:BuildFontString({
+    name = "ma_gobgrid_nearby_header", group = "go", parent = ma_midframe,
+    text = lblColor.."Nearby Objects|r",
+    setpoint = { pos = "TOPLEFT", offX = nearbyX, offY = -8 },
   })
 
-  FrameLib:BuildButton({
-    name = "ma_gobmoverightbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmoverightbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 696,
-      offY = -38
-    },
-    text = "RIGHT"
+  -- List Near / distance / Target row — centered across nearbyW
+  local nbBtnW = 80
+  local nbDistW = 40
+  local nbGap = 8
+  local nbTotalW = nbBtnW + nbGap + nbDistW + nbGap + nbBtnW
+  local nbStartX = nearbyX + (nearbyW - nbTotalW) / 2
+
+  BuildBtn("ma_objnearbutton", nbBtnW, 20, "TOPLEFT", nbStartX, -26, Locale["ma_OBJNear"])
+
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_gobnear_dist", group = "go", parent = ma_midframe,
+    size = { width = nbDistW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = nbStartX + nbBtnW + nbGap + 3, offY = -22 },
+    inherits = "InputBoxTemplate",
   })
 
-  FrameLib:BuildButton({
-    name = "ma_gobmovebackbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmovebackbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 640,
-      offY = -64
-    },
-    text = "BACK"
-  })
+  BuildBtn("ma_objtargetbutton", nbBtnW, 20, "TOPLEFT", nbStartX + nbBtnW + nbGap + nbDistW + nbGap, -26, Locale["ma_OBJTarget"])
 
-  FrameLib:BuildButton({
-    name = "ma_gobspawnherebutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobspawnherebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 640,
-      offY = -38
-    },
-    text = "HERE"
-  })
+  local rowW = nearbyW - 4
 
-  FrameLib:BuildButton({
-    name = "ma_gobmoveupbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmoveupbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 706,
-      offY = -12
-    },
-    text = "UP"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_gobmovedownbutton",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobmovedownbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 40,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 706,
-      offY = -64
-    },
-    text = "DOWN"
-  })
-
-  FrameLib:BuildButton({
-    type = "CheckButton",
-    name = "ma_spawnonmovecheck",
-    group = "go",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 615,
-      offY = -80
-    },
-    text = "Add On Move",
-    inherits = "OptionsCheckButtonTemplate"
-  })
-
-  FrameLib:BuildButton({
-    type = "CheckButton",
-    name = "ma_moveonmovecheck",
-    group = "go",
-    parent = ma_midframe,
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 615,
-      offY = -105
-    },
-    text = "Move on Move",
-    inherits = "OptionsCheckButtonTemplate"
+  -- Scroll frame background
+  FrameLib:BuildFrame({
+    name = "ma_gobnearby_bg", group = "go", parent = ma_midframe,
+    texture = { name = "ma_gobnearby_bg_texture", color = {0, 0, 0, 0.7} },
+    size = { width = nearbyW, height = nearbyListH },
+    setpoint = { pos = "TOPLEFT", offX = nearbyX, offY = -50 },
   })
 
   FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobmovedistforwardback",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 696,
-      offY = -155
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
+    type = "ScrollFrame",
+    name = "ma_gobnearby_scroll", group = "go", parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = nearbyW + 20, height = nearbyListH },
+    setpoint = { pos = "TOPLEFT", offX = nearbyX, offY = -50 },
+    inherits = "FauxScrollFrameTemplate",
   })
 
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobmovedistleftright",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 696,
-      offY = -181
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
+  -- Pull scrollbar back inside the visible background area
+  local sb = getglobal("ma_gobnearby_scrollScrollBar")
+  if sb then
+    sb:ClearAllPoints()
+    sb:SetPoint("TOPRIGHT", ma_gobnearby_bg, "TOPRIGHT", -2, -16)
+    sb:SetPoint("BOTTOMRIGHT", ma_gobnearby_bg, "BOTTOMRIGHT", -2, 16)
+  end
+
+  -- List rows
+  for i = 1, NEARBY_ROWS do
+    local entryName = "ma_gobnearby_row" .. i
+    local sp
+    if i == 1 then
+      sp = { pos = "TOPLEFT", relTo = "ma_gobnearby_bg", relPos = "TOPLEFT", offX = 2, offY = -2 }
+    else
+      sp = { pos = "TOPLEFT", relTo = "ma_gobnearby_row" .. (i - 1), relPos = "BOTTOMLEFT", offY = -2 }
+    end
+    FrameLib:BuildButton({
+      name = entryName, group = "go", parent = ma_midframe,
+      setpoint = sp,
+      texture = { name = entryName .. "_texture", color = {color.btn.r, color.btn.g, color.btn.b, 0.35} },
+      text = "",
+      size = { width = rowW, height = NEARBY_ROW_H },
+      script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown") end}},
+    })
+  end
+
+  -- Status line below the list
+  FrameLib:BuildFontString({
+    name = "ma_gobnearby_status", group = "go", parent = ma_midframe,
+    text = "",
+    setpoint = { pos = "TOPLEFT", offX = nearbyX, offY = -50 - nearbyListH - 4 },
   })
 
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_gobmovedistupdown",
-    group = "go",
-    parent = ma_midframe,
-    size = {
-      width = 50,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 696,
-      offY = -207
-    },
-    maxLetters = 10,
-    multiline = false,
-    inherits = "InputBoxTemplate"
-  })
+  ---------------------------------------------------------------------------
+  -- PLACEMENT (far right): directional pad + distance settings
+  ---------------------------------------------------------------------------
+  local padCol = 609
+  local padTop = -8
+
+  -- D-pad dimensions
+  local btnW = 48
+  local btnGap = 4
+  local dpadW = btnW * 3 + btnGap * 2
+  local padCenter = padCol + dpadW / 2
 
   FrameLib:BuildFontString({
-    name = "ma_gobmovedistanceslabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "Move Distances",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 602,
-      offY = -131
-    },
+    name = "ma_gobgrid_placement_header", group = "go", parent = ma_midframe,
+    text = lblColor.."Placement|r",
+    setpoint = { pos = "TOPLEFT", offX = padCenter - 30, offY = padTop },
   })
 
-  FrameLib:BuildFontString({
-    name = "ma_gobmovedistforwardbacklabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "Fwd/Back:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 605,
-      offY = -158
-    },
-  })
+  -- D-pad: XY cross
+  local crossLeft = padCol
+  local crossCenter = padCol + btnW + btnGap
+  local crossRight = padCol + (btnW + btnGap) * 2
 
-  FrameLib:BuildFontString({
-    name = "ma_gobmovedistleftrightlabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "Left/Right:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 605,
-      offY = -184
-    },
-  })
+  BuildBtn("ma_gobmoveforwardbutton", btnW, 20, "TOPLEFT", crossCenter,  -38, "FWD")
+  BuildBtn("ma_gobmoveleftbutton",    btnW, 20, "TOPLEFT", crossLeft,    -62, "LEFT")
+  BuildBtn("ma_gobmoverightbutton",   btnW, 20, "TOPLEFT", crossRight,   -62, "RIGHT")
+  BuildBtn("ma_gobmovebackbutton",    btnW, 20, "TOPLEFT", crossCenter,  -86, "BACK")
 
-  FrameLib:BuildFontString({
-    name = "ma_gobmovedistupdownlabel",
-    group = "go",
-    parent = ma_midframe,
-    text = "Up/Down:",
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 605,
-      offY = -210
-    },
-  })
+  -- Z axis: UP/DOWN pair centered below cross
+  local zLeft = crossLeft + 26
+  local zRight = zLeft + btnW + btnGap
+  BuildBtn("ma_gobmoveupbutton",      btnW, 20, "TOPLEFT", zLeft,  -120, "UP")
+  BuildBtn("ma_gobmovedownbutton",    btnW, 20, "TOPLEFT", zRight, -120, "DOWN")
 
+  -- Checkboxes centered under the d-pad
+  local cbX = padCenter - 52
   FrameLib:BuildButton({
-    name = "ma_gobshowmodel",
-    group = "go",
-    parent = ma_midframe,
-    texture = {
-      name = "ma_gobshowmodel_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 60,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      offX = 303,
-      offY = -12
-    },
-    text = "Show"
+    type = "CheckButton", name = "ma_spawnonmovecheck", group = "go", parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = cbX, offY = -162 },
+    text = "Add On Move", inherits = "OptionsCheckButtonTemplate",
+  })
+  FrameLib:BuildButton({
+    type = "CheckButton", name = "ma_moveonmovecheck", group = "go", parent = ma_midframe,
+    setpoint = { pos = "TOPLEFT", offX = cbX, offY = -190 },
+    text = "Move on Move", inherits = "OptionsCheckButtonTemplate",
+  })
+
+  -- Move Distance centered under checkboxes
+  local distTotalW = 88
+  local distX = padCenter - distTotalW / 2
+  FrameLib:BuildFontString({
+    name = "ma_gobmovedistlabel", group = "go", parent = ma_midframe,
+    text = "Dist:",
+    setpoint = { pos = "TOPLEFT", offX = distX, offY = -226 },
+  })
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_gobmovedist", group = "go", parent = ma_midframe,
+    size = { width = 50, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = distX + 38, offY = -222 },
+    inherits = "InputBoxTemplate",
   })
 
 end
