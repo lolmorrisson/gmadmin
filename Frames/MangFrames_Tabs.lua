@@ -190,32 +190,6 @@ function MangAdmin:CreateTabs()
   })
 
   FrameLib:BuildButton({
-    name = "ma_tabbutton_misc",
-    group = "tabbuttons",
-    parent = ma_topframe,
-    texture = {
-      name = "ma_tabbutton_misc_texture",
-      color = {color.bg.r, color.bg.g, color.bg.b, transparency.bg},
-      gradient = {
-        orientation = "vertical",
-        min = {102,102,102,0},
-        max = {color.bg.r, color.bg.g, color.bg.b, transparency.bg}
-      }
-    },
-    size = {
-      width = 42,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_tabbutton_ticket",
-      relPos = "TOPRIGHT",
-      offX = 4
-    },
-    text = Locale["tabmenu_Misc"]
-  })
-
-  FrameLib:BuildButton({
     name = "ma_tabbutton_server",
     group = "tabbuttons",
     parent = ma_topframe,
@@ -235,7 +209,7 @@ function MangAdmin:CreateTabs()
     },
     setpoint = {
       pos = "TOPLEFT",
-      relTo = "ma_tabbutton_misc",
+      relTo = "ma_tabbutton_ticket",
       relPos = "TOPRIGHT",
       offX = 4
     },

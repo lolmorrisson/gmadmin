@@ -29,6 +29,17 @@ function MangAdmin:CreateMiniMenu()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
+
+  -- Size the bar to fit logo + tab buttons (20px btn, 2px gap). Update mmTabBtnCount
+  -- when adding/removing minimenu entries.
+  local mmBtnH = 20
+  local mmBtnGap = 2
+  local mmTabBtnCount = 13
+  local mmTopInset = 20   -- logo (2 + 16) + gap before first tab button
+  local mmBottomPad = 2
+  local mmFrameInset = 4  -- ma_miniframe inset inside ma_minibgframe (2 top + 2 bottom)
+  local mmInnerH = mmTopInset + mmTabBtnCount * mmBtnH + (mmTabBtnCount - 1) * mmBtnGap + mmBottomPad
+  local mmBgH = mmInnerH + mmFrameInset
   
   -- [[ MiniMenu Elements ]]
   FrameLib:BuildFrame({
@@ -41,7 +52,7 @@ function MangAdmin:CreateMiniMenu()
     draggable = true,
     size = {
       width = 28,
-      height = 332
+      height = mmBgH
     },
     setpoint = {
       pos = "RIGHT"
@@ -58,7 +69,7 @@ function MangAdmin:CreateMiniMenu()
     },
     size = {
       width = 24,
-      height = 328
+      height = mmInnerH
     },
     setpoint = {
       pos = "TOPLEFT",
@@ -219,28 +230,6 @@ function MangAdmin:CreateMiniMenu()
   })
   
   FrameLib:BuildButton({
-    name = "ma_mm_miscbutton",
-    group = "minimenu",
-    parent = ma_miniframe,
-    texture = {
-      name = "ma_mm_miscbutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
-    },
-    size = {
-      width = 20,
-      height = 20
-    },
-    setpoint = {
-      pos = "TOPLEFT",
-      relTo = "ma_mm_ticketbutton",
-      relPos = "BOTTOMLEFT",
-      offX = 0,
-      offY = -2
-    },
-    text = "Mi"
-  })
-  
-  FrameLib:BuildButton({
     name = "ma_mm_serverbutton",
     group = "minimenu",
     parent = ma_miniframe,
@@ -254,7 +243,7 @@ function MangAdmin:CreateMiniMenu()
     },
     setpoint = {
       pos = "TOPLEFT",
-      relTo = "ma_mm_miscbutton",
+      relTo = "ma_mm_ticketbutton",
       relPos = "BOTTOMLEFT",
       offX = 0,
       offY = -2

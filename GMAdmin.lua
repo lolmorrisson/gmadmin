@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------------------------------------
 --
--- TrinityAdmin Version 3.x
+-- GMAdmin Version 1.0.0
 -- TrinityAdmin is a derivative of MangAdmin.
 --
--- Copyright (C) 2018 Free Software Foundation, Inc.
+-- Copyright (C) 2026 Free Software Foundation, Inc.
 -- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
 -- This is free software: you are free to change and redistribute it.
 -- There is NO WARRANTY, to the extent permitted by law.
@@ -355,15 +355,48 @@ local searchTypeButtons = {
   event    = "ma_eventbutton",
 }
 
+local function brightenColor(r, g, b, boost)
+  boost = boost or 0.35
+  return math.min(r + boost, 1), math.min(g + boost, 1), math.min(b + boost, 1)
+end
+
 function MangAdmin:ToggleTabButton(group)
+  -- Selected tab: full-opacity "lit" gradient from the Settings background color.
+  -- Inactive tabs are deliberately recessed (low alpha) so the active tab reads clearly.
+  -- Tab chrome ignores background transparency — that setting is for panel fills, not tabs.
+  local bgR, bgG, bgB = TAConfig:GetColor("backgrounds")
+  local hiR, hiG, hiB = brightenColor(bgR, bgG, bgB, 0.62)
+  local midR, midG, midB = brightenColor(bgR, bgG, bgB, 0.28)
+  local topR = math.floor(hiR * 255 + 0.5)
+  local topG = math.floor(hiG * 255 + 0.5)
+  local topB = math.floor(hiB * 255 + 0.5)
+  local baseR = math.floor(midR * 255 + 0.5)
+  local baseG = math.floor(midG * 255 + 0.5)
+  local baseB = math.floor(midB * 255 + 0.5)
+  local valR, valG, valB = TAConfig:GetColor("valuetext")
+  local bodyR, bodyG, bodyB = TAConfig:GetColor("bodytext")
+
   FrameLib:HandleGroup("tabbuttons",
   function(button)
-    if button:GetName() == "ma_tabbutton_"..group then
-      getglobal(button:GetName().."_texture"):SetGradientAlpha("vertical", 102, 102, 102, 1, 102, 102, 102, 0.7)
-    else
-      getglobal(button:GetName().."_texture"):SetGradientAlpha("vertical", 102, 102, 102, 0, 102, 102, 102, 0.7)
+    local tex = getglobal(button:GetName().."_texture")
+    local isSelected = button:GetName() == "ma_tabbutton_"..group
+    if tex then
+      if isSelected then
+        tex:SetGradientAlpha("vertical", topR, topG, topB, 1, baseR, baseG, baseB, 1)
+      else
+        tex:SetGradientAlpha("vertical", 48, 48, 48, 0.12, 32, 32, 32, 0.28)
+      end
+    end
+    local label = button.GetFontString and button:GetFontString()
+    if label then
+      if isSelected then
+        label:SetTextColor(valR, valG, valB, 1)
+      else
+        label:SetTextColor(bodyR, bodyG, bodyB, 0.5)
+      end
     end
   end)
+  self._activeTabGroup = group
 end
 
 function MangAdmin:ToggleContentGroup(group)
@@ -400,7 +433,7 @@ function MangAdmin:InstantGroupToggle(group)
 end
 
 function MangAdmin:HideAllGroups()
-  local groups = {"main", "char", "npc", "go", "tele", "ticket", "server", "misc", "log", "who", "search", "bots", "settings"}
+  local groups = {"main", "char", "npc", "go", "tele", "ticket", "server", "log", "who", "search", "bots", "settings"}
   for _, g in ipairs(groups) do
     FrameLib:HandleGroup(g, function(frame) frame:Hide() end)
   end
@@ -649,7 +682,6 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_tabbutton_npc,    Locale["tt_NpcButton"],    function() MangAdmin:InstantGroupToggle("npc") end)
   self:PrepareScript(ma_tabbutton_go,     Locale["tt_GOButton"],     function() MangAdmin:InstantGroupToggle("go") end)
   self:PrepareScript(ma_tabbutton_tele,   Locale["tt_TeleButton"],   function() MangAdmin:InstantGroupToggle("tele") end)
-  self:PrepareScript(ma_tabbutton_misc,   Locale["tt_MiscButton"],   function() MangAdmin:InstantGroupToggle("misc") end)
   self:PrepareScript(ma_tabbutton_server, Locale["tt_ServerButton"], function() MangAdmin:InstantGroupToggle("server") end)
   self:PrepareScript(ma_tabbutton_log,    Locale["tt_LogButton"],    function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_tabbutton_who,    nil,                       function() MangAdmin:InstantGroupToggle("who") end)
@@ -664,7 +696,6 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_mm_gobutton,      Locale["tt_GOButton"],     function() MangAdmin:InstantGroupToggle("go") end)
   self:PrepareScript(ma_mm_telebutton,    Locale["tt_TeleButton"],   function() MangAdmin:InstantGroupToggle("tele") end)
   self:PrepareScript(ma_mm_ticketbutton,  Locale["tt_TicketButton"], function() ShowTicketTab() end)
-  self:PrepareScript(ma_mm_miscbutton,    Locale["tt_MiscButton"],   function() MangAdmin:InstantGroupToggle("misc") end)
   self:PrepareScript(ma_mm_serverbutton,  Locale["tt_ServerButton"], function() MangAdmin:InstantGroupToggle("server") end)
   self:PrepareScript(ma_mm_logbutton,     Locale["tt_LogButton"],    function() MangAdmin:InstantGroupToggle("log") end)
   self:PrepareScript(ma_mm_whobutton,     nil,                       function() MangAdmin:InstantGroupToggle("who") end)

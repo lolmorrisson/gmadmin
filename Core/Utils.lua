@@ -277,3 +277,23 @@ function MangAdmin:NPC_GUID_Get_org()
   ma_NPC_idbutton:SetText(str2)
   self:LogAction("NPC_EntryID_Get for val "..str2..".")
 end
+
+-- User-facing version from GMAdmin.toc ## Version (re-read on full client login, not /reload).
+function GetGMAdminVersionString()
+  if GetNumAddOns and GetAddOnInfo and GetAddOnMetadata then
+    for i = 1, GetNumAddOns() do
+      local name = GetAddOnInfo(i)
+      if name and string.lower(name) == "gmadmin" then
+        local version = GetAddOnMetadata(i, "Version")
+        if version and version ~= "" then
+          return version
+        end
+        break
+      end
+    end
+  end
+  if MAJOR_VERSION and MINOR_VERSION then
+    return MAJOR_VERSION.." v"..MINOR_VERSION
+  end
+  return "GMAdmin"
+end

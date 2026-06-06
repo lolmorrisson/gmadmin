@@ -1,14 +1,14 @@
 ## Interface: 40300
 ## Title: GMAdmin
 ## Author: GMAdmin Dev team + Manground Dev Team
-## Version: 3.3.5a
-## Notes: This addon works with TrinityCore 4.3.4 & 3.3.5a clients.
-## URL: http://code.google.com/p/trinityadmin/
+## Version: 1.0.0
+## Notes: This addon works with 4.3.4 & probably mostly with 3.3.5a clients.
+## URL: http://code.google.com/p/gmadmin/
 ## Name: GMAdmin
 ## License: GPLv3
-## X-Date: 10 August 2010
+## X-Date: 6 June 2026
 ## X-eMail: 
-## X-Website: http://code.google.com/p/trinityadmin/
+## X-Website: http://code.google.com/p/gmadmin/
 ## OptionalDeps: AceLibrary,AceEvent-2.0,AceHook-2.1,AceDebug-2.0,AceLocale-2.2,AceConsole-2.0,AceAddon-2.0
 ## DefaultState: Enabled
 ## LoadOnDemand: 0
@@ -90,7 +90,6 @@ Frames\MangFrames_RecorderPopup.lua
 Frames\MangFrames_SectionLog.lua
 Frames\MangFrames_SectionChar.lua
 Frames\MangFrames_SectionTicket.lua
-Frames\MangFrames_SectionMisc.lua
 Frames\MangFrames_SectionServer.lua
 Frames\MangFrames_SectionNpc.lua
 Frames\MangFrames_SectionNpc2.lua

@@ -12,6 +12,81 @@
 ServerService = ServerService or {}
 ServerService._collectingEvents = false
 ServerService._evtCollectStart = 0
+ServerService.lastUpdateDiff = nil
+ServerService.lastAverageDiff = nil
+
+local function parseDiffNumber(raw)
+  if raw == nil then return nil end
+  local s = strtrim(tostring(raw))
+  s = string.gsub(s, "%.$", "")
+  return tonumber(s)
+end
+
+local function stripChatFormatting(text)
+  local clean = text or ""
+  clean = string.gsub(clean, "|c%x%x%x%x%x%x%x%x", "")
+  clean = string.gsub(clean, "|r", "")
+  clean = string.gsub(clean, "|H.-|h(.-)|h", "%1")
+  return clean
+end
+
+-- Extract both metrics from the same chat line (EmuCoach / some cores combine them).
+local function parseDiffMetrics(text)
+  local clean = stripChatFormatting(text)
+  local averageRaw = string.match(clean, "[Aa]verage update time diff:%s*([%d%.]+)")
+    or string.match(clean, "[Aa]verage [Tt]ime [Dd]iff:%s*([%d%.]+)")
+    or string.match(clean, "[Aa]verage time diff:%s*([%d%.]+)")
+  local updateRaw = string.match(clean, "[Uu]pdate [Tt]ime [Dd]iff:%s*([%d%.]+)")
+    or string.match(clean, "[Uu]pdate time diff:%s*([%d%.]+)")
+    or string.match(clean, "[Uu]pdate diff:%s*([%d%.]+)")
+    or string.match(clean, "[Cc]urrent update time diff:%s*([%d%.]+)")
+  if not updateRaw and Strings and Strings["ma_GmatchUpdateDiff"] then
+    for raw in string.gmatch(clean, Strings["ma_GmatchUpdateDiff"]) do
+      updateRaw = string.match(raw, "^([%d%.]+)")
+      if updateRaw then break end
+    end
+  end
+  return parseDiffNumber(updateRaw), parseDiffNumber(averageRaw)
+end
+
+local function applyDiffMetrics(text)
+  local updateN, averageN = parseDiffMetrics(text)
+  local changed = false
+  if updateN ~= nil then
+    ServerService.lastUpdateDiff = updateN
+    changed = true
+  end
+  if averageN ~= nil then
+    ServerService.lastAverageDiff = averageN
+    changed = true
+  end
+  if changed then
+    ServerService:RefreshDiffLabels()
+  end
+  return changed
+end
+
+function ServerService:RefreshDiffLabels()
+  if ma_lagmetertext2 then
+    if self.lastUpdateDiff ~= nil then
+      ma_lagmetertext2:SetText("Update Diff: "..self.lastUpdateDiff)
+    else
+      ma_lagmetertext2:SetText("Update Diff: ...")
+    end
+  end
+  if ma_difftext then
+    if self.lastAverageDiff ~= nil then
+      ma_difftext:SetText("Average Diff: "..self.lastAverageDiff)
+    else
+      ma_difftext:SetText("Average Diff: ...")
+    end
+  end
+end
+
+function ServerService:GetUpdateDiffForGraph()
+  if self.lastUpdateDiff ~= nil then return self.lastUpdateDiff end
+  return 0
+end
 
 function ServerService:StopCollecting()
   ServerService._collectingEvents = false
@@ -116,15 +191,20 @@ function ServerService:Initialize()
     priority = 40,
   })
 
-  ChatBridge:Register("server_update_diff", {
-    patterns = { "Update time diff: (.*)" },
-    handler = function(text, frame, diff)
-      if ma_difftext then
-        ma_difftext:SetText(diff)
-      end
+  -- One handler for both diff fields: ChatBridge only runs a single handler per
+  -- message, so separate handlers caused combined lines to fill average only.
+  ChatBridge:Register("server_diff_metrics", {
+    patterns = {
+      "[Uu]pdate time diff",
+      "[Uu]pdate diff:",
+      "[Aa]verage time diff",
+      "[Aa]verage update time diff",
+    },
+    handler = function(text, frame)
+      applyDiffMetrics(text)
       return true, ChatBridge.shouldSuppress()
     end,
-    priority = 40,
+    priority = 39,
   })
 
   ChatBridge:Register("server_active_connections", {

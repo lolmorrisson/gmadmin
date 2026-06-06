@@ -76,6 +76,9 @@ function MangAdmin:CreateServerSection()
   lagTimer:Show()
 
   local graph2X = 6 + graphFrm + graphGap
+  local graphCaptionLine1Y = graphY - graphFrm - 4
+  local graphCaptionLine2Y = graphY - graphFrm - 18
+  local graph2TextW = graphFrm + 40
 
   FrameLib:BuildFrame({
     name = "ma_netgraphframe2",
@@ -91,17 +94,21 @@ function MangAdmin:CreateServerSection()
     name = "ma_lagmetertext2",
     group = "server",
     parent = ma_midframe,
-    text = "Update Diff",
-    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphY - graphFrm - 4 }
+    text = "Update Diff: ...",
+    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphCaptionLine1Y }
   })
+  ma_lagmetertext2:SetWidth(graph2TextW)
+  ma_lagmetertext2:SetJustifyH("LEFT")
 
   FrameLib:BuildFontString({
     name = "ma_difftext",
     group = "server",
     parent = ma_midframe,
-    text = "",
-    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphY - graphFrm - 18 }
+    text = "Average Diff: ...",
+    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphCaptionLine2Y }
   })
+  ma_difftext:SetWidth(graph2TextW)
+  ma_difftext:SetJustifyH("LEFT")
 
   RealGraph = Graph:CreateGraphRealtime("ma_netgraph_diff", ma_netgraphframe2, "CENTER", "CENTER", 0, 0, graphSize, graphSize)
   local z = RealGraph
@@ -119,8 +126,7 @@ function MangAdmin:CreateServerSection()
     if diffCounter > (tonumber(ma_delayparam:GetText()) or 20000) then
       MangAdmin:ChatMsg(".server info")
       diffCounter = 0
-      local s = ma_difftext:GetText() or "0"
-      local sNum = tonumber(s) or 0
+      local sNum = (ServerService and ServerService.GetUpdateDiffForGraph and ServerService:GetUpdateDiffForGraph()) or 0
       if sNum > 100 then
         z:SetBarColors({1.0, 0.0, 0.0, 1.0}, {1.0, 0.0, 0.0, 1.0})
       else
@@ -139,7 +145,7 @@ function MangAdmin:CreateServerSection()
     group = "server",
     parent = ma_midframe,
     size = { width = 80, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 430, offY = -2 },
+    setpoint = { pos = "TOPLEFT", offX = 450, offY = -2 },
     inherits = "UIDropDownMenuTemplate"
   })
 
@@ -164,10 +170,11 @@ function MangAdmin:CreateServerSection()
   })
 
   ---------------------------------------------------------------------------
-  -- ZONE 2: Announce (below graphs)
+  -- ZONE 2: Announce (below graph captions — extra gap so it is not squished)
   ---------------------------------------------------------------------------
   local graphBottomX = graph2X + graphFrm
-  local announceY = graphY - graphFrm - 34
+  local announceGapBelowCaptions = 28
+  local announceY = graphCaptionLine2Y - 14 - announceGapBelowCaptions
 
   FrameLib:BuildFrame({
     type = "EditBox",
@@ -446,7 +453,7 @@ function MangAdmin:CreateServerSection()
   })
 
   ---------------------------------------------------------------------------
-  -- ZONE 3: Server info bar (bottom)
+  -- Server info bar (bottom) — created before weather so weather can anchor above it
   ---------------------------------------------------------------------------
   FrameLib:BuildFrame({
     name = "ma_serverinfobar",
@@ -458,7 +465,6 @@ function MangAdmin:CreateServerSection()
     inherits = nil
   })
 
-  -- Row 1: uptime + online counts. Row 2: world revision (single line, no width = no wrap).
   FrameLib:BuildFontString({
     name = "ma_infouptimetext",
     group = "server",
@@ -513,6 +519,57 @@ function MangAdmin:CreateServerSection()
     size = { width = 60, height = 20 },
     setpoint = { pos = "CENTER", relPos = "RIGHT", offX = -40, offY = 0 },
     text = "Refresh"
+  })
+
+  -- Group 4: Weather — single row anchored in the gap above the info bar
+  local g4H = 28
+  local weatherAboveInfo = 14
+  local weatherRowY = -10
+  local weatherLabelW = 58
+  local weatherDropdownW = 120
+  local weatherDropdownLayoutW = 142
+  local weatherGap = 16
+  local weatherDropdownX = pad + weatherLabelW
+  local weatherBtnX = weatherDropdownX + weatherDropdownLayoutW + weatherGap - 10
+  local weatherLabelX = pad + 8
+  local weatherLabelY = weatherRowY + 3
+  local weatherBtnY = weatherRowY + 2
+
+  FrameLib:BuildFrame({
+    name = "ma_srv_weatherpanel",
+    group = "server",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = panelW, height = g4H },
+    setpoint = { pos = "BOTTOMLEFT", relTo = ma_serverinfobar, relPos = "TOPLEFT", offX = panelX - 10, offY = weatherAboveInfo },
+    inherits = nil
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srv_weather_label",
+    group = "server",
+    parent = ma_srv_weatherpanel,
+    text = lblClr..Locale["ma_WeatherLabel"].."|r",
+    setpoint = { pos = "LEFT", relTo = ma_srv_weatherpanel, relPos = "TOPLEFT", offX = weatherLabelX, offY = weatherLabelY },
+  })
+
+  FrameLib:BuildFrame({
+    name = "ma_weatherdropdown",
+    group = "server",
+    parent = ma_srv_weatherpanel,
+    size = { width = weatherDropdownW, height = 20 },
+    setpoint = { pos = "LEFT", relTo = ma_srv_weatherpanel, relPos = "TOPLEFT", offX = weatherDropdownX, offY = weatherRowY },
+    inherits = "UIDropDownMenuTemplate",
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_changeweatherbutton",
+    group = "server",
+    parent = ma_srv_weatherpanel,
+    texture = BtnTex("ma_changeweatherbutton_texture"),
+    size = { width = 110, height = 20 },
+    setpoint = { pos = "LEFT", relTo = ma_srv_weatherpanel, relPos = "TOPLEFT", offX = weatherBtnX, offY = weatherBtnY },
+    text = Locale["ma_ApplyWeatherButton"],
   })
 
 end

@@ -523,7 +523,7 @@ function MangAdmin:CreateSettingsSection()
     name = "ma_settingsversiontext",
     group = "settings",
     parent = ma_midframe,
-    text = MAJOR_VERSION.." v"..MINOR_VERSION,
+    text = GetGMAdminVersionString(),
     setpoint = {
       pos = "BOTTOMRIGHT",
       offX = -10,

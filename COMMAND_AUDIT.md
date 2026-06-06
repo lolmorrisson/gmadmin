@@ -228,6 +228,7 @@ These commands are wired up and functional in the addon.
 | `.server motd` | `Commands_Server.lua` (ShowMotd) |
 | `.server set motd` | `Commands_Server.lua` (SetMotd) |
 | `.server plimit` | `Commands_Server.lua` (SetPlayerLimit) |
+| `.wchange` | `Commands_Misc.lua` (ChangeWeather) / Server tab Maintenance panel |
 | `.reload` (generic) | `Commands_Server.lua` (dropdown) |
 | `.reload smart_scripts` | `Commands_Server.lua` (ReloadScripts) |
 
@@ -268,7 +269,6 @@ These commands are wired up and functional in the addon.
 | `.whispers` | `Commands_Main.lua` |
 | `.taxicheat` | `Commands_Main.lua` |
 | `.hover` | `Commands_Main.lua` |
-| `.wchange` | `Commands_Misc.lua` |
 | `.setskill` | `Commands_Domain.lua` |
 | `.send mail` | `Commands_Domain.lua` |
 
@@ -375,7 +375,7 @@ Commands where we have some subcommands but not all.
 
 ---
 
-## Weather Expansion (Misc Page)
+## Weather Expansion (Server Tab)
 
 Current weather dropdown has 5 options. Could expand with intensity variants:
 

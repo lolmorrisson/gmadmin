@@ -395,11 +395,6 @@ function InitControls()
     { ma_closeticketbutton,     "Silently close the ticket without notifying the player",     function() Ticket("close") end },
   })
 
-  --[[ Misc Tab ]]
-  BindButtons({
-    { ma_changeweatherbutton,  nil,                               function() ChangeWeather(UIDropDownMenu_GetSelectedValue(ma_weatherdropdown)) end },
-  })
-
   --[[ Settings Tab ]]
   BindButtons({
     { ma_bgcolorshowbutton,    nil,                               function() ShowColorPicker("bg") end },
@@ -448,6 +443,7 @@ function InitControls()
     { ma_serverclosedonbutton,       Locale["tt_ServerClosedOnButton"],     function() StaticPopup_Show("GMADMIN_CONFIRM_SERVER_CLOSED") end },
     { ma_serverclosedoffbutton,      Locale["tt_ServerClosedOffButton"],    function() SetClosed(false) end },
     { ma_cleancorpsesbutton,         Locale["tt_CleanCorpsesButton"],       function() CleanCorpses() end },
+    { ma_changeweatherbutton,        Locale["tt_ApplyWeatherButton"],       function() ChangeWeather(UIDropDownMenu_GetSelectedValue(ma_weatherdropdown)) end },
 
     -- MOTD panel
     { ma_setmotdbutton,              Locale["tt_SetMotdButton"],            function() SetMotd(ma_motdeditbox:GetText()) end },

@@ -588,11 +588,6 @@ function Return_enUS()
 
 
 
---[[Misc Tab]]
-  --[[Name]]
-    ["tabmenu_Misc"]                  = "MISC",
-    ["tt_MiscButton"]                 = "Toggle a window with miscellaneous actions.",
-
 --[[Settings Tab]]
   --[[Name]]
     ["tabmenu_Settings"]              = "SETTINGS",
@@ -605,12 +600,6 @@ function Return_enUS()
     ["cmd_toggle"]                    = "Toggle the main window",
     ["cmd_transparency"]              = "Toggle the basic transparency (0.5 or 1.0)",
     ["cmd_tooltip"]                   = "Toggle wether the button tooltips are shown or not",
-  --[[Other]]
-    ["ma_WeatherFine"]                = "Fine",
-    ["ma_WeatherFog"]                 = "Fog",
-    ["ma_WeatherRain"]                = "Rain",
-    ["ma_WeatherSnow"]                = "Snow",
-    ["ma_WeatherSand"]                = "Sand",
 
 
 
@@ -627,6 +616,7 @@ function Return_enUS()
     ["tt_ServerClosedOnButton"]       = "Block new player connections (maintenance mode).",
     ["tt_ServerClosedOffButton"]      = "Allow new player connections.",
     ["tt_CleanCorpsesButton"]         = "Force an immediate corpse cleanup pass.",
+    ["tt_ApplyWeatherButton"]         = "Apply the selected world weather.",
     ["tt_SetMotdButton"]              = "Set the server Message of the Day.",
     ["tt_ShowMotdButton"]             = "Display the current Message of the Day.",
     ["tt_SetPlayerLimitButton"]       = "Set the maximum number of allowed players.",
@@ -640,6 +630,13 @@ function Return_enUS()
     ["ma_ServerClosedOnButton"]       = "Closed: ON",
     ["ma_ServerClosedOffButton"]      = "Closed: OFF",
     ["ma_CleanCorpsesButton"]         = "Clean Corpses",
+    ["ma_WeatherLabel"]               = "Weather:",
+    ["ma_ApplyWeatherButton"]         = "Apply Weather",
+    ["ma_WeatherFine"]                = "Fine",
+    ["ma_WeatherFog"]                 = "Fog",
+    ["ma_WeatherRain"]                = "Rain",
+    ["ma_WeatherSnow"]                = "Snow",
+    ["ma_WeatherSand"]                = "Sand",
     ["ma_SetMotdButton"]              = "Set MOTD",
     ["ma_ShowMotdButton"]             = "Show MOTD",
     ["ma_SetPlayerLimitButton"]       = "Set Limit",
