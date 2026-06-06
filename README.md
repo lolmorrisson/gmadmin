@@ -1,4 +1,4 @@
-![GMAdmin Logo](/Textures/logo.png)
+# GMAdmin
 
 GMAdmin is a GM/staff interface addon for TrinityCore private servers.
 

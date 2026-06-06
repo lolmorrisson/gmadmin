@@ -137,7 +137,7 @@ function TicketService:RegisterChatBridge()
   ChatBridge:Register("ticket_new_notification", {
     patterns = { "New ticket from(.+)" },
     handler = function(text, frame, name)
-      MangAdmin:SetIcon(ROOT_PATH.."Textures\\icon2.tga")
+      MangAdmin:SetIcon(GMAdmin_ICON_ALERT)
       PlaySoundFile(ROOT_PATH.."Sound\\mail.wav")
       MangAdmin:LogAction("Got new ticket from: "..name)
       return true, false

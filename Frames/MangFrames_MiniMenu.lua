@@ -27,12 +27,12 @@ function MangAdmin:CreateMiniMenu()
   }
   local color = TAConfig:GetStyleColors()
 
-  -- Size the bar to fit logo + tab buttons (20px btn, 2px gap). Update mmTabBtnCount
+  -- Size the bar to fit title button + tab buttons (20px btn, 2px gap). Update mmTabBtnCount
   -- when adding/removing minimenu entries.
   local mmBtnH = 20
   local mmBtnGap = 2
   local mmTabBtnCount = 13
-  local mmTopInset = 20   -- logo (2 + 16) + gap before first tab button
+  local mmTopInset = 20   -- title button (2 + 16) + gap before first tab button
   local mmBottomPad = 2
   local mmFrameInset = 4  -- ma_miniframe inset inside ma_minibgframe (2 top + 2 bottom)
   local mmInnerH = mmTopInset + mmTabBtnCount * mmBtnH + (mmTabBtnCount - 1) * mmBtnGap + mmBottomPad
@@ -81,16 +81,18 @@ function MangAdmin:CreateMiniMenu()
     group = "minimenu",
     parent = ma_miniframe,
     texture = {
-      file = ROOT_PATH.."Textures\\icon.tga"
+      name = "ma_mm_logoframe_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
     },
     size = {
-      width = 16,
-      height = 16
+      width = 20,
+      height = 14
     },
     setpoint = {
       pos = "TOP",
       offY = -2
     },
+    text = "GM",
     inherits = nil
   })
   

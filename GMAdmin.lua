@@ -39,7 +39,9 @@ GOBState.gettingGOBinfoinfo = 0
 -------------------------------------------------------------------------------------------------------------
 MAJOR_VERSION = "GMAdmin-1.0"
 MINOR_VERSION = 1
-ROOT_PATH     = "Interface\\AddOns\\GMAdmin\\"
+ROOT_PATH          = "Interface\\AddOns\\GMAdmin\\"
+GMAdmin_ICON       = "Interface\\Icons\\INV_Misc_Book_09"
+GMAdmin_ICON_ALERT = "Interface\\Icons\\Mail_GMIcon"
 if not AceLibrary then error(MAJOR_VERSION .. " requires AceLibrary") end
 if not AceLibrary:IsNewVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
@@ -119,7 +121,7 @@ function MangAdmin:OnInitialize()
   MangAdmin.clickableTooltip = true
   MangAdmin.hasIcon = true
   MangAdmin.hideWithoutStandby = true
-  MangAdmin:SetIcon(ROOT_PATH.."Textures\\icon.tga")
+  MangAdmin:SetIcon(GMAdmin_ICON)
   tinsert(UISpecialFrames, "ma_bgframe")
   tinsert(UISpecialFrames, "ma_popupframe")
   for i = 1, NUM_CHAT_WINDOWS do
@@ -302,7 +304,7 @@ function MangAdmin:OnTooltipUpdate()
   if ticketCount == 0 then
     local cat = Tablet:AddCategory("columns", 1)
     cat:AddLine("text", Locale["ma_TicketsNoNew"])
-    MangAdmin:SetIcon(ROOT_PATH.."Textures\\icon.tga")
+    MangAdmin:SetIcon(GMAdmin_ICON)
   else
     local cat = Tablet:AddCategory(
       "columns", 1,
@@ -332,7 +334,7 @@ function MangAdmin:OnTooltipUpdate()
         )
       end
     end
-    MangAdmin:SetIcon(ROOT_PATH.."Textures\\icon2.tga")
+    MangAdmin:SetIcon(GMAdmin_ICON_ALERT)
   end
   Tablet:SetHint(Locale["ma_IconHint"])
 end
