@@ -1,14 +1,25 @@
 -------------------------------------------------------------------------------------------------------------
 --
--- TrinityAdmin Version 3.x
+-- GMAdmin
 -- Core/Config.lua - Centralized defaults and configuration accessors
 --
+--
+-- Fork of TrinityAdmin / MangAdmin. See CREDITS.md.
+--
+-- Copyright (C) 2018 Free Software Foundation, Inc.
+-- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+-- This is free software: you are free to change and redistribute it.
+-- There is NO WARRANTY, to the extent permitted by law.
+--
+-- You should have received a copy of the GNU General Public License
+-- along with this program; if not, write to the Free Software
+-- Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 -------------------------------------------------------------------------------------------------------------
 
 TAConfig = TAConfig or {}
 
 -------------------------------------------------------------------------------------------------------------
--- Default tables (extracted from TrinityAdmin.lua RegisterDefaults)
+-- Default tables (extracted from GMAdmin.lua RegisterDefaults)
 -------------------------------------------------------------------------------------------------------------
 
 TAConfig.charDefaults = {

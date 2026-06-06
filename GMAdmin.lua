@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------------------------------------
 --
 -- GMAdmin Version 1.0.0
--- TrinityAdmin is a derivative of MangAdmin.
+-- Fork of TrinityAdmin / MangAdmin. See CREDITS.md.
 --
--- Copyright (C) 2026 Free Software Foundation, Inc.
+-- Copyright (C) 2018 Free Software Foundation, Inc.
 -- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
 -- This is free software: you are free to change and redistribute it.
 -- There is NO WARRANTY, to the extent permitted by law.
@@ -12,11 +12,8 @@
 -- along with this program; if not, write to the Free Software
 -- Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 --
--- Official Forums: http://groups.google.com/group/trinityadmin
--- GoogleCode Website: http://code.google.com/p/trinityadmin/
--- Subversion Repository: http://trinityadmin.googlecode.com/svn/
--- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
+
 
 -------------------------------------------------------------------------------------------------------------
 -- Globals used by GOB movement system & parser services

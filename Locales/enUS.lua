@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------------------------------------
 --
--- TrinityAdmin Version 3.x
--- TrinityAdmin is a derivative of MangAdmin.
+-- GMAdmin
+-- Fork of TrinityAdmin / MangAdmin. See CREDITS.md.
 --
 -- Copyright (C) 2018 Free Software Foundation, Inc.
 -- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
@@ -12,11 +12,8 @@
 -- along with this program; if not, write to the Free Software
 -- Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 --
--- Official Forums: http://groups.google.com/group/trinityadmin
--- GoogleCode Website: http://code.google.com/p/trinityadmin/
--- Subversion Repository: http://trinityadmin.googlecode.com/svn/
--- Dev Blog: http://trinityadmin.blogspot.com/
 -------------------------------------------------------------------------------------------------------------
+
 --[[
 How to add a localised string:
 1. Look below and find the functional area(Tab) your string belongs in.
@@ -32,7 +29,7 @@ How to add a localised string:
    ["strength"] = "Stärke",
 6. Some of these lines also contain color codes (example: |cFF00FF00 and |r) Don't alter these, please.
 
-TrinityAdmin Locale Team:
+GMAdmin locale contributors (built on the legacy TrinityAdmin / MangAdmin locale files):
 You have received this file which currently contains enUS strings, but will actually be the file for your 
 selected language. 
 1. Edit the first un-commented line below, which should resemble: function Return_enUS(). Change
@@ -50,7 +47,7 @@ selected language.
 5. Please do not edit comments. In LUA, the programming language we use here, code comments are seperated from code by the 
    use of "" (makes anything AFTER it a comment, to the end of the line) or comments can be enclosed between.
 
-If you have any questions, contact iotech.
+If you have any questions, see CREDITS.md or open an issue on the GMAdmin repository.
 ]]
 
 function Return_enUS()

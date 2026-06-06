@@ -1,4 +1,6 @@
-# TrinityAdmin Changelog
+# GMAdmin Changelog
+
+Older entries below refer to the upstream TrinityAdmin/MangAdmin lineage before this fork was renamed GMAdmin.
 
 ### -=[ Revision 53 - 10/19/2018]=-
 - NPC Corrections/Adjustments:
