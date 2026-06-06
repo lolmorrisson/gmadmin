@@ -324,7 +324,13 @@ function MangAdmin:CreateRecorderPopup()
   exportBox:SetAutoFocus(false)
   exportBox:SetFontObject(GameFontHighlightSmall)
   exportBox:SetWidth(listW - 32)
-  exportBox:SetTextColor(1, 1, 1, 1)
+  do
+    local br, bg, bb = 1, 1, 1
+    if TAConfig and TAConfig.GetColor then
+      br, bg, bb = TAConfig:GetColor("valuetext")
+    end
+    exportBox:SetTextColor(br, bg, bb, 1)
+  end
   exportBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   exportScroll:SetScrollChild(exportBox)
 

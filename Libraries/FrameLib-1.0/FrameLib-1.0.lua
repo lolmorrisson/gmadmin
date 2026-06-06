@@ -164,6 +164,19 @@ function FrameLib:BuildFrame(def)
     elseif def.orientation == "VERTICAL" then
         frame:SetOrientation("VERTICAL")
     end
+    -- OptionsSliderTemplate creates Low/High/Text FontStrings from GameFontHighlightSmall/
+    -- GameFontNormalSmall which we don't clone; retint them to the bodytext slot.
+    if def.name and _G.GMAdminFontNormal then
+      local r, g, b = _G.GMAdminFontNormal:GetTextColor()
+      if r then
+        local lo = getglobal(def.name.."Low")
+        local hi = getglobal(def.name.."High")
+        local tx = getglobal(def.name.."Text")
+        if lo then lo:SetTextColor(r, g, b) end
+        if hi then hi:SetTextColor(r, g, b) end
+        if tx then tx:SetTextColor(r, g, b) end
+      end
+    end
   end
   
   if def.type == "PlayerModel" then
@@ -180,7 +193,15 @@ function FrameLib:BuildFrame(def)
     if def.multiline then frame:SetMultiLine(def.multiline) end
     if def.maxletters then frame:SetMaxLetters(def.maxletters) end
     if def.keyboard then frame:EnableKeyboard(def.keyboard) end
-    if def.textcolor then frame:SetTextColor(def.textcolor) end
+    -- Accept either a pre-packaged table {r,g,b,a} / {r=,g=,b=,a=} for def.textcolor,
+    -- otherwise default to the valuetext slot so entry fields theme alongside list rows.
+    if def.textcolor then
+      local c = def.textcolor
+      frame:SetTextColor(c[1] or c.r or 1, c[2] or c.g or 1, c[3] or c.b or 1, c[4] or c.a or 1)
+    elseif TAConfig and TAConfig.GetColor then
+      local r, g, b = TAConfig:GetColor("valuetext")
+      frame:SetTextColor(r, g, b, 1)
+    end
   end
   
   return frame
@@ -194,9 +215,9 @@ function FrameLib:BuildButton(def)
     button:SetWidth(def.size.width or 100)
     button:SetHeight(def.size.height or 100)
   end
-  button:SetNormalFontObject(def.NormalFontObject or GameFontNormal)
-  button:SetHighlightFontObject(def.HighlightFontObject or GameFontHighlight)
-  button:SetDisabledFontObject(def.DisabledFontObject or GameFontDisable)	
+  button:SetNormalFontObject(def.NormalFontObject or _G.GMAdminFontNormal or GameFontNormal)
+  button:SetHighlightFontObject(def.HighlightFontObject or _G.GMAdminFontHighlight or GameFontHighlight)
+  button:SetDisabledFontObject(def.DisabledFontObject or _G.GMAdminFontDisable or GameFontDisable)
   button:ClearAllPoints()
   button:SetPoint(def.setpoint.pos or "CENTER", def.setpoint.relTo or button:GetParent() or UIParent, def.setpoint.relPos or def.setpoint.pos or "CENTER", def.setpoint.offX or 0, def.setpoint.offY or 0)
   t = def.pushedTextOffset 
@@ -209,7 +230,14 @@ function FrameLib:BuildButton(def)
   local t = def.text
   if t then
     if def.type == "CheckButton" and def.inherits == "OptionsCheckButtonTemplate" then
-      getglobal(button:GetName().."Text"):SetText(t)
+      local lbl = getglobal(button:GetName().."Text")
+      lbl:SetText(t)
+      -- OptionsCheckButtonTemplate's label inherits GameFontNormalSmall (gold).
+      -- Force it onto the bodytext slot so checkboxes match every other addon label.
+      if _G.GMAdminFontNormal then
+        local r, g, b = _G.GMAdminFontNormal:GetTextColor()
+        if r then lbl:SetTextColor(r, g, b) end
+      end
     else
       button:SetText(t)
     end
@@ -255,7 +283,8 @@ end
 
 --[[BUILD FONTSTRING]]
 function FrameLib:BuildFontString(def)
-  local fontstr = def.parent:CreateFontString(def.name, def.level or "ARTWORK", def.object or "GameFontNormal")
+  local defaultFontObj = (_G.GMAdminFontNormal and "GMAdminFontNormal") or "GameFontNormal"
+  local fontstr = def.parent:CreateFontString(def.name, def.level or "ARTWORK", def.object or defaultFontObj)
   self:AddGroupFrame(def.group, fontstr)
   local t = def.color	
   if t then 

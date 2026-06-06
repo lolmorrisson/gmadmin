@@ -2,7 +2,7 @@
 --
 -- GMSettingsStatusService - Queries GM setting states on login/reload and highlights toggle buttons
 --
--- Detects: GM Mode (.pin), Visibility (.gm visible), Whispers (.whispers), Fly Mode (toggle only)
+-- Detects: GM Mode (.pin), Visibility (.gm visible), Whispers (.whispers), Fly Mode, Hover Mode
 -- Uses the same green/red button treatment as CheatStatusService.
 --
 -------------------------------------------------------------------------------------------------------------
@@ -14,6 +14,7 @@ GMSettingsStatusService.state = {
   invisible = false,
   whisper = false,
   fly = false,
+  hover = false,
 }
 
 local STATUS_TO_BUTTON = {
@@ -21,6 +22,7 @@ local STATUS_TO_BUTTON = {
   invisible = "ma_invisible",
   whisper   = "ma_whisper",
   fly       = "ma_fly",
+  hover     = "ma_hover",
 }
 
 -------------------------------------------------------------------------------------------------------------
@@ -35,6 +37,11 @@ local function getBtnColor()
     return color.btn.r, color.btn.g, color.btn.b, tr
   end
   return 0.4, 0.4, 0.4, 0.8
+end
+
+function GMSettingsStatusService:SetHover(isOn)
+  self.state.hover = isOn and true or false
+  self:UpdateButtons()
 end
 
 function GMSettingsStatusService:UpdateButtons()
@@ -170,6 +177,24 @@ local function registerChatBridgeHandlers()
     handler = function(text, frame, value)
       GMSettingsStatusService.state.fly = (string.lower(value) == "on")
       GMSettingsStatusService:UpdateButtons()
+      return true, false
+    end,
+    priority = 36,
+  })
+
+  ChatBridge:Register("gm_status_hover_on", {
+    patterns = { "^Hover enabled" },
+    handler = function()
+      GMSettingsStatusService:SetHover(true)
+      return true, false
+    end,
+    priority = 36,
+  })
+
+  ChatBridge:Register("gm_status_hover_off", {
+    patterns = { "^Hover disabled" },
+    handler = function()
+      GMSettingsStatusService:SetHover(false)
       return true, false
     end,
     priority = 36,

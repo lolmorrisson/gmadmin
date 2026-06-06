@@ -31,70 +31,20 @@ function MangAdmin:CreateServerSection()
   end
 
   ---------------------------------------------------------------------------
-  -- ZONE 1: Server Controls Row (top bar, one line)
+  -- ZONE 1: Graphs (top-left, bigger) + Reload controls (top-right)
   ---------------------------------------------------------------------------
-  FrameLib:BuildFrame({
-    name = "ma_reloadtabledropdown",
-    group = "server",
-    parent = ma_midframe,
-    size = { width = 80, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 2, offY = -2 },
-    inherits = "UIDropDownMenuTemplate"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_loadtablebutton",
-    group = "server",
-    parent = ma_midframe,
-    texture = BtnTex("ma_loadtablebutton_texture"),
-    size = { width = 90, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 170, offY = -6 },
-    text = "Reload Table"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_loadscriptsbutton",
-    group = "server",
-    parent = ma_midframe,
-    texture = BtnTex("ma_loadscriptsbutton_texture"),
-    size = { width = 90, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 265, offY = -6 },
-    text = "Reload Scripts"
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_shutdowneditbox",
-    group = "server",
-    parent = ma_midframe,
-    size = { width = 30, height = 20 },
-    setpoint = { pos = "TOPRIGHT", offX = -115, offY = -6 },
-    inherits = "InputBoxTemplate"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_shutdownbutton",
-    group = "server",
-    parent = ma_midframe,
-    texture = BtnTex("ma_shutdownbutton_texture"),
-    size = { width = 100, height = 20 },
-    setpoint = { pos = "TOPRIGHT", offX = -10, offY = -6 },
-    text = Locale["ma_ShutdownButton"]
-  })
-
-  ---------------------------------------------------------------------------
-  -- ZONE 2: Graphs (left) + Announce (below graphs)
-  ---------------------------------------------------------------------------
-  local graphY = -32
-  local graphSize = 120
+  local graphY    = -4
+  local graphSize = 150
+  local graphGap  = 8
+  local graphFrm  = graphSize + 2
 
   FrameLib:BuildFrame({
     name = "ma_netgraphframe",
     group = "server",
     parent = ma_midframe,
     texture = { color = {0,0,0,0.7} },
-    size = { width = graphSize + 2, height = graphSize + 2 },
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = graphY },
+    size = { width = graphFrm, height = graphFrm },
+    setpoint = { pos = "TOPLEFT", offX = 6, offY = graphY },
     inherits = nil
   })
 
@@ -102,8 +52,8 @@ function MangAdmin:CreateServerSection()
     name = "ma_lagmetertext",
     group = "server",
     parent = ma_midframe,
-    text = "^Server Latency",
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = graphY - graphSize - 6 }
+    text = "Server Latency",
+    setpoint = { pos = "TOPLEFT", offX = 6, offY = graphY - graphFrm - 4 }
   })
 
   RealGraph = Graph:CreateGraphRealtime("ma_netgraph_lag", ma_netgraphframe, "CENTER", "CENTER", 0, 0, graphSize, graphSize)
@@ -120,18 +70,20 @@ function MangAdmin:CreateServerSection()
     if lagTimer.NextUpdate > GetTime() then return end
     local down, up, lag = GetNetStats()
     g:AddBar(lag)
-    ma_lagmetertext:SetText("^Server Latency: "..lag.." ms")
+    ma_lagmetertext:SetText("Server Latency: "..lag.." ms")
     lagTimer.NextUpdate = lagTimer.NextUpdate + 1
   end)
   lagTimer:Show()
+
+  local graph2X = 6 + graphFrm + graphGap
 
   FrameLib:BuildFrame({
     name = "ma_netgraphframe2",
     group = "server",
     parent = ma_midframe,
     texture = { color = {0,0,0,0.7} },
-    size = { width = graphSize + 2, height = graphSize + 2 },
-    setpoint = { pos = "TOPLEFT", offX = 140, offY = graphY },
+    size = { width = graphFrm, height = graphFrm },
+    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphY },
     inherits = nil
   })
 
@@ -139,8 +91,8 @@ function MangAdmin:CreateServerSection()
     name = "ma_lagmetertext2",
     group = "server",
     parent = ma_midframe,
-    text = "^Update Diff",
-    setpoint = { pos = "TOPLEFT", offX = 140, offY = graphY - graphSize - 6 }
+    text = "Update Diff",
+    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphY - graphFrm - 4 }
   })
 
   FrameLib:BuildFontString({
@@ -148,7 +100,7 @@ function MangAdmin:CreateServerSection()
     group = "server",
     parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = 140, offY = graphY - graphSize - 20 }
+    setpoint = { pos = "TOPLEFT", offX = graph2X, offY = graphY - graphFrm - 18 }
   })
 
   RealGraph = Graph:CreateGraphRealtime("ma_netgraph_diff", ma_netgraphframe2, "CENTER", "CENTER", 0, 0, graphSize, graphSize)
@@ -181,16 +133,49 @@ function MangAdmin:CreateServerSection()
   end)
   diffTimer:Show()
 
-  -- Announce area (below graphs, matching combined graph width)
-  local announceY = graphY - graphSize - 38
+  -- Reload controls (top-right, beside graphs)
+  FrameLib:BuildFrame({
+    name = "ma_reloadtabledropdown",
+    group = "server",
+    parent = ma_midframe,
+    size = { width = 80, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 430, offY = -2 },
+    inherits = "UIDropDownMenuTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_loadtablebutton",
+    group = "server",
+    parent = ma_midframe,
+    texture = BtnTex("ma_loadtablebutton_texture"),
+    size = { width = 90, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 598, offY = -6 },
+    text = "Reload Table"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_loadscriptsbutton",
+    group = "server",
+    parent = ma_midframe,
+    texture = BtnTex("ma_loadscriptsbutton_texture"),
+    size = { width = 90, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 693, offY = -6 },
+    text = "Reload Scripts"
+  })
+
+  ---------------------------------------------------------------------------
+  -- ZONE 2: Announce (below graphs)
+  ---------------------------------------------------------------------------
+  local graphBottomX = graph2X + graphFrm
+  local announceY = graphY - graphFrm - 34
 
   FrameLib:BuildFrame({
     type = "EditBox",
     name = "ma_announceeditbox",
     group = "server",
     parent = ma_midframe,
-    size = { width = 255, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = announceY },
+    size = { width = graphBottomX - 6, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = 6, offY = announceY },
     inherits = "InputBoxTemplate"
   })
 
@@ -200,7 +185,7 @@ function MangAdmin:CreateServerSection()
     parent = ma_midframe,
     texture = BtnTex("ma_announcebutton_texture"),
     size = { width = 120, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = announceY - 24 },
+    setpoint = { pos = "TOPLEFT", offX = 6, offY = announceY - 24 },
     text = Locale["ma_AnnounceButton"]
   })
 
@@ -210,8 +195,254 @@ function MangAdmin:CreateServerSection()
     parent = ma_midframe,
     texture = BtnTex("ma_resetannouncebutton_texture"),
     size = { width = 120, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = 140, offY = announceY - 24 },
+    setpoint = { pos = "TOPLEFT", offX = 132, offY = announceY - 24 },
     text = Locale["ma_ResetButton"]
+  })
+
+  ---------------------------------------------------------------------------
+  -- ZONE 3: Right-side panels
+  ---------------------------------------------------------------------------
+  local panelX  = 325
+  local panelW  = 455
+  local pad     = 6
+  local rowH    = 22
+  local innerW  = panelW - pad * 2
+  local lblClr  = "|cffffd200"
+  local gap     = 5
+  local editW   = 40
+
+  -- Group 1: Server Lifecycle ----------------------------------------------
+  local g1Y = -32
+  local g1H = 68
+  local actionW = 84
+
+  FrameLib:BuildFrame({
+    name = "ma_srv_lifecyclepanel",
+    group = "server",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = panelW, height = g1H },
+    setpoint = { pos = "TOPLEFT", offX = panelX, offY = g1Y },
+    inherits = nil
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srv_lifecycle_header",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    text = lblClr.."Server Lifecycle|r",
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = -4 }
+  })
+
+  -- Row 1: "Delay (sec):" label + shared editbox
+  local lc1y = -18
+  FrameLib:BuildFontString({
+    name = "ma_srv_delay_label",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    text = "Delay (sec):",
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = lc1y - 3 }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_lifecycledelayeditbox",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    size = { width = 60, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + 75, offY = lc1y },
+    inherits = "InputBoxTemplate"
+  })
+
+  -- Row 2: [Shutdown] [Restart] [Idle Shutdown] [Idle Restart] [Cancel All]
+  local lc2y = lc1y - rowH - 4
+  FrameLib:BuildButton({
+    name = "ma_lifecycleshutdownbutton",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    texture = BtnTex("ma_lifecycleshutdownbutton_texture"),
+    size = { width = actionW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = lc2y },
+    text = Locale["ma_ShutdownButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_lifecyclerestartbutton",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    texture = BtnTex("ma_lifecyclerestartbutton_texture"),
+    size = { width = actionW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + (actionW + gap) * 1, offY = lc2y },
+    text = Locale["ma_RestartButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_lifecycleidleshutdownbutton",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    texture = BtnTex("ma_lifecycleidleshutdownbutton_texture"),
+    size = { width = actionW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + (actionW + gap) * 2, offY = lc2y },
+    text = Locale["ma_IdleShutdownButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_lifecycleidlerestartbutton",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    texture = BtnTex("ma_lifecycleidlerestartbutton_texture"),
+    size = { width = actionW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + (actionW + gap) * 3, offY = lc2y },
+    text = Locale["ma_IdleRestartButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_lifecyclecancelbutton",
+    group = "server",
+    parent = ma_srv_lifecyclepanel,
+    texture = BtnTex("ma_lifecyclecancelbutton_texture"),
+    size = { width = actionW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + (actionW + gap) * 4, offY = lc2y },
+    text = Locale["ma_CancelAllButton"]
+  })
+
+  -- Group 2: Maintenance ---------------------------------------------------
+  local g2Y = g1Y - g1H - 6
+  local g2H = 46
+  local mBtnW = 110
+
+  FrameLib:BuildFrame({
+    name = "ma_srv_maintpanel",
+    group = "server",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = panelW, height = g2H },
+    setpoint = { pos = "TOPLEFT", offX = panelX, offY = g2Y },
+    inherits = nil
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srv_maint_header",
+    group = "server",
+    parent = ma_srv_maintpanel,
+    text = lblClr.."Maintenance|r",
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = -4 }
+  })
+
+  -- Row 1: [Closed: ON] [Closed: OFF] [Clean Corpses]
+  local m1y = -18
+  FrameLib:BuildButton({
+    name = "ma_serverclosedonbutton",
+    group = "server",
+    parent = ma_srv_maintpanel,
+    texture = BtnTex("ma_serverclosedonbutton_texture"),
+    size = { width = mBtnW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = m1y },
+    text = Locale["ma_ServerClosedOnButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_serverclosedoffbutton",
+    group = "server",
+    parent = ma_srv_maintpanel,
+    texture = BtnTex("ma_serverclosedoffbutton_texture"),
+    size = { width = mBtnW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + mBtnW + gap, offY = m1y },
+    text = Locale["ma_ServerClosedOffButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_cleancorpsesbutton",
+    group = "server",
+    parent = ma_srv_maintpanel,
+    texture = BtnTex("ma_cleancorpsesbutton_texture"),
+    size = { width = mBtnW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + (mBtnW + gap) * 2, offY = m1y },
+    text = Locale["ma_CleanCorpsesButton"]
+  })
+
+  -- Group 3: Message of the Day --------------------------------------------
+  local g3Y = g2Y - g2H - 6
+  local g3H = 68
+
+  FrameLib:BuildFrame({
+    name = "ma_srv_motdpanel",
+    group = "server",
+    parent = ma_midframe,
+    texture = { color = {0, 0, 0, 0} },
+    size = { width = panelW, height = g3H },
+    setpoint = { pos = "TOPLEFT", offX = panelX, offY = g3Y },
+    inherits = nil
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srv_motd_header",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    text = lblClr.."Message of the Day|r",
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = -4 }
+  })
+
+  -- Row 1: MOTD editbox
+  local t1y = -18
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_motdeditbox",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    size = { width = innerW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = t1y },
+    inherits = "InputBoxTemplate"
+  })
+
+  -- Row 2: [Set MOTD] [Show MOTD] ... [Player Limit: [___] [Set Limit]]
+  local t2y = t1y - rowH - 4
+  FrameLib:BuildButton({
+    name = "ma_setmotdbutton",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    texture = BtnTex("ma_setmotdbutton_texture"),
+    size = { width = 90, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad, offY = t2y },
+    text = Locale["ma_SetMotdButton"]
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_showmotdbutton",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    texture = BtnTex("ma_showmotdbutton_texture"),
+    size = { width = 90, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + 90 + gap, offY = t2y },
+    text = Locale["ma_ShowMotdButton"]
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_srv_plimit_label",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    text = "Player Limit:",
+    setpoint = { pos = "TOPLEFT", offX = pad + 250, offY = t2y - 3 }
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_plimiteditbox",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    size = { width = editW, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + 330, offY = t2y },
+    inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_setplimitbutton",
+    group = "server",
+    parent = ma_srv_motdpanel,
+    texture = BtnTex("ma_setplimitbutton_texture"),
+    size = { width = 70, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = pad + 330 + editW + gap, offY = t2y },
+    text = Locale["ma_SetPlayerLimitButton"]
   })
 
   ---------------------------------------------------------------------------
@@ -222,9 +453,18 @@ function MangAdmin:CreateServerSection()
     group = "server",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.4} },
-    size = { width = 770, height = 45 },
+    size = { width = 770, height = 52 },
     setpoint = { pos = "BOTTOMLEFT", offX = 10, offY = 5 },
     inherits = nil
+  })
+
+  -- Row 1: uptime + online counts. Row 2: world revision (single line, no width = no wrap).
+  FrameLib:BuildFontString({
+    name = "ma_infouptimetext",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "Server Uptime: ...",
+    setpoint = { pos = "TOPLEFT", offX = 10, offY = -6 }
   })
 
   FrameLib:BuildFontString({
@@ -232,7 +472,7 @@ function MangAdmin:CreateServerSection()
     group = "server",
     parent = ma_serverinfobar,
     text = "Players Online: ...",
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = -6 }
+    setpoint = { pos = "TOPLEFT", offX = 300, offY = -6 }
   })
 
   FrameLib:BuildFontString({
@@ -240,36 +480,39 @@ function MangAdmin:CreateServerSection()
     group = "server",
     parent = ma_serverinfobar,
     text = "Maximum Online: ...",
-    setpoint = { pos = "TOPLEFT", offX = 180, offY = -6 }
+    setpoint = { pos = "TOPLEFT", offX = 455, offY = -6 }
   })
+
+  local revLabelGap = 6
+  FrameLib:BuildFontString({
+    name = "ma_inforevisionlabel",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "",
+    setpoint = { pos = "TOPLEFT", offX = 10, offY = -28 }
+  })
+  ma_inforevisionlabel:SetJustifyH("LEFT")
+  ma_inforevisionlabel:SetJustifyV("TOP")
+  ma_inforevisionlabel:SetText(TAConfig:ApplyCurrentLabelColor(Locale["info_revision"]))
+  FrameLib:BuildFontString({
+    name = "ma_inforevisionvalue",
+    group = "server",
+    parent = ma_serverinfobar,
+    text = "...",
+    nonSpaceWrap = true,
+    setpoint = { pos = "TOPLEFT", relTo = ma_inforevisionlabel, relPos = "TOPRIGHT", offX = revLabelGap, offY = 0 }
+  })
+  ma_inforevisionvalue:SetJustifyH("LEFT")
+  ma_inforevisionvalue:SetJustifyV("TOP")
 
   FrameLib:BuildButton({
     name = "ma_inforefreshbutton",
     group = "server",
     parent = ma_serverinfobar,
     texture = BtnTex("ma_inforefreshbutton_texture"),
-    size = { width = 60, height = 18 },
-    setpoint = { pos = "TOPRIGHT", offX = -10, offY = -4 },
+    size = { width = 60, height = 20 },
+    setpoint = { pos = "CENTER", relPos = "RIGHT", offX = -40, offY = 0 },
     text = "Refresh"
   })
-
-  FrameLib:BuildFontString({
-    name = "ma_infouptimetext",
-    group = "server",
-    parent = ma_serverinfobar,
-    text = "Server Uptime: ...",
-    setpoint = { pos = "TOPLEFT", offX = 10, offY = -24 }
-  })
-
-  FrameLib:BuildFontString({
-    name = "ma_inforevisiontext",
-    group = "server",
-    parent = ma_serverinfobar,
-    text = "TrinityCore Revision: ...",
-    nonSpaceWrap = true,
-    setpoint = { pos = "TOPRIGHT", offX = -10, offY = -24 }
-  })
-  ma_inforevisiontext:SetWidth(450)
-  ma_inforevisiontext:SetJustifyH("RIGHT")
 
 end

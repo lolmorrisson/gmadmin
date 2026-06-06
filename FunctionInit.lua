@@ -40,8 +40,8 @@ function InitControls()
     { ma_poweroffbutton,        Locale["tt_PowerOffButton"],      function() TogglePowerCheat("off") end },
     { ma_flyonbutton,           Locale["tt_FlyOnButton"],         function() ToggleFlyMode("on") end },
     { ma_flyoffbutton,          Locale["tt_FlyOffButton"],        function() ToggleFlyMode("off") end },
-    { ma_hoveronbutton,         Locale["tt_HoverOnButton"],       function() ToggleHoverMode(1) end },
-    { ma_hoveroffbutton,        Locale["tt_HoverOffButton"],      function() ToggleHoverMode(0) end },
+    { ma_hoveronbutton,         Locale["tt_HoverOnButton"],       function() ToggleHoverMode("on") end },
+    { ma_hoveroffbutton,        Locale["tt_HoverOffButton"],      function() ToggleHoverMode("off") end },
     { ma_whisperonbutton,       Locale["tt_WhispOnButton"],       function() ToggleWhisper("on") end },
     { ma_whisperoffbutton,      Locale["tt_WhispOffButton"],      function() ToggleWhisper("off") end },
     { ma_invisibleonbutton,     Locale["tt_InvisOnButton"],       function() ToggleVisible("off") end },
@@ -408,6 +408,9 @@ function InitControls()
     { ma_drowcolorshowbutton,  nil,                               function() ShowColorPicker("drow") end },
     { ma_lblcolorshowbutton,   nil,                               function() ShowColorPicker("lbl") end },
     { ma_linkifiercolorbutton, nil,                               function() ShowColorPicker("linkifier") end },
+    { ma_selbtncolorbutton,    nil,                               function() ShowColorPicker("selbtn") end },
+    { ma_bodytextcolorbutton,  nil,                               function() ShowColorPicker("body") end },
+    { ma_valuetextcolorbutton, nil,                               function() ShowColorPicker("value") end },
     { ma_applystylebutton,     nil,                               function() ApplyStyleChanges() end },
   })
 
@@ -415,9 +418,41 @@ function InitControls()
   BindButtons({
     { ma_announcebutton,       Locale["tt_AnnounceButton"],       function() Announce(ma_announceeditbox:GetText()) end },
     { ma_resetannouncebutton,  nil,                               function() ma_announceeditbox:SetText("") end },
-    { ma_shutdownbutton,       Locale["tt_ShutdownButton"],       function() Shutdown(ma_shutdowneditbox:GetText()) end },
     { ma_loadtablebutton,      nil,                               function() ReloadTable(UIDropDownMenu_GetSelectedValue(ma_reloadtabledropdown)) end },
     { ma_loadscriptsbutton,    nil,                               function() ReloadScripts() end },
+
+    -- Server Lifecycle panel
+    { ma_lifecycleshutdownbutton,    Locale["tt_ShutdownButton"], function()
+      local val = ma_lifecycledelayeditbox:GetText()
+      StaticPopupDialogs["GMADMIN_CONFIRM_SHUTDOWN"].OnAccept = function() Shutdown(val) end
+      StaticPopup_Show("GMADMIN_CONFIRM_SHUTDOWN")
+    end },
+    { ma_lifecyclerestartbutton,     Locale["tt_RestartButton"], function()
+      local val = ma_lifecycledelayeditbox:GetText()
+      StaticPopupDialogs["GMADMIN_CONFIRM_RESTART"].OnAccept = function() ServerRestart(val) end
+      StaticPopup_Show("GMADMIN_CONFIRM_RESTART")
+    end },
+    { ma_lifecycleidleshutdownbutton, Locale["tt_IdleShutdownButton"], function()
+      local val = ma_lifecycledelayeditbox:GetText()
+      StaticPopupDialogs["GMADMIN_CONFIRM_IDLE_SHUTDOWN"].OnAccept = function() IdleShutdown(val) end
+      StaticPopup_Show("GMADMIN_CONFIRM_IDLE_SHUTDOWN")
+    end },
+    { ma_lifecycleidlerestartbutton, Locale["tt_IdleRestartButton"], function()
+      local val = ma_lifecycledelayeditbox:GetText()
+      StaticPopupDialogs["GMADMIN_CONFIRM_IDLE_RESTART"].OnAccept = function() IdleRestart(val) end
+      StaticPopup_Show("GMADMIN_CONFIRM_IDLE_RESTART")
+    end },
+    { ma_lifecyclecancelbutton,      Locale["tt_CancelAllButton"],  function() CancelAll() end },
+
+    -- Maintenance panel
+    { ma_serverclosedonbutton,       Locale["tt_ServerClosedOnButton"],     function() StaticPopup_Show("GMADMIN_CONFIRM_SERVER_CLOSED") end },
+    { ma_serverclosedoffbutton,      Locale["tt_ServerClosedOffButton"],    function() SetClosed(false) end },
+    { ma_cleancorpsesbutton,         Locale["tt_CleanCorpsesButton"],       function() CleanCorpses() end },
+
+    -- MOTD panel
+    { ma_setmotdbutton,              Locale["tt_SetMotdButton"],            function() SetMotd(ma_motdeditbox:GetText()) end },
+    { ma_showmotdbutton,             Locale["tt_ShowMotdButton"],           function() ShowMotd() end },
+    { ma_setplimitbutton,            Locale["tt_SetPlayerLimitButton"],     function() SetPlayerLimit(ma_plimiteditbox:GetText()) end },
   })
 
   --[[ Bots Tab ]]

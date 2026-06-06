@@ -104,6 +104,7 @@ MangAdmin.consoleOpts = {
 -------------------------------------------------------------------------------------------------------------
 function MangAdmin:OnInitialize()
   self:SetLanguage()
+  TAConfig:InitThemedFonts()
   self:CreateFrames()
   self:RegisterChatCommand(Locale["slashcmds"], self.consoleOpts)
   self:InitButtons()
@@ -169,13 +170,22 @@ function MangAdmin:RefreshLabelColors()
       rawset(translations, key, (val:gsub(defaultCode, newCode, 1)))
     end
   end
+  -- Keep in sync with MangFrames_SectionServer.lua revision block (revColW / revLabelGap).
+  if ma_inforevisionlabel then
+    ma_inforevisionlabel:SetText(TAConfig:ApplyCurrentLabelColor(Locale["info_revision"]))
+  end
 end
 
 function MangAdmin:OnEnable()
   self:SetDebugging(true)
   self:RefreshLabelColors()
-  ma_toptext:SetText(Locale["char"].." "..Locale["guid"]..tonumber(UnitGUID("player"), 16))
-  ma_top2text:SetText(Locale["realm"])
+  self:ApplyHeaderTitleStyle()
+  if ma_toptext then
+    ma_toptext:SetText(Locale["char"].." "..Locale["guid"]..tonumber(UnitGUID("player"), 16))
+  end
+  if ma_top2text then
+    ma_top2text:SetText(Locale["realm"])
+  end
   self:SearchReset()
   self:ChatMsg(".server info")
   self:ChatMsg(".account")
@@ -383,18 +393,9 @@ function MangAdmin:InstantGroupToggle(group)
     SubzoneScrollUpdate()
   end
   if group == "search" then
-    if ma_srch_activeevtbtn then ma_srch_activeevtbtn:Hide() end
-    if ma_srch_var1text then ma_srch_var1text:Hide() end
-    if ma_srch_var1box then ma_srch_var1box:Hide() end
-    if ma_srch_var2text then ma_srch_var2text:Hide() end
-    if ma_srch_var2box then ma_srch_var2box:Hide() end
-    local clr = TAConfig:GetStyleColors()
-    local bTr = TAConfig:GetTransparency("buttons")
-    for _, btnName in pairs(searchTypeButtons) do
-      local tex = getglobal(btnName.."_texture")
-      if tex then tex:SetTexture(clr.btn.r, clr.btn.g, clr.btn.b, bTr) end
-    end
-    SearchService.PopupScrollUpdate()
+    -- Default the search type to "item" if the user hasn't picked one yet;
+    -- SetSearchType handles highlighting, var-box visibility, and scroll refresh.
+    MangAdmin:SetSearchType(SearchService._activeType or "item")
   end
 end
 
@@ -416,11 +417,12 @@ function MangAdmin:SetSearchType(searchType)
 
   local color = TAConfig:GetStyleColors()
   local btnTr = TAConfig:GetTransparency("buttons")
+  local selR, selG, selB = TAConfig:GetColor("selectedbutton")
   for sType, btnName in pairs(searchTypeButtons) do
     local tex = getglobal(btnName.."_texture")
     if tex then
       if sType == searchType then
-        tex:SetTexture(1.0, 0.82, 0.0, 0.6)
+        tex:SetTexture(selR, selG, selB, 0.6)
       else
         tex:SetTexture(color.btn.r, color.btn.g, color.btn.b, btnTr)
       end
@@ -557,7 +559,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
       TicketService.ticketDetailContinuation = not isComplete
 
       if ma_ticketdetail then
-        ma_ticketdetail:SetText("|cffffffff" .. msg)
+        ma_ticketdetail:SetText((TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext") or "|cffffffff") .. msg)
       end
       return
     end
@@ -577,7 +579,7 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
     if clean ~= "" then
       TicketService.ticketDetailBuffer = (TicketService.ticketDetailBuffer or "") .. " " .. clean
       if ma_ticketdetail then
-        ma_ticketdetail:SetText("|cffffffff" .. TicketService.ticketDetailBuffer)
+        ma_ticketdetail:SetText((TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext") or "|cffffffff") .. TicketService.ticketDetailBuffer)
       end
     end
 
@@ -855,6 +857,16 @@ function MangAdmin:InitScrollFrames()
   ma_SubzoneScrollBar:SetScript("OnShow", function() SubzoneScrollUpdate() end)
   ma_whoscrollframe:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset - 1, 16, WhoUpdate) end)
   ma_whoscrollframe:SetScript("OnShow", function() WhoUpdate() end)
+  if ma_whosearchbox then
+    ma_whosearchbox:SetScript("OnTextChanged", function()
+      if ma_whoscrollframe then
+        FauxScrollFrame_SetOffset(ma_whoscrollframe, 0)
+      end
+      WhoUpdate()
+    end)
+    ma_whosearchbox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    ma_whosearchbox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  end
   ma_mailscrollframe:SetScrollChild(ma_maileditbox)
   ma_maileditbox:SetScript("OnTextChanged", function() MangAdmin:UpdateMailBytesLeft() end)
   ma_maileditbox:SetScript("OnCursorChanged", function() ScrollingEdit_OnCursorChanged(self, x, y, w, h) end)

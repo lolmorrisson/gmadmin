@@ -22,6 +22,49 @@
 -- This script must be listed in the .toc after "MangAdmin.lua"
 -- Also some variables are globally taken from MangAdmin.lua
 
+-- Header band height (title row below tabs). Original 80; 72 trims top gap slightly.
+local TOP_FRAME_HEIGHT = 72
+local TOP_FRAME_TOP_OFFSET = -2
+local MID_FRAME_TOP_OFFSET = -(math.abs(TOP_FRAME_TOP_OFFSET) + TOP_FRAME_HEIGHT + 1)
+local MID_FRAME_HEIGHT = 355 + (80 - TOP_FRAME_HEIGHT)
+
+-- Extra multiplier on top of the largest Blizzard header font (1.0 = no scale).
+local HEADER_TITLE_SCALE = 1.55
+
+local TITLE_FONT_CANDIDATES = {
+  "QuestFont_Outline_Huge",
+  "SystemFont_Shadow_Huge1",
+  "GameFontHighlightHuge",
+  "GameFontNormalHuge",
+  "GameFontNormalLarge",
+}
+
+local function GetTitleFontName()
+  for i = 1, #TITLE_FONT_CANDIDATES do
+    local name = TITLE_FONT_CANDIDATES[i]
+    if _G[name] then
+      return name
+    end
+  end
+  return "GameFontNormalLarge"
+end
+
+function MangAdmin:ApplyHeaderTitleStyle()
+  if not ma_logotext then return end
+  local fontObj = _G[GetTitleFontName()]
+  local fontPath, fontSize = fontObj:GetFont()
+  if not fontPath or fontPath == "" then
+    fontPath = select(1, GameFontNormal:GetFont()) or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+  end
+  if not fontSize or fontSize < 1 then
+    fontSize = 24
+  end
+  ma_logotext:SetFont(fontPath, fontSize, "OUTLINE")
+  if ma_logotextHolder then
+    ma_logotextHolder:SetScale(HEADER_TITLE_SCALE)
+  end
+end
+
 function MangAdmin:CreateStartFrames()
   local transparency = {
     bg = TAConfig:GetTransparency("backgrounds"),
@@ -29,7 +72,7 @@ function MangAdmin:CreateStartFrames()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
-  
+
   -- [[ Main Elements ]]
   FrameLib:BuildFrame({ --Main Window Frame
     name = "ma_bgframe",
@@ -73,7 +116,7 @@ function MangAdmin:CreateStartFrames()
   ma_menubgframe:SetScript("OnDragStart", function() ma_bgframe:StartMoving() end)
   ma_menubgframe:SetScript("OnDragStop", function() ma_bgframe:StopMovingOrSizing() end)
 
-  FrameLib:BuildFrame({ --Top Window Frame that has TrinityAdmin Logo
+  FrameLib:BuildFrame({ --Top Window Frame (title + session info)
     name = "ma_topframe",
     group = "bg",
     parent = ma_bgframe,
@@ -82,11 +125,11 @@ function MangAdmin:CreateStartFrames()
     },
     size = {
       width = 790,
-      height = 80 --Original 80
+      height = TOP_FRAME_HEIGHT
     },
     setpoint = {
       pos = "TOP",
-      offY = -2
+      offY = TOP_FRAME_TOP_OFFSET
     },
     inherits = nil
   })
@@ -100,34 +143,16 @@ function MangAdmin:CreateStartFrames()
     },
     size = {
       width = 790,
-      height = 355
+      height = MID_FRAME_HEIGHT
     },
     setpoint = {
       pos = "TOP",
-      offY = -83
+      offY = MID_FRAME_TOP_OFFSET
     },
     inherits = nil
   })
 
-  FrameLib:BuildFrame({
-    name = "ma_logoframe",
-    group = "bg",
-    parent = ma_topframe,
-    texture = {
-      file = ROOT_PATH.."Textures\\logo.tga"
-    },
-    size = {
-      width = 512,
-      height = 64
-    },
-    setpoint = {
-      pos = "LEFT",
-      offX = 10
-    },
-    inherits = nil
-  })
-
-  FrameLib:BuildFontString({
+  ma_toptext = FrameLib:BuildFontString({
     name = "ma_toptext",
     group = "bg",
     parent = ma_topframe,
@@ -139,7 +164,7 @@ function MangAdmin:CreateStartFrames()
     }
   })
 
-  FrameLib:BuildFontString({
+  ma_top2text = FrameLib:BuildFontString({
     name = "ma_top2text",
     group = "bg",
     parent = ma_topframe,
@@ -150,5 +175,17 @@ function MangAdmin:CreateStartFrames()
       offY = 20
     }
   })
-  
+
+  ma_logotextHolder = CreateFrame("Frame", "ma_logotextHolder", ma_topframe)
+  FrameLib:AddGroupFrame("bg", ma_logotextHolder)
+  ma_logotextHolder:SetSize(220, 32)
+  ma_logotextHolder:SetPoint("BOTTOMLEFT", ma_topframe, "BOTTOMLEFT", 6, 12)
+
+  ma_logotext = ma_logotextHolder:CreateFontString("ma_logotext", "ARTWORK", GetTitleFontName())
+  FrameLib:AddGroupFrame("bg", ma_logotext)
+  ma_logotext:SetPoint("BOTTOMLEFT", ma_logotextHolder, "BOTTOMLEFT", 0, 0)
+  ma_logotext:SetJustifyH("LEFT")
+  MangAdmin:ApplyHeaderTitleStyle()
+  ma_logotext:SetText(TAConfig:GetColorCode("labeltext").."GMAdmin|r")
+
 end

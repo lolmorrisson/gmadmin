@@ -65,14 +65,15 @@ function GMCommands.ToggleFlyMode(value)
 end
 
 function GMCommands.ToggleHoverMode(value)
-  MangAdmin:ChatMsg(".hover "..value)
-  local status
-  if value == 1 then
-    status = "on"
+  local turningOn = (value == 1 or value == "on")
+  if turningOn then
+    MangAdmin:ChatMsg(".hover 1")
   else
-    status = "off"
+    -- .hover 0 can reply "Hover disabled" without actually clearing hover on some cores
+    MangAdmin:ChatMsg(".hover off")
   end
-  MangAdmin:LogAction("Turned Hover-mode "..status..".")
+  MangAdmin:LogAction("Turned Hover-mode "..(turningOn and "on" or "off")..".")
+  -- UI state is driven only by server "Hover enabled/disabled" replies.
 end
 
 function GMCommands.ToggleWhisper(value)
@@ -88,6 +89,15 @@ function GMCommands.ToggleVisible(value)
   MangAdmin:ChatMsg(".gm visible "..value)
   if value == "on" then
     MangAdmin:LogAction("Turned you visible.")
+    -- Server-side quirk: on this emulator `.gm visible on` does not fully
+    -- clear the immunity flags set by `.gm visible off`, so mobs keep
+    -- treating us as non-hostile (yellow). Sending `.gm off` here scrubs
+    -- those flags. We only do it when GM mode is *already* off, otherwise
+    -- we'd silently toggle GM mode off behind the user's back.
+    if GMSettingsStatusService and GMSettingsStatusService.state
+       and GMSettingsStatusService.state.gm == false then
+      MangAdmin:ChatMsg(".gm off")
+    end
   else
     MangAdmin:LogAction("Turned you invisible.")
   end
@@ -232,7 +242,11 @@ end
 function GMCommands.ToggleWaterwalk(value)
   MangAdmin:ChatMsg(".waterwalk "..value)
   MangAdmin:LogAction("Turned Waterwalk to "..value..".")
-  if CheatStatusService then CheatStatusService:RequestStatus() end
+  -- Optimistic UI update; do not call RequestStatus here because legacy
+  -- .waterwalk may not update the cheat flag that .cheat status reports.
+  if CheatStatusService then
+    CheatStatusService:SetWater(value == "on")
+  end
 end
 
 function GMCommands.ToggleAccountlock(value)

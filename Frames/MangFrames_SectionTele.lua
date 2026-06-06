@@ -179,8 +179,8 @@ function MangAdmin:CreateTeleSection()
   ---------------------------------------------------------------------------
   -- Restyle rows: light font, no solid texture, config-driven highlight
   ---------------------------------------------------------------------------
-  local lightFont = GameFontHighlight
-  local dimFont   = GameFontDisable
+  local lightFont = _G.GMAdminFontHighlight or GameFontHighlight
+  local dimFont   = _G.GMAdminFontDisable or GameFontDisable
   local dr, dg, db = TAConfig:GetColor("datarows")
 
   local prefixes = {
@@ -194,7 +194,7 @@ function MangAdmin:CreateTeleSection()
       local row = getglobal(grp.name .. i)
       if row then
         row:SetNormalFontObject(lightFont)
-        row:SetHighlightFontObject(GameFontHighlight)
+        row:SetHighlightFontObject(lightFont)
         row:SetDisabledFontObject(dimFont)
 
         local tex = getglobal(grp.name .. i .. "_texture")

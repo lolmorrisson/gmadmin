@@ -12,14 +12,16 @@ function MangAdmin:CreateWhoSection()
     frm = TAConfig:GetTransparency("frames")
   }
   local color = TAConfig:GetStyleColors()
+  local lblColor = TAConfig:GetColorCode("labeltext")
 
   local PAD = 12
   local BTN_W = 80
   local BTN_H = 20
   local BTN_STEP = 22
   local BTN_GROUP_GAP = 5
-  local ROW_COUNT = 17
+  local ROW_COUNT = 15
   local ROW_H = 16
+  local LIST_TOP_GAP = 8  -- gap below Clear/Refresh/search row
 
   local function BuildBtn(name, w, h, pos, offX, offY, text)
     FrameLib:BuildButton({
@@ -38,83 +40,137 @@ function MangAdmin:CreateWhoSection()
   BuildBtn("ma_showwhobutton", 100, BTN_H, "TOPLEFT", PAD + 108, -PAD, Locale["ma_ShowWhoButton"])
 
   ---------------------------------------------------------------------------
-  -- Selected player header (Acct / Char / Map labels)
+  -- Selected player detail column.
+  -- Layout (top→bottom) groups each label with its own data block:
+  --   Acct: LOL
+  --   [account info: GUID / AccID / GM Level / IP / Login / Latency]
+  --   Char: Lol
+  --   [char info: Race / Class / Level / Money / Played]
+  --   Map / Area / Zone
+  --   Phase
   ---------------------------------------------------------------------------
-  local headerY = -(PAD + BTN_H + 14)
+  local infoX = PAD
+  local infoW = 220
+  local infoH1 = 75   -- account editbox height
+  local infoH2 = 65   -- char editbox height
+  local LBL_ROW_H  = 16  -- vertical slot reserved for a label line
+  local SECTION_PAD = 6  -- gap between a data block and the next label
+  local WORLD_GAP  = 10  -- gap before the Map/Phase lines
 
+  local acctLabelY = -(PAD + BTN_H + 14)
+  local acctBoxY   = acctLabelY - LBL_ROW_H
+  local charLabelY = acctBoxY - infoH1 - SECTION_PAD
+  local charBoxY   = charLabelY - LBL_ROW_H
+  local whereY     = charBoxY - infoH2 - WORLD_GAP
+  local phaseY     = whereY - LBL_ROW_H
+
+  ---------------------------------------------------------------------------
+  -- Acct: <name>   + account-level detail box
+  ---------------------------------------------------------------------------
   FrameLib:BuildFontString({
     name = "ma_whoidlabel", group = "who", parent = ma_midframe,
-    text = Locale["ma_acctdetail"],
-    setpoint = { pos = "TOPLEFT", offX = PAD, offY = headerY },
+    text = lblColor..Locale["ma_acctdetail"].."|r",
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = acctLabelY },
   })
   FrameLib:BuildFontString({
     name = "ma_whoid", group = "who", parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = PAD + 34, offY = headerY },
+    setpoint = { pos = "TOPLEFT", offX = infoX + 34, offY = acctLabelY },
   })
+
+  FrameLib:BuildFrame({
+    name = "ma_who_acctbg", group = "who", parent = ma_midframe,
+    texture = { color = {0.1, 0.1, 0.1, 0.35} },
+    size = { width = infoW, height = infoH1 + 4 },
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = acctBoxY + 2 },
+  })
+
+  -- Display-only FontString (was an EditBox; the panel isn't user-editable).
+  FrameLib:BuildFontString({
+    name = "ma_whodetail", group = "who", parent = ma_midframe,
+    text = "", justifyH = "LEFT",
+    setpoint = { pos = "TOPLEFT", offX = infoX + 4, offY = acctBoxY - 2 },
+  })
+  ma_whodetail:SetWidth(infoW - 8)
+  ma_whodetail:SetJustifyV("TOP")
+
+  ---------------------------------------------------------------------------
+  -- Char: <name>  + character-level detail box
+  ---------------------------------------------------------------------------
   FrameLib:BuildFontString({
     name = "ma_wholabel", group = "who", parent = ma_midframe,
-    text = Locale["ma_chardetail"],
-    setpoint = { pos = "TOPLEFT", offX = PAD + 100, offY = headerY },
+    text = lblColor..Locale["ma_chardetail"].."|r",
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = charLabelY },
   })
   FrameLib:BuildFontString({
     name = "ma_who", group = "who", parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = PAD + 134, offY = headerY },
+    setpoint = { pos = "TOPLEFT", offX = infoX + 34, offY = charLabelY },
   })
+
+  FrameLib:BuildFrame({
+    name = "ma_who_charbg", group = "who", parent = ma_midframe,
+    texture = { color = {0.1, 0.1, 0.1, 0.35} },
+    size = { width = infoW, height = infoH2 + 4 },
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = charBoxY + 2 },
+  })
+
+  -- Display-only FontString (was an EditBox; the panel isn't user-editable).
+  FrameLib:BuildFontString({
+    name = "ma_whodetail2", group = "who", parent = ma_midframe,
+    text = "", justifyH = "LEFT",
+    setpoint = { pos = "TOPLEFT", offX = infoX + 4, offY = charBoxY - 2 },
+  })
+  ma_whodetail2:SetWidth(infoW - 8)
+  ma_whodetail2:SetJustifyV("TOP")
+
+  ---------------------------------------------------------------------------
+  -- World location (logically belongs with the character, so it sits below)
+  ---------------------------------------------------------------------------
   FrameLib:BuildFontString({
     name = "ma_whowhere", group = "who", parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = PAD, offY = headerY - 16 },
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = whereY },
   })
   FrameLib:BuildFontString({
     name = "ma_whophase", group = "who", parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = PAD, offY = headerY - 30 },
+    setpoint = { pos = "TOPLEFT", offX = infoX, offY = phaseY },
   })
 
   ---------------------------------------------------------------------------
-  -- Left info panel (unified background behind two contiguous EditBoxes)
-  ---------------------------------------------------------------------------
-  local infoX = PAD
-  local infoY = headerY - 72
-  local infoW = 220
-  local infoH1 = 75
-  local infoGap = 14
-  local infoH2 = 65
-  local infoTotalH = infoH1 + infoGap + infoH2
-
-  FrameLib:BuildFrame({
-    name = "ma_who_infobg", group = "who", parent = ma_midframe,
-    texture = { color = {0.1, 0.1, 0.1, 0.35} },
-    size = { width = infoW, height = infoTotalH },
-    setpoint = { pos = "TOPLEFT", offX = infoX, offY = infoY },
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox", name = "ma_whodetail", group = "who", parent = ma_midframe,
-    size = { width = infoW, height = infoH1 },
-    setpoint = { pos = "TOPLEFT", offX = infoX, offY = infoY - 2 },
-    maxletters = 100000, multiline = true, textcolor = {1, 1, 1, 1.0},
-  })
-
-  FrameLib:BuildFrame({
-    type = "EditBox", name = "ma_whodetail2", group = "who", parent = ma_midframe,
-    size = { width = infoW, height = infoH2 },
-    setpoint = { pos = "TOPLEFT", offX = infoX, offY = infoY - infoH1 - infoGap },
-    maxletters = 100000, multiline = true, textcolor = {1, 1, 1, 1.0},
-  })
-
-  ---------------------------------------------------------------------------
-  -- Online list (scroll frame + rows)
+  -- Online list column (search bar row + scroll frame + rows)
   ---------------------------------------------------------------------------
   local listX = PAD + infoW + 10
-  local listY = -PAD
   local listW = 425
-  local listH = 304
+  local listY = -(PAD + BTN_H + LIST_TOP_GAP)
+  local listH = ROW_COUNT * ROW_H + 32  -- two fewer rows than the old 17-row layout
   local scrollW = listW - 4
   local rowPad = 3
   local rowW = scrollW - rowPad * 2
+  local SEARCH_LABEL_W = 42
+  local SEARCH_GAP = 10
+  local SEARCH_RIGHT_PAD = 8
+  local searchBoxX = listX + SEARCH_LABEL_W + SEARCH_GAP
+  local searchBoxW = listW - SEARCH_LABEL_W - SEARCH_GAP - SEARCH_RIGHT_PAD
+  -- Align with the vertical center of the Clear/Refresh button row.
+  local btnTextCenterY = -(PAD + BTN_H / 2)
+  local searchLabelY = btnTextCenterY - 1
+  local searchBoxY = btnTextCenterY + 1
+
+  FrameLib:BuildFontString({
+    name = "ma_whosearchlabel", group = "who", parent = ma_midframe,
+    text = lblColor..Locale["ma_who_search"].."|r",
+    setpoint = { pos = "LEFT", relTo = ma_midframe, relPos = "TOPLEFT", offX = listX, offY = searchLabelY },
+  })
+
+  FrameLib:BuildFrame({
+    type = "EditBox", name = "ma_whosearchbox", group = "who", parent = ma_midframe,
+    size = { width = searchBoxW, height = BTN_H },
+    setpoint = { pos = "LEFT", relTo = ma_midframe, relPos = "TOPLEFT", offX = searchBoxX, offY = searchBoxY },
+    inherits = "InputBoxTemplate",
+    maxletters = 64,
+  })
 
   FrameLib:BuildFrame({
     name = "ma_who_listbg", group = "who", parent = ma_midframe,

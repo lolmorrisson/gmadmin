@@ -48,8 +48,8 @@ function ServerService:Initialize()
   ChatBridge:Register("server_revision", {
     patterns = { "TrinityCore Rev: (%d+)" },
     handler = function(text, frame, revision)
-      if ma_inforevisiontext and Locale then
-        ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
+      if ma_inforevisionvalue then
+        ma_inforevisionvalue:SetText(revision)
       end
       return true, ChatBridge.shouldSuppress()
     end,
@@ -59,8 +59,8 @@ function ServerService:Initialize()
   ChatBridge:Register("server_revision_emucoach", {
     patterns = { "[Ee]mucoach rev%.?%s*(.*)" },
     handler = function(text, frame, revision)
-      if ma_inforevisiontext and Locale then
-        ma_inforevisiontext:SetText(Locale["info_revision"]..revision)
+      if ma_inforevisionvalue then
+        ma_inforevisionvalue:SetText(revision)
       end
       return true, ChatBridge.shouldSuppress()
     end,

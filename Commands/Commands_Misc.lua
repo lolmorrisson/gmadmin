@@ -38,6 +38,15 @@ function GMCommands.ApplyStyleChanges()
   if MangAdmin.db.account.style.color.buffer.linkifier then
     MangAdmin.db.account.style.color.linkifier = MangAdmin.db.account.style.color.buffer.linkifier
   end
+  if MangAdmin.db.account.style.color.buffer.selectedbutton then
+    MangAdmin.db.account.style.color.selectedbutton = MangAdmin.db.account.style.color.buffer.selectedbutton
+  end
+  if MangAdmin.db.account.style.color.buffer.bodytext then
+    MangAdmin.db.account.style.color.bodytext = MangAdmin.db.account.style.color.buffer.bodytext
+  end
+  if MangAdmin.db.account.style.color.buffer.valuetext then
+    MangAdmin.db.account.style.color.valuetext = MangAdmin.db.account.style.color.buffer.valuetext
+  end
   if ma_checktransparencybutton:GetChecked() then
     MangAdmin.db.account.style.transparency.backgrounds = 0.5
   else
@@ -71,12 +80,15 @@ function GMCommands.ApplyStyleChanges()
 end
 
 local colorPickerConfig = {
-  bg        = { dbKey = "backgrounds", texture = "ma_bgcolorshowbutton_texture" },
-  frm       = { dbKey = "frames",      texture = "ma_frmcolorshowbutton_texture" },
-  btn       = { dbKey = "buttons",     texture = "ma_btncolorshowbutton_texture" },
-  drow      = { dbKey = "datarows",    texture = "ma_drowcolorshowbutton_texture" },
-  lbl       = { dbKey = "labeltext",   texture = "ma_lblcolorshowbutton_texture" },
-  linkifier = { dbKey = "linkifier",   texture = "ma_linkifiercolorbutton_texture" },
+  bg        = { dbKey = "backgrounds",    texture = "ma_bgcolorshowbutton_texture" },
+  frm       = { dbKey = "frames",         texture = "ma_frmcolorshowbutton_texture" },
+  btn       = { dbKey = "buttons",        texture = "ma_btncolorshowbutton_texture" },
+  drow      = { dbKey = "datarows",       texture = "ma_drowcolorshowbutton_texture" },
+  lbl       = { dbKey = "labeltext",      texture = "ma_lblcolorshowbutton_texture" },
+  linkifier = { dbKey = "linkifier",      texture = "ma_linkifiercolorbutton_texture" },
+  selbtn    = { dbKey = "selectedbutton", texture = "ma_selbtncolorbutton_texture" },
+  body      = { dbKey = "bodytext",       texture = "ma_bodytextcolorbutton_texture" },
+  value     = { dbKey = "valuetext",      texture = "ma_valuetextcolorbutton_texture" },
 }
 
 function GMCommands.ShowColorPicker(t)

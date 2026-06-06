@@ -26,6 +26,18 @@ function MangAdmin:CreateSettingsSection()
   }
   local color = TAConfig:GetStyleColors()
   color.linkifier = MangAdmin.db.account.style.color.linkifier
+  do
+    local sr, sg, sb = TAConfig:GetColor("selectedbutton")
+    color.selbtn = { r = sr, g = sg, b = sb }
+    local br, bg, bb = TAConfig:GetColor("bodytext")
+    color.body = { r = br, g = bg, b = bb }
+    local vr, vg, vb = TAConfig:GetColor("valuetext")
+    color.value = { r = vr, g = vg, b = vb }
+  end
+
+  -- Layout tuning (even distribution: left column inset, checkbox gap, diff-frequency block, save at bottom).
+  local c1x, c1y = 34, -12
+  local c2x = 252
 
   FrameLib:BuildButton({
     type = "CheckButton",
@@ -34,8 +46,8 @@ function MangAdmin:CreateSettingsSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 6,
-      offY = -4
+      offX = 6 + c1x,
+      offY = -4 + c1y
     },
     text = "Enable Transparency",
     inherits = "OptionsCheckButtonTemplate"
@@ -48,8 +60,8 @@ function MangAdmin:CreateSettingsSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 160,
-      offY = -4
+      offX = c2x,
+      offY = -4 + c1y
     },
     text = "Enable Localized Search Strings",
     inherits = "OptionsCheckButtonTemplate"
@@ -62,8 +74,8 @@ function MangAdmin:CreateSettingsSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 160,
-      offY = -34
+      offX = c2x,
+      offY = -34 + c1y
     },
     text = "Enable Minimenu/Toolbar",
     inherits = "OptionsCheckButtonTemplate"
@@ -76,8 +88,8 @@ function MangAdmin:CreateSettingsSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 160,
-      offY = -64
+      offX = c2x,
+      offY = -64 + c1y
     },
     text = "Enable Tooltips",
     inherits = "OptionsCheckButtonTemplate"
@@ -90,8 +102,8 @@ function MangAdmin:CreateSettingsSection()
     parent = ma_midframe,
     setpoint = {
       pos = "TOPLEFT",
-      offX = 160,
-      offY = -94
+      offX = c2x,
+      offY = -94 + c1y
     },
     text = "Show Chat Output",
     inherits = "OptionsCheckButtonTemplate",
@@ -102,17 +114,22 @@ function MangAdmin:CreateSettingsSection()
     end}},
   })
 
+  -- Midway between last checkbox row (-94+c1y) and previous label row (-248+c1y); wider label + one line of copy.
+  local delayLabelY = -171 + c1y
   FrameLib:BuildFontString({
     name = "ma_delayparamlabel2",
     group = "settings",
     parent = ma_midframe,
-    text = "Specifies update frequency of Diff graph on Server tab.\n 4000 = ~1 minute, 20000 =~5 minutes",
+    text = "Specifies update frequency of Diff graph on Server tab. 4000 = ~1 minute, 20000 = ~5 minutes",
+    justifyH = "LEFT",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 165,
-      offY = -155
+      offX = c2x,
+      offY = delayLabelY
     }
   })
+  ma_delayparamlabel2:SetWidth(350)
+  ma_delayparamlabel2:SetJustifyV("TOP")
 
   FrameLib:BuildFrame({
     type = "EditBox",
@@ -125,10 +142,34 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 195,
-      offY = -180
+      relTo = ma_delayparamlabel2,
+      relPos = "BOTTOMLEFT",
+      offX = 0,
+      offY = -6
     },
     inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_applystylebutton",
+    group = "settings",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_applystylebutton_texture",
+      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+    },
+    size = {
+      width = 120,
+      height = 22
+    },
+    setpoint = {
+      pos = "BOTTOM",
+      relTo = ma_midframe,
+      relPos = "BOTTOM",
+      offX = 0,
+      offY = 34
+    },
+    text = "Save Settings"
   })
 
   FrameLib:BuildFrame({
@@ -141,8 +182,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 15,
-      offY = -40
+      offX = 15 + c1x,
+      offY = -40 + c1y
     },
     inherits = "OptionsSliderTemplate"
   })
@@ -157,8 +198,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 15,
-      offY = -80
+      offX = 15 + c1x,
+      offY = -80 + c1y
     },
     inherits = "OptionsSliderTemplate"
   })
@@ -177,8 +218,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -114
+      offX = 10 + c1x,
+      offY = -114 + c1y
     }
   })
 
@@ -189,8 +230,8 @@ function MangAdmin:CreateSettingsSection()
     text = "Backgroundcolor",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -114
+      offX = 35 + c1x,
+      offY = -114 + c1y
     }
   })
 
@@ -208,8 +249,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -138
+      offX = 10 + c1x,
+      offY = -138 + c1y
     }
   })
 
@@ -220,8 +261,8 @@ function MangAdmin:CreateSettingsSection()
     text = "Framecolor",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -138
+      offX = 35 + c1x,
+      offY = -138 + c1y
     }
   })
 
@@ -239,8 +280,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -162
+      offX = 10 + c1x,
+      offY = -162 + c1y
     }
   })
 
@@ -251,8 +292,8 @@ function MangAdmin:CreateSettingsSection()
     text = "Buttoncolor",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -162
+      offX = 35 + c1x,
+      offY = -162 + c1y
     }
   })
 
@@ -270,8 +311,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -186
+      offX = 10 + c1x,
+      offY = -186 + c1y
     }
   })
 
@@ -282,8 +323,8 @@ function MangAdmin:CreateSettingsSection()
     text = "Data Row color",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -186
+      offX = 35 + c1x,
+      offY = -186 + c1y
     }
   })
 
@@ -301,8 +342,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -210
+      offX = 10 + c1x,
+      offY = -210 + c1y
     }
   })
 
@@ -313,8 +354,8 @@ function MangAdmin:CreateSettingsSection()
     text = "Label Text color",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -210
+      offX = 35 + c1x,
+      offY = -210 + c1y
     }
   })
 
@@ -332,8 +373,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -234
+      offX = 10 + c1x,
+      offY = -234 + c1y
     }
   })
 
@@ -344,29 +385,102 @@ function MangAdmin:CreateSettingsSection()
     text = "MangLinkifier",
     setpoint = {
       pos = "TOPLEFT",
-      offX = 35,
-      offY = -234
+      offX = 35 + c1x,
+      offY = -234 + c1y
     }
   })
 
   FrameLib:BuildButton({
-    name = "ma_applystylebutton",
+    name = "ma_selbtncolorbutton",
     group = "settings",
     parent = ma_midframe,
     texture = {
-      name = "ma_applystylebutton_texture",
-      color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
+      name = "ma_selbtncolorbutton_texture",
+      color = {color.selbtn.r, color.selbtn.g, color.selbtn.b, 1.0}
     },
     size = {
-      width = 100,
+      width = 20,
       height = 20
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 10,
-      offY = -260
+      offX = 10 + c1x,
+      offY = -258 + c1y
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_selbtncolortext",
+    group = "settings",
+    parent = ma_midframe,
+    text = "Selected Button",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 35 + c1x,
+      offY = -258 + c1y
+    }
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_bodytextcolorbutton",
+    group = "settings",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_bodytextcolorbutton_texture",
+      color = {color.body.r, color.body.g, color.body.b, 1.0}
     },
-    text = "Update Changes"
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10 + c1x,
+      offY = -282 + c1y
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_bodytextcolortext",
+    group = "settings",
+    parent = ma_midframe,
+    text = "Body Text",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 35 + c1x,
+      offY = -282 + c1y
+    }
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_valuetextcolorbutton",
+    group = "settings",
+    parent = ma_midframe,
+    texture = {
+      name = "ma_valuetextcolorbutton_texture",
+      color = {color.value.r, color.value.g, color.value.b, 1.0}
+    },
+    size = {
+      width = 20,
+      height = 20
+    },
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 10 + c1x,
+      offY = -306 + c1y
+    }
+  })
+
+  FrameLib:BuildFontString({
+    name = "ma_valuetextcolortext",
+    group = "settings",
+    parent = ma_midframe,
+    text = "Value Text",
+    setpoint = {
+      pos = "TOPLEFT",
+      offX = 35 + c1x,
+      offY = -306 + c1y
+    }
   })
 
   FrameLib:BuildFrame({
@@ -379,8 +493,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 495,
-      offY = -40
+      offX = 498,
+      offY = -8 + c1y
     },
     inherits = "UIDropDownMenuTemplate"
   })
@@ -399,8 +513,8 @@ function MangAdmin:CreateSettingsSection()
     },
     setpoint = {
       pos = "TOPLEFT",
-      offX = 630,
-      offY = -44
+      offX = 658,
+      offY = -10 + c1y
     },
     text = Locale["ma_LanguageButton"]
   })

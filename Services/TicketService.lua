@@ -86,7 +86,7 @@ function TicketService:BeginTicketDetail(msg)
   if ma_ticketdetail then
     msg = string.gsub(msg or "", "%[", "")
     msg = string.gsub(msg, "%]", "")
-    ma_ticketdetail:SetText("|cffffffff"..msg)
+    ma_ticketdetail:SetText((TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext") or "|cffffffff")..msg)
   end
 end
 

@@ -47,9 +47,14 @@ function ListViewService:StyleRow(row)
   if row.GetDisabledTexture and row:GetDisabledTexture() then row:GetDisabledTexture():Hide() end
   if row.GetHighlightTexture and row:GetHighlightTexture() then row:GetHighlightTexture():Hide() end
   if row.GetPushedTexture and row:GetPushedTexture() then row:GetPushedTexture():Hide() end
-  if row.SetNormalTextColor then row:SetNormalTextColor(1, 0.82, 0) end
-  if row.SetHighlightTextColor then row:SetHighlightTextColor(1, 0.82, 0) end
-  if row.SetDisabledTextColor then row:SetDisabledTextColor(1, 0.82, 0) end
+  -- Row text is "data" text, tracks the valuetext slot (originally GameFontHighlight white).
+  local tr, tg, tb = 1, 1, 1
+  if TAConfig and TAConfig.GetColor then
+    tr, tg, tb = TAConfig:GetColor("valuetext")
+  end
+  if row.SetNormalTextColor then row:SetNormalTextColor(tr, tg, tb) end
+  if row.SetHighlightTextColor then row:SetHighlightTextColor(tr, tg, tb) end
+  if row.SetDisabledTextColor then row:SetDisabledTextColor(tr, tg, tb) end
 
   if row.GetName then
     local legacy = getglobal(row:GetName().."_texture")
@@ -61,7 +66,7 @@ function ListViewService:StyleRow(row)
 
   local fs = row:GetFontString()
   if fs then
-    fs:SetTextColor(1, 0.82, 0)
+    fs:SetTextColor(tr, tg, tb)
   end
 
   local tex = GetOrCreateRowTexture(row)

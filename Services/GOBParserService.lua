@@ -163,7 +163,7 @@ function GOBNearbyService:InitScrollFrame()
         end
 
         local L = "|cff7fccff"
-        local V = "|cffffffff"
+        local V = (TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext")) or "|cffffffff"
         local R = "|r"
         GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
         GameTooltip:AddLine(item.name, 1, 0.82, 0)

@@ -299,8 +299,9 @@ function GMCommands.InlineScrollUpdate()
       local object = MangAdmin.db.account.buffer.tickets[lineplusoffset]
       if object then
         EnsureRowTextures(row)
+        local V = (TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext")) or "|cffffffff"
         row:SetText(
-          "#|cffffffff"..object["tNumber"].."|r |cffffffff"..object["tChar"].."|r |cff888888"..object["tLCreate"].."|r"
+          "#"..V..object["tNumber"].."|r "..V..object["tChar"].."|r |cff888888"..object["tLCreate"].."|r"
         )
         SetRowSelected(row, selectedTicketId == object["tNumber"])
         row:SetScript("OnClick", function()

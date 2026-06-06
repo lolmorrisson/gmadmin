@@ -210,7 +210,7 @@ function LocationRecorderService:RefreshList()
     if idx <= totalItems then
       local entry = list[idx]
       local label = entry.continent .. " > " .. entry.zone .. " > " .. entry.name
-      row:SetText("|cffffffff" .. label)
+      row:SetText(((TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext")) or "|cffffffff") .. label)
       row:Show()
 
       local tex = getglobal("ma_recorder_row" .. i .. "_texture")

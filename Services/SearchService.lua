@@ -12,6 +12,23 @@
 
 SearchService = SearchService or {}
 
+-- Search result rows were "|cFFFFFF00<id>|r: |cFFFFFFFF<name>|r" (yellow id, white name).
+-- Both halves now follow configurable color slots so the user can retint them from Settings:
+--   id   -> bodytext  (was yellow)
+--   name -> valuetext (was white)
+local function idColor()
+  if TAConfig and TAConfig.GetColorCode then
+    return TAConfig:GetColorCode("bodytext")
+  end
+  return "|cFFFFFF00"
+end
+local function valColor()
+  if TAConfig and TAConfig.GetColorCode then
+    return TAConfig:GetColorCode("valuetext")
+  end
+  return "|cFFFFFFFF"
+end
+
 -------------------------------------------------------------------------------------------------------------
 -- Entity type registry -- everything that varies per-type lives here.
 -- Adding a new search type is now a one-table-entry change.
@@ -26,7 +43,7 @@ SearchService.types = {
     nameField   = "itName",
     lookupCmd   = ".lookup item ",
     hasIcon     = true,
-    formatRow   = function(e) return "|cFFFFFF00"..e["itId"].."|r: |cFFFFFFFF"..e["itName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["itId"].."|r: "..valColor()..e["itName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:AddItem(e["itId"], btn) end,
     onEnter     = function(self, e) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:"..e["itId"]..":0:0:0:0:0:0:0"); GameTooltip:Show() end,
     onLeave     = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:Hide() end,
@@ -38,7 +55,7 @@ SearchService.types = {
     idField     = "isId",
     nameField   = "isName",
     lookupCmd   = ".lookup setitem ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["isId"].."|r: |cFFFFFFFF"..e["isName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["isId"].."|r: "..valColor()..e["isName"].."|r" end,
     onClick     = function(e) MangAdmin:AddItemSet(e["isId"]) end,
   },
   spell = {
@@ -48,7 +65,7 @@ SearchService.types = {
     idField     = "spId",
     nameField   = "spName",
     lookupCmd   = ".lookup spell ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["spId"].."|r: |cFFFFFFFF"..e["spName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["spId"].."|r: "..valColor()..e["spName"].."|r" end,
     onClick     = function(e, btn) LearnSpell(e["spId"], btn) end,
   },
   skill = {
@@ -58,7 +75,7 @@ SearchService.types = {
     idField     = "skId",
     nameField   = "skName",
     lookupCmd   = ".lookup skill ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["skId"].."|r: |cFFFFFFFF"..e["skName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["skId"].."|r: "..valColor()..e["skName"].."|r" end,
     onClick     = function(e) MangAdmin:SetSkill(e["skId"], nil, nil) end,
   },
   quest = {
@@ -68,7 +85,7 @@ SearchService.types = {
     idField     = "qsId",
     nameField   = "qsName",
     lookupCmd   = ".lookup quest ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["qsId"].."|r: |cFFFFFFFF"..e["qsName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["qsId"].."|r: "..valColor()..e["qsName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:Quest(e["qsId"], btn) end,
   },
   creature = {
@@ -78,7 +95,7 @@ SearchService.types = {
     idField     = "crId",
     nameField   = "crName",
     lookupCmd   = ".lookup creature ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["crId"].."|r: |cFFFFFFFF"..e["crName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["crId"].."|r: "..valColor()..e["crName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:Creature(e["crId"], btn) end,
   },
   object = {
@@ -88,7 +105,7 @@ SearchService.types = {
     idField     = "objId",
     nameField   = "objName",
     lookupCmd   = ".lookup object ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["objId"].."|r: |cFFFFFFFF"..e["objName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["objId"].."|r: "..valColor()..e["objName"].."|r" end,
     onClick     = function(e, btn) MangAdmin:AddObject(e["objId"], btn) end,
   },
   tele = {
@@ -98,7 +115,7 @@ SearchService.types = {
     idField     = nil,
     nameField   = "tName",
     lookupCmd   = ".lookup tele ",
-    formatRow   = function(e) return "|cFFFFFFFF"..e["tName"].."|r" end,
+    formatRow   = function(e) return valColor()..e["tName"].."|r" end,
     onClick     = function(e) MangAdmin:ChatMsg(".tele "..e["tName"]) end,
   },
   event = {
@@ -108,7 +125,7 @@ SearchService.types = {
     idField     = "evId",
     nameField   = "evName",
     lookupCmd   = ".lookup event ",
-    formatRow   = function(e) return "|cFFFFFF00"..e["evId"].."|r: |cFFFFFFFF"..e["evName"].."|r" end,
+    formatRow   = function(e) return idColor()..e["evId"].."|r: "..valColor()..e["evName"].."|r" end,
     onClick     = function(e, btn)
       if btn == "RightButton" then
         MangAdmin:ChatMsg(".event stop "..e["evId"])
@@ -148,11 +165,21 @@ local function tableCount(t)
   return c
 end
 
+-- Turn off the lookup-collection gate so chat echoes from the clicked action
+-- (e.g. ".additem" response containing |Hitem:ID|h[Name]|h) don't append a
+-- duplicate row to the current buffer. The list remains visible because
+-- PopupScrollUpdate only requires requests[requestKey] to still be true.
+function SearchService.stopCollecting()
+  if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests then
+    MangAdmin.db.char.requests.toggle = false
+  end
+end
+
 -------------------------------------------------------------------------------------------------------------
 -- Inline scroll update - renders results into the search tab's embedded list
 -------------------------------------------------------------------------------------------------------------
 
-SearchService.INLINE_ROWS = 8
+SearchService.INLINE_ROWS = 7
 
 function SearchService.PopupScrollUpdate()
   local typeName, cfg, isFav = getActiveType()
@@ -189,7 +216,7 @@ function SearchService.PopupScrollUpdate()
         getglobal("ma_srch_icon"..line.."IconTexture"):SetTexture(GetItemIcon(entry[cfg.idField]))
         getglobal("ma_srch_icon"..line):SetScript("OnEnter", function(self) if cfg.onEnter then cfg.onEnter(self, entry) end end)
         getglobal("ma_srch_icon"..line):SetScript("OnLeave", function(self) if cfg.onLeave then cfg.onLeave(self) end end)
-        getglobal("ma_srch_icon"..line):SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
+        getglobal("ma_srch_icon"..line):SetScript("OnClick", function() SearchService.stopCollecting(); cfg.onClick(entry, arg1) end)
         getglobal("ma_srch_icon"..line):Show()
       else
         getglobal("ma_srch_icon"..line):Hide()
@@ -197,7 +224,7 @@ function SearchService.PopupScrollUpdate()
 
       local row = getglobal("ma_srch_row"..line)
       row:SetText(cfg.formatRow(entry))
-      row:SetScript("OnClick", function() cfg.onClick(entry, arg1) end)
+      row:SetScript("OnClick", function() SearchService.stopCollecting(); cfg.onClick(entry, arg1) end)
       if cfg.onEnter then
         row:SetScript("OnEnter", function(self) cfg.onEnter(self, entry) end)
         row:SetScript("OnLeave", function(self) cfg.onLeave(self) end)

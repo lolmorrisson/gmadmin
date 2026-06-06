@@ -73,29 +73,12 @@ function MangAdmin:CreateLookupButtons()
   end
 
   ---------------------------------------------------------------------------
-  -- RIGHT COLUMN: search controls (140px wide, right edge)
+  -- RIGHT COLUMN: search controls (130px wide, horizontally centered in the
+  -- space between the right edge of the results box (x=610) and the right
+  -- edge of the midframe (x=790). Vertically aligned so Reset's top matches
+  -- the top of the first left-column type button (offY = -32).
   ---------------------------------------------------------------------------
-  local rcX = 645
-
-  FrameLib:BuildFrame({
-    type = "EditBox",
-    name = "ma_srch_editbox",
-    group = "search",
-    parent = ma_midframe,
-    size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -10 },
-    inherits = "InputBoxTemplate"
-  })
-
-  FrameLib:BuildButton({
-    name = "ma_srch_searchbtn",
-    group = "search",
-    parent = ma_midframe,
-    texture = { name = "ma_srch_searchbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
-    size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -34 },
-    text = Locale["ma_SearchButton"]
-  })
+  local rcX = 635
 
   FrameLib:BuildButton({
     name = "ma_srch_resetbtn",
@@ -103,7 +86,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_resetbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -58 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -32 },
     text = Locale["ma_ResetButton"]
   })
 
@@ -113,7 +96,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_activeevtbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -82 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -56 },
     text = "Active Events"
   })
   ma_srch_activeevtbtn:Hide()
@@ -123,7 +106,7 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -86 }
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -60 }
   })
 
   FrameLib:BuildFrame({
@@ -132,7 +115,7 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -100 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -74 },
     inherits = "InputBoxTemplate"
   })
 
@@ -141,7 +124,7 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     text = "",
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -126 }
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -100 }
   })
 
   FrameLib:BuildFrame({
@@ -150,7 +133,7 @@ function MangAdmin:CreateLookupButtons()
     group = "search",
     parent = ma_midframe,
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -140 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -114 },
     inherits = "InputBoxTemplate"
   })
 
@@ -160,21 +143,13 @@ function MangAdmin:CreateLookupButtons()
   ma_srch_var2text:Hide()
   ma_srch_var2box:Hide()
 
-  FrameLib:BuildFontString({
-    name = "ma_srch_resulttext",
-    group = "search",
-    parent = ma_midframe,
-    text = Locale["searchResults"].."0",
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -218 }
-  })
-
   FrameLib:BuildButton({
     name = "ma_srch_favbtn",
     group = "search",
     parent = ma_midframe,
     texture = { name = "ma_srch_favbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -238 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -212 },
     text = "Favorites"
   })
 
@@ -184,7 +159,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_addfavbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -262 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -236 },
     text = Locale["ma_FavAdd"]
   })
 
@@ -194,7 +169,7 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_selectallbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -286 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -260 },
     text = Locale["ma_SelectAllButton"]
   })
 
@@ -204,20 +179,67 @@ function MangAdmin:CreateLookupButtons()
     parent = ma_midframe,
     texture = { name = "ma_srch_deselectbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
     size = { width = 130, height = 20 },
-    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -310 },
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -284 },
     text = Locale["ma_DeselectAllButton"]
   })
 
+  FrameLib:BuildFontString({
+    name = "ma_srch_resulttext",
+    group = "search",
+    parent = ma_midframe,
+    text = Locale["searchResults"].."0",
+    setpoint = { pos = "TOPLEFT", offX = rcX, offY = -322 }
+  })
+
   ---------------------------------------------------------------------------
-  -- CENTER: inline scroll frame with 8 result rows
+  -- CENTER: search form (top strip) + inline scroll frame with 7 result rows
   ---------------------------------------------------------------------------
+  -- Top strip holds the search editbox and Search button, above the
+  -- results list. Results area is shortened by one row (40px) to make
+  -- room for the form.
+  local SEARCH_STRIP_H = 40
+  local RESULTS_H = 330 - SEARCH_STRIP_H
+  local RESULTS_Y = -10 - SEARCH_STRIP_H
+
+  -- Search button is right-aligned to the right edge of the results box
+  -- (bg at offX=140, width=470 -> right edge at x=610). The editbox fills
+  -- the remaining horizontal space with a small gap to the button.
+  local RESULTS_LEFT  = 140
+  local RESULTS_RIGHT = RESULTS_LEFT + 470
+  local FORM_BTN_W    = 100
+  local FORM_GAP      = 10
+  local FORM_EDIT_LEFT = 180
+  local FORM_EDIT_W    = (RESULTS_RIGHT - FORM_BTN_W - FORM_GAP) - FORM_EDIT_LEFT
+  local FORM_BTN_LEFT  = RESULTS_RIGHT - FORM_BTN_W
+  local FORM_Y         = -20 -- vertical centering within the 40px strip for a 20px tall control
+
+  FrameLib:BuildFrame({
+    type = "EditBox",
+    name = "ma_srch_editbox",
+    group = "search",
+    parent = ma_midframe,
+    size = { width = FORM_EDIT_W, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = FORM_EDIT_LEFT, offY = FORM_Y },
+    inherits = "InputBoxTemplate"
+  })
+
+  FrameLib:BuildButton({
+    name = "ma_srch_searchbtn",
+    group = "search",
+    parent = ma_midframe,
+    texture = { name = "ma_srch_searchbtn_texture", color = {color.btn.r, color.btn.g, color.btn.b, transparency.btn} },
+    size = { width = FORM_BTN_W, height = 20 },
+    setpoint = { pos = "TOPLEFT", offX = FORM_BTN_LEFT, offY = FORM_Y },
+    text = Locale["ma_SearchButton"]
+  })
+
   FrameLib:BuildFrame({
     name = "ma_srch_bg",
     group = "search",
     parent = ma_midframe,
     texture = { color = {0, 0, 0, 0.7} },
-    size = { width = 470, height = 330 },
-    setpoint = { pos = "TOPLEFT", offX = 140, offY = -10 },
+    size = { width = 470, height = RESULTS_H },
+    setpoint = { pos = "TOPLEFT", offX = 140, offY = RESULTS_Y },
   })
 
   FrameLib:BuildFrame({
@@ -225,12 +247,12 @@ function MangAdmin:CreateLookupButtons()
     name = "ma_srch_scrollbar",
     group = "search",
     parent = ma_midframe,
-    size = { width = 470, height = 330 },
-    setpoint = { pos = "TOPLEFT", offX = 132, offY = -10 },
+    size = { width = 470, height = RESULTS_H },
+    setpoint = { pos = "TOPLEFT", offX = 132, offY = RESULTS_Y },
     inherits = "FauxScrollFrameTemplate"
   })
 
-  local INLINE_ROWS = 8
+  local INLINE_ROWS = 7
   local ROW_HEIGHT  = 38
   local ROW_GAP     = 2
 

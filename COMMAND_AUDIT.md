@@ -215,7 +215,19 @@ These commands are wired up and functional in the addon.
 | Command | Addon Location |
 |---------|---------------|
 | `.server info` | `GMAdmin.lua` / `MangFrames_SectionServer.lua` |
-| `.server shutdown` | `Commands_Server.lua` |
+| `.server shutdown` | `Commands_Server.lua` (Shutdown) |
+| `.server shutdown cancel` | `Commands_Server.lua` (ShutdownCancel) |
+| `.server restart` | `Commands_Server.lua` (ServerRestart) |
+| `.server restart cancel` | `Commands_Server.lua` (ServerRestartCancel) |
+| `.server idlerestart` | `Commands_Server.lua` (IdleRestart) |
+| `.server idlerestart cancel` | `Commands_Server.lua` (IdleRestartCancel) |
+| `.server idleshutdown` | `Commands_Server.lua` (IdleShutdown) |
+| `.server idleshutdown cancel` | `Commands_Server.lua` (IdleShutdownCancel) |
+| `.server set closed on/off` | `Commands_Server.lua` (SetClosed) |
+| `.server corpses` | `Commands_Server.lua` (CleanCorpses) |
+| `.server motd` | `Commands_Server.lua` (ShowMotd) |
+| `.server set motd` | `Commands_Server.lua` (SetMotd) |
+| `.server plimit` | `Commands_Server.lua` (SetPlayerLimit) |
 | `.reload` (generic) | `Commands_Server.lua` (dropdown) |
 | `.reload smart_scripts` | `Commands_Server.lua` (ReloadScripts) |
 

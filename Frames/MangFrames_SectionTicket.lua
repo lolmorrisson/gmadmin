@@ -323,7 +323,13 @@ function MangAdmin:CreateTicketSection()
     text = "Send",
   })
 
-  ma_mail_body:SetTextColor(1, 1, 1, 1)
+  do
+    local br, bg, bb = 1, 1, 1
+    if TAConfig and TAConfig.GetColor then
+      br, bg, bb = TAConfig:GetColor("valuetext")
+    end
+    ma_mail_body:SetTextColor(br, bg, bb, 1)
+  end
 
   -- Hide compose elements by default
   ma_compose_header:Hide()

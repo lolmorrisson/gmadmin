@@ -20,6 +20,9 @@
 
 GMCommands = GMCommands or {}
 
+local WHO_ROW_COUNT = 15
+local WHO_ROW_HEIGHT = 16
+
 StaticPopupDialogs["GMADMIN_CONFIRM_CHAR_DELETE"] = {
   text = "Permanently delete this character?\n\nThis cannot be undone.",
   button1 = "Delete",
@@ -54,7 +57,7 @@ function GMCommands.WhoUpdate()
       if ma_whoscrollframe then
         ma_whoscrollframe:Hide()
       end
-      for line = 1,17 do
+      for line = 1, WHO_ROW_COUNT do
         local row = getglobal("ma_whoscrollframe"..line)
         if row then
           row:Hide()
@@ -85,13 +88,14 @@ function GMCommands.WhoUpdate()
       ma_whoscrollframe1:SetText("Loading")
       local lineplusoffset
       local line
-      FauxScrollFrame_Update(ma_whoscrollframe,whoCount,17,16);
-      for line = 1,17 do
+      FauxScrollFrame_Update(ma_whoscrollframe, whoCount, WHO_ROW_COUNT, WHO_ROW_HEIGHT);
+      for line = 1, WHO_ROW_COUNT do
         lineplusoffset = line + FauxScrollFrame_GetOffset(ma_whoscrollframe)
         if lineplusoffset <= whoCount then
           local object = whoDisplayBuffer[lineplusoffset]
           if object then
-            getglobal("ma_whoscrollframe"..line):SetText("Acct: |cffffffff"..object["tAcc"].."|r Char: |cffffffff"..object["tChar"].."|r GMLvl: |cffffffff"..object["tGMLevel"].."|r Exp: |cffffffff"..object["tExp"].."|r")
+            local V = (TAConfig and TAConfig.GetColorCode and TAConfig:GetColorCode("valuetext")) or "|cffffffff"
+            getglobal("ma_whoscrollframe"..line):SetText("Acct: "..V..object["tAcc"].."|r Char: "..V..object["tChar"].."|r GMLvl: "..V..object["tGMLevel"].."|r Exp: "..V..object["tExp"].."|r")
             ma_deletewhobutton:Enable()
             ma_answerwhobutton:Enable()
             ma_summonwhobutton:Enable()
@@ -108,7 +112,7 @@ function GMCommands.WhoUpdate()
         end
       end
     else
-      for line = 1,17 do
+      for line = 1, WHO_ROW_COUNT do
         getglobal("ma_whoscrollframe"..line):Hide()
       end
     end
@@ -153,6 +157,7 @@ function GMCommands.ResetWho()
     if ma_whophase then ma_whophase:SetText("") end
     if ma_whodetail then ma_whodetail:SetText("") end
     if ma_whodetail2 then ma_whodetail2:SetText("") end
+    if ma_whosearchbox then ma_whosearchbox:SetText("") end
     WhoUpdate()
 end
 

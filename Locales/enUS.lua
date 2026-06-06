@@ -40,11 +40,11 @@ selected language.
 2. Proceed to localisation by examining each line in the file, and altering the US English strings on 
    the RIGHT of each equation to your selected language. DO NOT alter anything on the LEFT sides 
    (the tokens). Example: ["token_do_not_edit"] = "Edit this string to your language",
-3. Some text includes color codes:     ["info_revision"] = "|cFF00FF00Trinity Revision:|r ",
+3. Some text includes color codes:     ["info_revision"] = "|cFF00FF00World Server Revision:|r ",
    The Color code should NOT be localised/edited. The color code is a tag, with an opening element 
    and a closing element. The opening element is "|c" followed by 8 numbers. The closing element
    is "|r". In the example above, "|cFF00FF00" and "|r" are the color code and should NOT be changed.
-   That leaves "Trinity Revision:" as the string to edit in the above example.
+   That leaves "World Server Revision:" as the string to edit in the above example.
 4. Some strings may not be edited at all because they are used in code or contain code. They
    are marked.
 5. Please do not edit comments. In LUA, the programming language we use here, code comments are seperated from code by the 
@@ -63,7 +63,7 @@ function Return_enUS()
     ["tt_LanguageButton"]             = "Change the language and reload GMAdmin.",
   --[[Control Labels]]
     ["ma_LanguageButton"]             = "Change language",
-    ["info_revision"]                 = L.."Trinity Revision:|r ",
+    ["info_revision"]                 = L.."World Server Revision:|r ",
     ["info_platform"]                 = L.."Server Platform:|r ",
     ["info_online"]                   = L.."Players Online:|r ",
     ["info_maxonline"]                = L.."Maximum Online:|r ",
@@ -619,10 +619,30 @@ function Return_enUS()
     ["tt_ServerButton"]               = "Show several server informations and do actions concerning the server.",
   --[[Tooltips]]
     ["tt_AnnounceButton"]             = "Announce a system message.",
-    ["tt_ShutdownButton"]             = "Shut down the server in the amount of seconds from the field, if omitted shut down immediately!",
+    ["tt_ShutdownButton"]             = "Shut down the server after the specified delay in seconds.",
+    ["tt_RestartButton"]              = "Restart the server after the specified delay in seconds.",
+    ["tt_IdleShutdownButton"]         = "Shut down the server after the delay, but only when no players are online.",
+    ["tt_IdleRestartButton"]          = "Restart the server after the delay, but only when no players are online.",
+    ["tt_CancelAllButton"]            = "Cancel all pending shutdown, restart, and idle timers.",
+    ["tt_ServerClosedOnButton"]       = "Block new player connections (maintenance mode).",
+    ["tt_ServerClosedOffButton"]      = "Allow new player connections.",
+    ["tt_CleanCorpsesButton"]         = "Force an immediate corpse cleanup pass.",
+    ["tt_SetMotdButton"]              = "Set the server Message of the Day.",
+    ["tt_ShowMotdButton"]             = "Display the current Message of the Day.",
+    ["tt_SetPlayerLimitButton"]       = "Set the maximum number of allowed players.",
   --[[Control Labels]]
     ["ma_AnnounceButton"]             = "Announce",
-    ["ma_ShutdownButton"]             = "Server Shutdown!",
+    ["ma_ShutdownButton"]             = "Shutdown",
+    ["ma_RestartButton"]              = "Restart",
+    ["ma_IdleShutdownButton"]         = "Idle Shutdown",
+    ["ma_IdleRestartButton"]          = "Idle Restart",
+    ["ma_CancelAllButton"]            = "Cancel All",
+    ["ma_ServerClosedOnButton"]       = "Closed: ON",
+    ["ma_ServerClosedOffButton"]      = "Closed: OFF",
+    ["ma_CleanCorpsesButton"]         = "Clean Corpses",
+    ["ma_SetMotdButton"]              = "Set MOTD",
+    ["ma_ShowMotdButton"]             = "Show MOTD",
+    ["ma_SetPlayerLimitButton"]       = "Set Limit",
   --[[Other]]
 
 
@@ -663,6 +683,7 @@ function Return_enUS()
     ["ma_resetwhobutton"]             = "Clear",
     ["ma_who_filterbots"]             = "Filter Bots",
     ["ma_who_showgms"]                = "Show GMs Only",
+    ["ma_who_search"]                 = "Search:",
     ["ma_acctdetail"]                 = "Acct:",
     ["ma_chardetail"]                 = "Char:",
     ["ma_whisperbutton"]              = "Whisper",
@@ -700,7 +721,7 @@ function Return_enUS()
     ["tt_CreatureButton"]             = "Toggle a popup with the function to search for creatures and manage your favorites.",
     ["tt_ObjectButton"]               = "Toggle a popup with the function to search for objects and manage your favorites.",
     ["tt_EventButton"]                = "Search for game events by name. Left-click to start, right-click to stop.",
-    ["tt_SearchDefault"]              = "Now you can enter a keyword and start the search.",
+    ["tt_SearchDefault"]              = "Choose a category, enter a keyword, and hit Search.",
     ["tt_SkillButton"]                = "Toggle a popup with the function to search for skills and manage your favorites.",
   --[[Labels]]
     ["ma_ItemButton"]                 = "Items",
@@ -716,7 +737,7 @@ function Return_enUS()
     ["ma_Send"]                       = "Send",
     ["ma_MailSubject"]                = "Subject",
     ["ma_MailYourMsg"]                = "Here your message!",
-    ["ma_SearchButton"]               = "Search...",
+    ["ma_SearchButton"]               = "Search",
     ["ma_ResetButton"]                = "Reset",
     ["ma_FavAdd"]                     = "Add selected",
     ["ma_FavRemove"]                  = "Remove selected",
@@ -726,7 +747,7 @@ function Return_enUS()
     ["ma_SkillButton"]                = "Skills",
     ["ma_SkillVar1Button"]            = "Skill",
     ["ma_SkillVar2Button"]            = "Max Skill",
-    ["ma_ItemVar1Button"]             = "Amount",
+    ["ma_ItemVar1Button"]             = "Amount to Add",
     ["ma_ObjectVar1Button"]           = "Loot Template",
     ["ma_ObjectVar2Button"]           = "Spawn Time",
     ["ma_NoFavorites"]                = "There are currently no saved favorites!",

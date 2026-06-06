@@ -193,6 +193,10 @@ function MangAdmin:CreateGOSection()
       texture = { name = entryName .. "_texture", color = {color.btn.r, color.btn.g, color.btn.b, 0.35} },
       text = "",
       size = { width = rowW, height = NEARBY_ROW_H },
+      -- Data-row list: use highlight (valuetext) slot for both normal and hover
+      -- so these entries track "value" color alongside teleport/search rows.
+      NormalFontObject = _G.GMAdminFontHighlight or GameFontHighlight,
+      HighlightFontObject = _G.GMAdminFontHighlight or GameFontHighlight,
       script = {{"OnShow", function(self) self:RegisterForClicks("LeftButtonDown") end}},
     })
   end

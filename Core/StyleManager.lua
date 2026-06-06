@@ -78,37 +78,15 @@ function MangAdmin:NoResults(var)
         getglobal("ma_ZoneScrollBarEntry"..line):Hide()
       end
     end
-  elseif var == "search" then
-    ma_srch_resulttext:SetText(Locale["searchResults"].."0")
-    local rows = SearchService and SearchService.INLINE_ROWS or 8
-    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 40)
-    for line = 1, rows do
-      getglobal("ma_srch_icon"..line):Hide()
-      getglobal("ma_srch_row"..line.."chk"):Disable()
-      getglobal("ma_srch_row"..line.."chk"):Hide()
-      local startBtn = getglobal("ma_srch_start"..line)
-      local stopBtn = getglobal("ma_srch_stop"..line)
-      if startBtn then startBtn:Hide() end
-      if stopBtn then stopBtn:Hide() end
-      local row = getglobal("ma_srch_row"..line)
-      row:Disable()
-      if line == 1 then
-        row:SetText(Locale["tt_SearchDefault"])
-      else
-        row:SetText("")
-      end
-      local rowTex = getglobal("ma_srch_row"..line.."_texture")
-      if rowTex then
-        local dr, dg, db = TAConfig:GetColor("datarows")
-        rowTex:SetDrawLayer("ARTWORK")
-        rowTex:SetTexture(dr, dg, db, 0.4)
-      end
-      row:Show()
+  elseif var == "search" or var == "favorites" then
+    if var == "search" then
+      ma_srch_resulttext:SetText(Locale["searchResults"].."0")
+    else
+      ma_srch_resulttext:SetText(Locale["favoriteResults"].."0")
     end
-  elseif var == "favorites" then
-    ma_srch_resulttext:SetText(Locale["favoriteResults"].."0")
     local rows = SearchService and SearchService.INLINE_ROWS or 8
     FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 40)
+    local hintText = (var == "search") and Locale["tt_SearchDefault"] or Locale["ma_NoFavorites"]
     for line = 1, rows do
       getglobal("ma_srch_icon"..line):Hide()
       getglobal("ma_srch_row"..line.."chk"):Disable()
@@ -120,17 +98,18 @@ function MangAdmin:NoResults(var)
       local row = getglobal("ma_srch_row"..line)
       row:Disable()
       if line == 1 then
-        row:SetText(Locale["ma_NoFavorites"])
+        row:SetText(hintText)
+        local rowTex = getglobal("ma_srch_row"..line.."_texture")
+        if rowTex then
+          local dr, dg, db = TAConfig:GetColor("datarows")
+          rowTex:SetDrawLayer("ARTWORK")
+          rowTex:SetTexture(dr, dg, db, 0.4)
+        end
+        row:Show()
       else
         row:SetText("")
+        row:Hide()
       end
-      local rowTex = getglobal("ma_srch_row"..line.."_texture")
-      if rowTex then
-        local dr, dg, db = TAConfig:GetColor("datarows")
-        rowTex:SetDrawLayer("ARTWORK")
-        rowTex:SetTexture(dr, dg, db, 0.4)
-      end
-      row:Show()
     end
   elseif var == "zones" then
     FauxScrollFrame_Update(ma_ZoneScrollBar, 12, 12, 16)
