@@ -8,6 +8,15 @@ Older entries below refer to the upstream TrinityAdmin/MangAdmin lineage before 
 
 Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the GMAdmin fork commit history.
 
+### Self-contained tab design
+
+- Reworked major tabs so tools live **inline in the main window** instead of opening separate panels that must be closed manually.
+- **SEARCH** — full redesign: three-column inline lookup replaces the old popup-driven search flow.
+- **TICKETS** — email-style list and detail pane in one tab; full workflow without auxiliary windows.
+- **LOG** — categorized entries with filters and color coding; easier to scan than a flat chat-style dump.
+- **TELE** — balanced in-tab layout with dual scroll lists; no extra windows for normal teleport use.
+- Consistent grouping, spacing, and theming across tabs so the addon feels like one cohesive tool rather than a pile of legacy dialogs.
+
 ### Architecture & reliability
 
 - Added **Core** modules: `Config`, `ChatBridge`, and `Toolkit`.
@@ -43,12 +52,14 @@ Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the G
 ### Teleports
 
 - **TeleService** and list row rendering fixes.
-- Expanded **Cataclysm** teleport table; reorganized zone/area columns.
-- **Custom teleports** and **Location Recorder** popup (save/recall positions).
-- Balanced tele tab columns; separate scroll frames; stale row fix on tab reopen.
+- Filled in **missing Cataclysm (4.3.4) zones** and added **zone-specific teleport locations** that were absent from the upstream table.
+- **Custom teleports** — save named locations to the teleport list for one-click recall.
+- **Location Recorder** — capture your current position and add it to the addon without hand-editing data files.
+- Reorganized zone/area columns; balanced in-tab layout with separate scroll frames; stale row fix on tab reopen.
 
 ### Tickets
 
+- **Self-contained tab** — list and detail views side by side; no separate ticket windows to dismiss.
 - Email-style **ticket list** and detail pane.
 - Multi-line ticket body parsing; full assign/respond/teleport workflow.
 - New-ticket **chat notification** and minimap icon alert.
@@ -62,13 +73,13 @@ Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the G
 
 ### Search & lookup
 
-- Inline **three-column search** layout (replacing cramped popup flow).
+- **Full tab redesign** — self-contained SEARCH page with inline **three-column** layout (replacing popup-driven lookup).
 - Lookup for items, NPCs, gameobjects, quests, spells, skills, and **events** (with start/stop).
 - Parser repairs; improved empty-state UI; itemset command fixes.
 
 ### Log & WHO tabs
 
-- **LOG** — category filters, colors, persistence, and broader action coverage.
+- **LOG** — categorized action log with **category filters**, color coding, persistence, and broader action coverage (replacing a flat, hard-to-scan list).
 - **WHO** — layout redesign, in-list **search**, **Show GMs** filter, refresh fix.
 
 ### Bots

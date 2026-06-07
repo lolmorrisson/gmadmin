@@ -4,14 +4,20 @@ GMAdmin is a GM/staff interface addon for **WoW 4.3.4 (Cataclysm)** TrinityCore 
 
 This project is a modernization of **TrinityAdmin** (itself a fork of MangAdmin). See [`CREDITS.md`](CREDITS.md) for upstream authors.
 
+## Design
+
+A major goal of this fork is **one window, one workflow** — each tab is meant to hold its tools inline instead of stacking extra popups you have to hunt down and close by hand. Search, tickets, teleports, and the action log were rebuilt around that idea: results and controls stay on the page, layouts are consistent across tabs, and server output is parsed into the UI rather than left cluttering chat.
+
 ## Highlights
 
+- **Self-contained tabs** — Search, Tickets, Tele, Log, and others work inside the main window without the old detached lookup panels and modal clutter.
 - **Tabbed GM toolkit** — GM cheats/modes, character tools, NPC/GOB editors, teleports, tickets, server status, action log, online list, search, bots, and settings.
 - **ChatBridge parsing** — Server, WHO, ticket, and lookup output is routed through structured handlers instead of one giant chat hook.
 - **EmuCoach-aware Server tab** — Revision/diff metrics, uptime, online counts, event list, reload controls, and weather.
-- **Tickets workflow** — Email-style ticket list, multi-line detail parsing, and minimap alert when new tickets arrive.
-- **Search & lookup** — Dedicated SEARCH tab for items, NPCs, gameobjects, quests, spells, skills, and events (with start/stop).
-- **Teleports** — Expanded Cataclysm locations, custom teleports, and a location recorder.
+- **Tickets** — Fully inline email-style list and detail pane; assign, respond, and teleport without leaving the tab; minimap alert on new tickets.
+- **Search** — Redesigned SEARCH tab with inline lookup for items, NPCs, gameobjects, quests, spells, skills, and events (with start/stop).
+- **Teleports** — Missing **4.3.4 Cataclysm** zones filled in, plus zone-specific locations; **custom teleports** for saved recall points and a **Location Recorder** to capture positions into the addon.
+- **Action log** — Category filters, color coding, persistence, and broader coverage of GM actions.
 - **Live status buttons** — Cheat and GM setting toggles highlight green/red based on actual server state.
 - **Themes & layout** — Configurable colors, draggable window, text branding, and a dedicated Settings tab.
 
@@ -38,12 +44,12 @@ This project is a modernization of **TrinityAdmin** (itself a fork of MangAdmin)
 | **CHAR** | Character modify, level, money, model viewer, ban/kick/delete (with confirmations) |
 | **NPC** | Spawn, modify, waypoint, and emote tools |
 | **GOB** | Nearby objects, target info, D-pad placement, model viewer |
-| **TELE** | Zone/area teleports, custom locations, location recorder |
-| **TICKETS** | Open tickets, assign, respond, teleport to player |
+| **TELE** | Cataclysm zone/area teleports, custom saved locations, location recorder |
+| **TICKETS** | Self-contained ticket queue — list, details, assign, respond, teleport to player |
 | **SERVER** | Core revision, uptime, player counts, diff graph, events, reload, weather |
-| **LOG** | Filterable action log with category colors and persistence |
+| **LOG** | Categorized action log with filters, colors, and persistence |
 | **WHO** | Online list with search and **Show GMs** filter |
-| **SEARCH** | Lookup items, NPCs, GOs, quests, spells, skills, and events |
+| **SEARCH** | Self-contained lookup — items, NPCs, GOs, quests, spells, skills, events |
 | **BOTS** | Bot aggressive/passive and related controls |
 | **SETTINGS** | Language, theme colors, version, minimenu toggle |
 
