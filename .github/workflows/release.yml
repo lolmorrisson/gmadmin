@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build WoW addon zip
+        id: build
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ZIP_NAME="GMAdmin-${VERSION}.zip"
+          git archive --format=zip --prefix=GMAdmin/ -o "${ZIP_NAME}" "${GITHUB_REF_NAME}"
+          FIRST=$(unzip -Z1 "${ZIP_NAME}" | head -1)
+          if [ "${FIRST}" != "GMAdmin/" ]; then
+            echo "Expected zip root GMAdmin/, got ${FIRST}"
+            exit 1
+          fi
+          echo "zip_name=${ZIP_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GMAdmin ${{ steps.build.outputs.version }}
+          files: ${{ steps.build.outputs.zip_name }}
+          body: |
+            ## Installation
+
+            Download **`${{ steps.build.outputs.zip_name }}`** below and extract it into your WoW client's `Interface/AddOns/` folder.
+
+            You should end up with `Interface/AddOns/GMAdmin/GMAdmin.toc`.
+
+            Do **not** use the auto-generated **Source code (zip)** link from the tag page — that folder is named `gmadmin-${{ steps.build.outputs.version }}` and will not load in WoW without renaming.
+
+            ## Release notes
+
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md) for the full changelog.

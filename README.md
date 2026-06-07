@@ -42,9 +42,11 @@ A major goal of this fork is **one window, one workflow** — each tab is meant 
 
 ## Installation
 
-**Recommended:** download the latest zip from **[GitHub Releases](https://github.com/lolmorrisson/gmadmin/releases)** and extract the `GMAdmin` folder into `Interface/AddOns/`.
+**Recommended:** open **[GitHub Releases](https://github.com/lolmorrisson/gmadmin/releases)**, download **`GMAdmin-3.0.0.zip`** (or the latest `GMAdmin-X.Y.Z.zip` asset), and extract it into `Interface/AddOns/`.
 
-From source (git clone): copy the `GMAdmin` folder into your client's `Interface/AddOns/` directory the same way.
+That zip unpacks directly to a `GMAdmin` folder — no renaming needed. Do **not** use the tag page's auto-generated **Source code (zip)**; GitHub names that folder `gmadmin-X.Y.Z`, which WoW will not load as an addon.
+
+From source (git clone): copy the repo's `GMAdmin` folder into your client's `Interface/AddOns/` directory the same way.
 
 1. On the server, review GM command security levels if needed (for example, `.account onlinelist` may require a higher GM level than your staff have).
 2. Log in and open GMAdmin from the side minimenu (**GM** button at the top) or the main window.
