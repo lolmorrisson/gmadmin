@@ -1,20 +1,35 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
-
+about: Suggest an improvement or new capability
+title: "[Feature]: "
+labels: enhancement
 ---
 
-**GMAdmin Information**
-  -Revision number: What version are you using ?
+**Before you submit**
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+- Check [existing issues](https://github.com/lolmorrisson/gmadmin/issues) for duplicates.
+- Say which **server core** and **WoW client** you care about — future compatibility work targets multiple cores (see README roadmap).
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+## Environment (optional)
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+| | |
+|---|---|
+| **GMAdmin version** | e.g. 3.0.0 |
+| **WoW client** | e.g. 4.3.4 |
+| **Server / core** | e.g. EmuCoach / TrinityCore |
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+## Problem
+
+Is this related to a problem or limitation? Describe it.
+
+## Proposed solution
+
+What you would like GMAdmin to do.
+
+## Alternatives considered
+
+Other approaches you thought about.
+
+## Additional context
+
+Mockups, links, or examples from other tools welcome.

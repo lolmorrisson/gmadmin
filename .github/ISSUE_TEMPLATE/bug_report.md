@@ -1,29 +1,43 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-
+about: Report something that isn't working as expected
+title: "[Bug]: "
+labels: bug
 ---
-**NOTE**
-Please make sure you are using the latest release before submitting a bug report!
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**Before you submit**
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+- Use the latest [release](https://github.com/lolmorrisson/gmadmin/releases) (or say which version you are on).
+- Include **GMAdmin version**, **WoW client**, and **server core** below — chat parsing and GM commands vary by core.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Environment
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+| | |
+|---|---|
+| **GMAdmin version** | e.g. 3.0.0 (Settings tab, or release tag) |
+| **WoW client** | e.g. 4.3.4 (40300) |
+| **Server / core** | e.g. EmuCoach, TrinityCore, AzerothCore — include revision if known |
 
-**GMAdmin Information**
- - Revision number: '...' 
+## Describe the bug
 
-**Additional context**
-Add any other context about the problem here.
+A clear description of what went wrong.
+
+## To reproduce
+
+Steps to reproduce:
+
+1. 
+2. 
+3. 
+
+## Expected behavior
+
+What you expected to happen.
+
+## Screenshots / chat output
+
+If applicable, add screenshots or paste relevant **server chat lines** (ChatBridge parsing depends on exact text).
+
+## Additional context
+
+Anything else that helps (tab name, button clicked, `/reload` tried, other addons, etc.).

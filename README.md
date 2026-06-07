@@ -1,8 +1,19 @@
 # GMAdmin
 
-GMAdmin is a GM/staff interface addon for **WoW 4.3.4 (Cataclysm)** TrinityCore servers. It was built and tested primarily for **[EmuCoach](https://www.emucoach.com/)**; it may work on other TrinityCore 4.3.4 realms, but command output, security levels, and core patches can differ—expect to verify GM commands and chat parsing on any non-EmuCoach server.
+GMAdmin is a GM/staff interface addon for **WoW 4.3.4 (Cataclysm)**. It was rebranded from **TrinityAdmin** so the name is not tied to a single emulator core — the goal is a portable **GM admin** tool that can adapt to different server stacks over time.
 
-This project is a modernization of **TrinityAdmin** (itself a fork of MangAdmin). See [`CREDITS.md`](CREDITS.md) for upstream authors.
+**Current status:** developed and tested primarily against **[EmuCoach](https://www.emucoach.com/)** on **WoW 4.3.4 / TrinityCore (Cataclysm)**. It may work on other TrinityCore 4.3.4 realms today, but command output, security levels, and core patches differ — expect to verify GM commands and chat parsing anywhere else.
+
+This project continues the **TrinityAdmin** lineage (v2 → v2.5 → **GMAdmin 3.0**), itself a fork of MangAdmin. See [`CREDITS.md`](CREDITS.md) for upstream authors.
+
+## Roadmap
+
+Future work aims to support a **broader set of servers and client versions**, for example:
+
+- **Cores:** TrinityCore, AzerothCore, EmuCoach, and similar forks (with core-specific behavior isolated behind configuration or abstraction layers)
+- **Clients:** WoW **3.x** and **4.x** where GM tooling overlaps, rather than hard-coding one expansion
+
+That will require **configurable parsing**, optional compatibility profiles, and less assumption about exact chat formats — planned for later releases. **3.0.0** is the first public release of the GMAdmin rebrand; compatibility work comes after.
 
 ## Design
 
@@ -25,16 +36,32 @@ A major goal of this fork is **one window, one workflow** — each tab is meant 
 
 ## Requirements
 
-- WoW client **4.3.4** (Interface 40300) — primary target
-- **TrinityCore** server (EmuCoach recommended; not MaNGOS, Arc, etc.)
-- WoW **3.3.5a** may partially work but is not the focus of this fork
+- WoW client **4.3.4** (Interface 40300) — **primary target for 3.0.0**
+- Server tested on **EmuCoach / TrinityCore (Cataclysm)**; other cores are best-effort until compatibility layers land
+- WoW **3.3.5a** may partially work (legacy upstream support) but is not the focus of this release
 
 ## Installation
 
-1. Copy the `GMAdmin` folder into your client's `Interface/AddOns/` directory.
-2. On the server, review GM command security levels if needed (for example, `.account onlinelist` may require a higher GM level than your staff have).
-3. Log in and open GMAdmin from the side minimenu (**GM** button at the top) or the main window.
-4. If Tickets or Who tabs error on first open, click the tab again, then use **Settings → Change Language** to reload once.
+**Recommended:** download the latest zip from **[GitHub Releases](https://github.com/lolmorrisson/gmadmin/releases)** and extract the `GMAdmin` folder into `Interface/AddOns/`.
+
+From source (git clone): copy the `GMAdmin` folder into your client's `Interface/AddOns/` directory the same way.
+
+1. On the server, review GM command security levels if needed (for example, `.account onlinelist` may require a higher GM level than your staff have).
+2. Log in and open GMAdmin from the side minimenu (**GM** button at the top) or the main window.
+3. If Tickets or Who tabs error on first open, click the tab again, then use **Settings → Change Language** to reload once.
+
+## Feedback & contributions
+
+Public bug reports, feature requests, and pull requests are handled on GitHub:
+
+| | |
+|---|---|
+| **Releases (downloads)** | [github.com/lolmorrisson/gmadmin/releases](https://github.com/lolmorrisson/gmadmin/releases) |
+| **Bug reports** | [New issue → Bug report](https://github.com/lolmorrisson/gmadmin/issues/new?template=bug_report.md) |
+| **Feature requests** | [New issue → Feature request](https://github.com/lolmorrisson/gmadmin/issues/new?template=feature_request.md) |
+| **Pull requests** | See [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+
+Please include **GMAdmin version** (Settings tab or release tag), **WoW client**, and **server core** so issues can be reproduced. Pull requests welcome.
 
 ## Tabs
 
@@ -55,4 +82,4 @@ A major goal of this fork is **one window, one workflow** — each tab is meant 
 
 ## License
 
-GPLv3 — see file headers and [`CREDITS.md`](CREDITS.md).
+GPLv3 — see [`LICENSE`](LICENSE), file headers, and [`CREDITS.md`](CREDITS.md).
