@@ -2,6 +2,88 @@
 
 Older entries below refer to the upstream TrinityAdmin/MangAdmin lineage before this fork was renamed GMAdmin.
 
+---
+
+## GMAdmin 1.0.0 (June 2026)
+
+Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the GMAdmin fork commit history.
+
+### Architecture & reliability
+
+- Added **Core** modules: `Config`, `ChatBridge`, and `Toolkit`.
+- Extracted **services** for server info, WHO, tickets, teleports, search/lookup, GOB, NPC parsing, cheat/GM status, and logging.
+- Replaced monolithic chat parsing with **ChatBridge** handlers (color-code stripping, combined server diff lines, ticket suppression).
+- Namespaced **Commands** by tab; deduplicated handlers and removed dead code.
+- Fixed legacy script issues (`_G.this` in bundled libraries, stale callbacks, WHO/ticket UI state).
+- Added **COMMAND_AUDIT.md** for command coverage tracking.
+
+### UI shell & theming
+
+- Rebranded **TrinityAdmin → GMAdmin**; text title in header; removed legacy logo/image assets.
+- New **Settings** tab (language, version from TOC, theme colors, minimenu toggle).
+- Removed **Misc** tab; weather and other controls moved to Server / Settings.
+- Configurable **label and data-row colors**; overhauled window layout (close on tab bar, footer removed, more content height).
+- Side **minimenu** sizing fixes; **Bots** tab on minimenu.
+- **FuBar/minimap** icons use stock WoW textures; GM-mail icon when tickets are pending.
+
+### GM tab
+
+- Split **GM Modes** and **Cheats** with grouped layout and colored section headers.
+- **Cheat status sync** — toggles highlight green/red from `.cheat status` output.
+- **GM settings sync** — GM mode, invisibility, whispers, fly, and hover reflect live state.
+- Auto-display **GM level**; hover toggle wired to the correct command.
+- Confirmation popups for **character delete** and **permanent ban**.
+
+### Character, NPC & GOB tabs
+
+- **CHAR** — data-driven button layout; reorganized dropdowns and model viewer controls.
+- **NPC** — data-driven layout; GUID parser fixes; consolidated emote lists.
+- **GOB** — nearby object list, target info panel, D-pad movement, model viewer, add/move-on-move workflow; spacing and layout polish.
+
+### Teleports
+
+- **TeleService** and list row rendering fixes.
+- Expanded **Cataclysm** teleport table; reorganized zone/area columns.
+- **Custom teleports** and **Location Recorder** popup (save/recall positions).
+- Balanced tele tab columns; separate scroll frames; stale row fix on tab reopen.
+
+### Tickets
+
+- Email-style **ticket list** and detail pane.
+- Multi-line ticket body parsing; full assign/respond/teleport workflow.
+- New-ticket **chat notification** and minimap icon alert.
+
+### Server tab
+
+- Server status moved from global footer into the tab.
+- **EmuCoach revision** parsing; uptime, online counts, active connections.
+- **Update diff** and **average diff** parsing fix for combined chat lines; diff graph.
+- **Event list** management (activelist); reload dropdown; weather controls.
+
+### Search & lookup
+
+- Inline **three-column search** layout (replacing cramped popup flow).
+- Lookup for items, NPCs, gameobjects, quests, spells, skills, and **events** (with start/stop).
+- Parser repairs; improved empty-state UI; itemset command fixes.
+
+### Log & WHO tabs
+
+- **LOG** — category filters, colors, persistence, and broader action coverage.
+- **WHO** — layout redesign, in-list **search**, **Show GMs** filter, refresh fix.
+
+### Bots
+
+- **Bots** tab/minimenu section for aggressive/passive and related bot commands.
+
+### Documentation & legal
+
+- Updated **README**, **CREDITS**, and issue templates for GMAdmin branding.
+- Standardized **GPLv3** headers (`2018-2026 GMAdmin contributors`).
+
+---
+
+## Upstream TrinityAdmin / MangAdmin
+
 ### -=[ Revision 53 - 10/19/2018]=-
 - NPC Corrections/Adjustments:
     - Changed button layout/corrected alignment
