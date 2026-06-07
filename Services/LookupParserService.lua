@@ -89,6 +89,35 @@ function LookupParserService:RegisterChatBridge()
       priority = 25,
     })
   end
+
+  local function lookupCollectingActive()
+    local req = MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests
+    if not req or not req.toggle then return false end
+    for _, lt in ipairs(lookupTypes) do
+      if req[lt.requestKey] then return true end
+    end
+    return false
+  end
+
+  ChatBridge:Register("lookup_none", {
+    patterns = {
+      "No .- found",
+      "Couldn't find any .-",
+    },
+    precondition = lookupCollectingActive,
+    handler = function(text)
+      local cleanText = text or ""
+      cleanText = string.gsub(cleanText, "|c%x%x%x%x%x%x%x%x", "")
+      cleanText = string.gsub(cleanText, "|r", "")
+      cleanText = string.gsub(cleanText, "|H.-|h(.-)|h", "%1")
+      cleanText = string.gsub(cleanText, "^%s+", "")
+      cleanText = string.gsub(cleanText, "%s+$", "")
+      MangAdmin.db.char.requests.toggle = false
+      MangAdmin:NoResults("search", cleanText)
+      return true, ChatBridge.shouldSuppress()
+    end,
+    priority = 24,
+  })
 end
 
 LookupParserService:RegisterChatBridge()

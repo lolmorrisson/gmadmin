@@ -76,7 +76,7 @@ function MangAdmin:InitCheckButtons()
   ma_delayparam:SetText(dp)
 end
 
-function MangAdmin:NoResults(var)
+function MangAdmin:NoResults(var, customText)
   if var == "ticket" then
     self:LogAction(Locale["ma_TicketsNoTickets"])
     FauxScrollFrame_Update(ma_ZoneScrollBar, 12, 12, 30)
@@ -96,8 +96,16 @@ function MangAdmin:NoResults(var)
       ma_srch_resulttext:SetText(Locale["favoriteResults"].."0")
     end
     local rows = SearchService and SearchService.INLINE_ROWS or 8
-    FauxScrollFrame_Update(ma_srch_scrollbar, rows, rows, 40)
-    local hintText = (var == "search") and Locale["tt_SearchDefault"] or Locale["ma_NoFavorites"]
+    FauxScrollFrame_Update(ma_srch_scrollbar, 0, rows, 40)
+    local hintText = customText
+    if not hintText or hintText == "" then
+      hintText = (var == "search") and Locale["tt_SearchDefault"] or Locale["ma_NoFavorites"]
+    end
+    local displayRow = 1
+    local centerMessage = (customText and customText ~= "")
+    if centerMessage then
+      displayRow = math.ceil(rows / 2)
+    end
     for line = 1, rows do
       getglobal("ma_srch_icon"..line):Hide()
       getglobal("ma_srch_row"..line.."chk"):Disable()
@@ -108,13 +116,17 @@ function MangAdmin:NoResults(var)
       if stopBtn then stopBtn:Hide() end
       local row = getglobal("ma_srch_row"..line)
       row:Disable()
-      if line == 1 then
+      if line == displayRow then
         row:SetText(hintText)
+        local fs = row.GetFontString and row:GetFontString()
+        if fs then
+          fs:SetJustifyH(centerMessage and "CENTER" or "LEFT")
+        end
         local rowTex = getglobal("ma_srch_row"..line.."_texture")
         if rowTex then
           local dr, dg, db = TAConfig:GetColor("datarows")
           rowTex:SetDrawLayer("ARTWORK")
-          rowTex:SetTexture(dr, dg, db, 0.4)
+          rowTex:SetTexture(dr, dg, db, centerMessage and 0 or 0.4)
         end
         row:Show()
       else

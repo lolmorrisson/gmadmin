@@ -716,6 +716,7 @@ function Return_enUS()
     ["tt_ObjectButton"]               = "Toggle a popup with the function to search for objects and manage your favorites.",
     ["tt_EventButton"]                = "Search for game events by name. Left-click to start, right-click to stop.",
     ["tt_SearchDefault"]              = "Choose a category, enter a keyword, and hit Search.",
+    ["ma_SearchInProgress"]           = "Searching...",
     ["tt_SkillButton"]                = "Toggle a popup with the function to search for skills and manage your favorites.",
   --[[Labels]]
     ["ma_ItemButton"]                 = "Items",

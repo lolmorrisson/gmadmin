@@ -235,6 +235,8 @@ function SearchService.PopupScrollUpdate()
 
       local row = getglobal("ma_srch_row"..line)
       row:SetText(cfg.formatRow(entry))
+      local fs = row.GetFontString and row:GetFontString()
+      if fs then fs:SetJustifyH("LEFT") end
       row:SetScript("OnClick", function() SearchService.stopCollecting(); cfg.onClick(entry, arg1) end)
       if cfg.onEnter then
         row:SetScript("OnEnter", function(self) cfg.onEnter(self, entry) end)
@@ -308,6 +310,7 @@ function MangAdmin:SearchStart(var, value)
   self:ChatMsg(cfg.lookupCmd..value)
   self.db.account.buffer.counter = 0
   self:LogAction("Searching for "..var.."s with the keyword '"..value.."'.")
+  self:NoResults("search", Locale["ma_SearchInProgress"])
 end
 
 function MangAdmin:SearchReset()
