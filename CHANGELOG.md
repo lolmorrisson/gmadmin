@@ -4,9 +4,9 @@ Older entries below refer to the upstream TrinityAdmin/MangAdmin lineage before 
 
 ---
 
-## GMAdmin 1.0.0 (June 2026)
+## GMAdmin 3.0.0 (June 2026)
 
-Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the GMAdmin fork commit history.
+First public release of **GMAdmin**, continuing the TrinityAdmin lineage (v2 → v2.5 → **v3.0**). Built for **EmuCoach 4.3.4** (TrinityCore Cataclysm). Summarizes work from the GMAdmin fork commit history.
 
 ### Self-contained tab design
 

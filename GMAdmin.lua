@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------------------------------------
 --
--- GMAdmin Version 1.0.0
+-- GMAdmin Version 3.0.0
 -- Fork of TrinityAdmin / MangAdmin. See CREDITS.md.
 --
 -- Copyright (C) 2018-2026 GMAdmin contributors

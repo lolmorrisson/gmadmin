@@ -1,7 +1,7 @@
 ## Interface: 40300
 ## Title: GMAdmin
 ## Author: GMAdmin Dev team + Manground Dev Team
-## Version: 1.0.0
+## Version: 3.0.0
 ## Notes: This addon works with 4.3.4 & probably mostly with 3.3.5a clients.
 ## URL: http://code.google.com/p/gmadmin/
 ## Name: GMAdmin
