@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release (e.g. v3.0.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,12 +21,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "ref=${{ inputs.tag }}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "ref=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Build WoW addon zip
         id: build
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          REF="${{ steps.tag.outputs.ref }}"
+          VERSION="${REF#v}"
           ZIP_NAME="GMAdmin-${VERSION}.zip"
-          git archive --format=zip --prefix=GMAdmin/ -o "${ZIP_NAME}" "${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix=GMAdmin/ -o "${ZIP_NAME}" "${REF}"
           FIRST=$(unzip -Z1 "${ZIP_NAME}" | head -1)
           if [ "${FIRST}" != "GMAdmin/" ]; then
             echo "Expected zip root GMAdmin/, got ${FIRST}"
@@ -28,10 +44,12 @@ jobs:
           fi
           echo "zip_name=${ZIP_NAME}" >> "${GITHUB_OUTPUT}"
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "ref=${REF}" >> "${GITHUB_OUTPUT}"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.build.outputs.ref }}
           name: GMAdmin ${{ steps.build.outputs.version }}
           files: ${{ steps.build.outputs.zip_name }}
           body: |
@@ -45,4 +63,4 @@ jobs:
 
             ## Release notes
 
-            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md) for the full changelog.
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ steps.build.outputs.ref }}/CHANGELOG.md) for the full changelog.
