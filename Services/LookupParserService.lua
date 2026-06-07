@@ -37,6 +37,29 @@ function LookupParserService:RegisterChatBridge()
     { requestKey = "event",    pattern = "ma_GmatchEvent",      bufferKey = "events",    idField = "evId",  nameField = "evName"  },
   }
 
+  local function lookupCollectingActive()
+    local req = MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests
+    if not req or not req.toggle then return false end
+    for _, lt in ipairs(lookupTypes) do
+      if req[lt.requestKey] then return true end
+    end
+    return false
+  end
+
+  local function lookupStreamingActive()
+    return SearchService and SearchService._lookupStreaming and lookupCollectingActive()
+  end
+
+  local function insertLookupEntry(lt, id, name)
+    local entry = { checked = false }
+    if lt.idField then entry[lt.idField] = id end
+    entry[lt.nameField] = name or id
+    if lt.requestKey == "event" and ServerService and ServerService.IsEventActive then
+      entry.isActive = ServerService:IsEventActive(id)
+    end
+    table.insert(MangAdmin.db.account.buffer[lt.bufferKey], entry)
+  end
+
   for _, lt in ipairs(lookupTypes) do
     local patStr = Strings[lt.pattern]
     if patStr then
@@ -48,25 +71,17 @@ function LookupParserService:RegisterChatBridge()
             and MangAdmin.db.char.requests and MangAdmin.db.char.requests.toggle
             and MangAdmin.db.char.requests[lt.requestKey]
         end,
-        handler = function(text, frame, id, name)
-          local entry = { checked = false }
-          if lt.idField then entry[lt.idField] = id end
-          entry[lt.nameField] = name or id
-
-          table.insert(MangAdmin.db.account.buffer[lt.bufferKey], entry)
-
-          -- Cache item info for tooltips
-          if lt.requestKey == "item" and id then
-            local itemName = GetItemInfo(id)
-            if not itemName then
-              GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
-              GameTooltip:SetHyperlink("item:"..id..":0:0:0:0:0:0:0")
-              GameTooltip:Hide()
-            end
+        handler = function(text, frame)
+          local inserted = false
+          for id, name in string.gmatch(text, patStr) do
+            insertLookupEntry(lt, id, name)
+            inserted = true
           end
-
-          PopupScrollUpdate()
-          return true, ChatBridge.shouldSuppress()
+          if inserted then
+            SearchService.schedulePopupScrollUpdate()
+            return true, true
+          end
+          return false
         end,
         priority = 25,
       })
@@ -84,20 +99,20 @@ function LookupParserService:RegisterChatBridge()
           and MangAdmin.db.char.requests.tele
       end,
       handler = function()
-        return true, ChatBridge.shouldSuppress()
+        return true, true
       end,
       priority = 25,
     })
   end
 
-  local function lookupCollectingActive()
-    local req = MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests
-    if not req or not req.toggle then return false end
-    for _, lt in ipairs(lookupTypes) do
-      if req[lt.requestKey] then return true end
-    end
-    return false
-  end
+  ChatBridge:Register("lookup_suppress_misc", {
+    patterns = { "(.-)" },
+    precondition = lookupStreamingActive,
+    handler = function()
+      return true, true
+    end,
+    priority = 26,
+  })
 
   ChatBridge:Register("lookup_none", {
     patterns = {
@@ -112,9 +127,11 @@ function LookupParserService:RegisterChatBridge()
       cleanText = string.gsub(cleanText, "|H.-|h(.-)|h", "%1")
       cleanText = string.gsub(cleanText, "^%s+", "")
       cleanText = string.gsub(cleanText, "%s+$", "")
-      MangAdmin.db.char.requests.toggle = false
       MangAdmin:NoResults("search", cleanText)
-      return true, ChatBridge.shouldSuppress()
+      if SearchService and SearchService.flushPopupScrollUpdate then
+        SearchService.flushPopupScrollUpdate()
+      end
+      return true, true
     end,
     priority = 24,
   })

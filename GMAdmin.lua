@@ -508,6 +508,10 @@ function MangAdmin:SetSearchType(searchType)
     ma_srch_var1text:SetText(Locale["ma_ObjectVar1Button"])
     ma_srch_var2text:SetText(Locale["ma_ObjectVar2Button"])
   end
+
+  if searchType == "event" and ServerService then
+    ServerService:RefreshActiveEventCache()
+  end
 end
 
 function MangAdmin:SetSearchFavorites(searchType)
@@ -635,6 +639,10 @@ function MangAdmin:AddMessage(frame, text, r, g, b, id)
     end
   end
 
+  if SearchService and SearchService.shouldBlockLookupChatLine and SearchService.shouldBlockLookupChatLine(text) then
+    return
+  end
+
   text = MangLinkifier_Decompose(text)
   self.hooks[frame].AddMessage(frame, text, r, g, b, id)
 end
@@ -727,8 +735,10 @@ function MangAdmin:InitButtons()
   self:PrepareScript(ma_objectbutton,      Locale["tt_ObjectButton"],     function() MangAdmin:SetSearchType("object") end)
   self:PrepareScript(ma_telesearchbutton,  Locale["ma_TeleSearchButton"], function() MangAdmin:SetSearchType("tele") end)
   self:PrepareScript(ma_eventbutton,       Locale["tt_EventButton"],      function() MangAdmin:SetSearchType("event") end)
-  self:PrepareScript(ma_srch_activeevtbtn, "Load currently active server events into results", function()
-    MangAdmin:SetSearchType("event")
+  self:PrepareScript(ma_srch_activeevtbtn, Locale["tt_ActiveEventsButton"], function()
+    if SearchService._activeType ~= "event" then
+      MangAdmin:SetSearchType("event")
+    end
     if ServerService then ServerService:RequestActiveEvents() end
   end)
   self:PrepareScript(ma_srch_searchbtn,    nil, function() MangAdmin:SearchStart("item", ma_srch_editbox:GetText()) end)

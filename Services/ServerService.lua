@@ -23,8 +23,47 @@
 ServerService = ServerService or {}
 ServerService._collectingEvents = false
 ServerService._evtCollectStart = 0
+ServerService._eventCacheOnly = false
+ServerService.activeEventIds = {}
+ServerService.activeEventCacheReady = false
 ServerService.lastUpdateDiff = nil
 ServerService.lastAverageDiff = nil
+
+function ServerService:IsEventActive(eventId)
+  if eventId == nil then
+    return nil
+  end
+  if self.activeEventIds[tostring(eventId)] then
+    return true
+  end
+  if self.activeEventCacheReady then
+    return false
+  end
+  return nil
+end
+
+function ServerService:RefreshActiveEventCache()
+  if not MangAdmin or not MangAdmin.db then return end
+  self._collectingEvents = true
+  self._evtCollectStart = GetTime()
+  self._eventCacheOnly = true
+  self.activeEventIds = {}
+  self.activeEventCacheReady = false
+  MangAdmin:ChatMsg(".event activelist")
+end
+
+local function syncEventBufferActiveFlags()
+  if not MangAdmin or not MangAdmin.db or not MangAdmin.db.account or not MangAdmin.db.account.buffer then
+    return
+  end
+  local events = MangAdmin.db.account.buffer.events
+  if not events then return end
+  for _, entry in ipairs(events) do
+    if entry.evId then
+      entry.isActive = ServerService:IsEventActive(entry.evId)
+    end
+  end
+end
 
 local function parseDiffNumber(raw)
   if raw == nil then return nil end
@@ -99,14 +138,57 @@ function ServerService:GetUpdateDiffForGraph()
   return 0
 end
 
+function ServerService:FinishEventCollection()
+  self._collectingEvents = false
+  self.activeEventCacheReady = true
+  local cacheOnly = self._eventCacheOnly
+  self._eventCacheOnly = false
+  if cacheOnly then
+    syncEventBufferActiveFlags()
+  end
+  if PopupScrollUpdate then
+    PopupScrollUpdate()
+  end
+end
+
 function ServerService:StopCollecting()
-  ServerService._collectingEvents = false
+  if ServerService._collectingEvents then
+    -- RequestActiveEvents (.event activelist) may never send a footer line EmuCoach
+    -- recognizes; treat a stopped full list load as cache-ready for [Inactive] tags.
+    if not ServerService._eventCacheOnly then
+      ServerService.activeEventCacheReady = true
+    end
+    ServerService._collectingEvents = false
+  end
+end
+
+local function addActiveEventToCache(id, name)
+  local idStr = tostring(id)
+  name = name or ""
+  name = string.gsub(name, "^%s+", "")
+  name = string.gsub(name, "%s+$", "")
+  if name == "" then name = "Event "..idStr end
+
+  ServerService.activeEventIds[idStr] = true
+
+  if not ServerService._eventCacheOnly and MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer then
+    table.insert(MangAdmin.db.account.buffer.events, {
+      evId = id,
+      evName = name,
+      checked = false,
+      isActive = true,
+    })
+    if PopupScrollUpdate then PopupScrollUpdate() end
+  end
 end
 
 function ServerService:RequestActiveEvents()
   if not MangAdmin or not MangAdmin.db then return end
   ServerService._collectingEvents = true
   ServerService._evtCollectStart = GetTime()
+  ServerService._eventCacheOnly = false
+  ServerService.activeEventIds = {}
+  ServerService.activeEventCacheReady = false
   MangAdmin.db.char.requests.toggle = true
   MangAdmin.db.char.requests.event = true
   MangAdmin.db.account.buffer.events = {}
@@ -257,8 +339,8 @@ function ServerService:Initialize()
   --   Just "ID Description" lines after a header
   local function evtPrecondition()
     if not ServerService._collectingEvents then return false end
-    if GetTime() - ServerService._evtCollectStart > 3 then
-      ServerService._collectingEvents = false
+    if GetTime() - ServerService._evtCollectStart > 10 then
+      ServerService:FinishEventCollection()
       return false
     end
     return true
@@ -272,19 +354,7 @@ function ServerService:Initialize()
     },
     precondition = evtPrecondition,
     handler = function(text, frame, id, name, state)
-      local isActive = state and (state == "Active" or state == "ACTIVE" or state == "active")
-      name = name or ""
-      name = string.gsub(name, "^%s+", "")
-      name = string.gsub(name, "%s+$", "")
-      if name == "" then name = "Event "..id end
-      if MangAdmin and MangAdmin.db and MangAdmin.db.account and MangAdmin.db.account.buffer then
-        table.insert(MangAdmin.db.account.buffer.events, {
-          evId = id,
-          evName = name,
-          checked = false,
-        })
-        PopupScrollUpdate()
-      end
+      addActiveEventToCache(id, name)
       return true, ChatBridge.shouldSuppress()
     end,
     priority = 24,
@@ -313,8 +383,7 @@ function ServerService:Initialize()
     },
     precondition = evtPrecondition,
     handler = function()
-      ServerService._collectingEvents = false
-      PopupScrollUpdate()
+      ServerService:FinishEventCollection()
       return true, ChatBridge.shouldSuppress()
     end,
     priority = 22,

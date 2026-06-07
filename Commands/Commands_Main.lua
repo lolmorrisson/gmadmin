@@ -1,19 +1,12 @@
 -------------------------------------------------------------------------------------------------------------
 --
 -- GMAdmin
--- Fork of TrinityAdmin / MangAdmin. See CREDITS.md.
+-- GM tools UI for TrinityCore (fork of TrinityAdmin / MangAdmin, GPLv3).
 --
--- Copyright (C) 2018-2026 GMAdmin contributors
+-- Copyright (C) 2026 GMAdmin contributors
 -- License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
--- This is free software: you are free to change and redistribute it.
--- There is NO WARRANTY, to the extent permitted by law.
---
--- You should have received a copy of the GNU General Public License
--- along with this program; if not, write to the Free Software
--- Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 --
 -------------------------------------------------------------------------------------------------------------
-
 
 GMCommands = GMCommands or {}
 

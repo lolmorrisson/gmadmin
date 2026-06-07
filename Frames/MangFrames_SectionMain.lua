@@ -28,6 +28,11 @@ function MangAdmin:CreateMainSection()
   local color = TAConfig:GetStyleColors()
   local btnColor = {color.btn.r, color.btn.g, color.btn.b, transparency.btn}
 
+  local NUDGE = 15
+  local toggleColX = 10 + NUDGE
+  local toggleOnX = 100 + NUDGE
+  local toggleOffX = 139 + NUDGE
+
   local function BuildBtn(name, w, h, pos, offX, offY, text)
     FrameLib:BuildButton({
       name = name, group = "main", parent = ma_midframe,
@@ -48,17 +53,17 @@ function MangAdmin:CreateMainSection()
       name = "ma_"..header:lower():gsub("%s", "").."_header",
       group = "main", parent = ma_midframe,
       text = lblColor..header.."|r",
-      setpoint = { pos = "TOPLEFT", offX = 10, offY = headerOffY },
+      setpoint = { pos = "TOPLEFT", offX = toggleColX, offY = headerOffY },
     })
     for _, def in ipairs(items) do
       local base, offY, label = def[1], def[2], def[3]
       FrameLib:BuildFontString({
         name = base.."_label", group = "main", parent = ma_midframe,
         text = label,
-        setpoint = { pos = "TOPLEFT", offX = 10, offY = offY - 3 },
+        setpoint = { pos = "TOPLEFT", offX = toggleColX, offY = offY - 3 },
       })
-      BuildBtn(base.."onbutton",  35, 20, "TOPLEFT", 100, offY, onLabel)
-      BuildBtn(base.."offbutton", 35, 20, "TOPLEFT", 139, offY, offLabel)
+      BuildBtn(base.."onbutton",  35, 20, "TOPLEFT", toggleOnX, offY, onLabel)
+      BuildBtn(base.."offbutton", 35, 20, "TOPLEFT", toggleOffX, offY, offLabel)
     end
   end
 
@@ -95,7 +100,7 @@ function MangAdmin:CreateMainSection()
     end
   end
 
-  BuildGridGroup("Account", 210, -8, {
+  BuildGridGroup("Account", 210 + NUDGE, -8, {
     { "ma_acctcreatebutton",  -28,  Locale["ma_acctcreate"] },
     { "ma_acctdeletebutton",  -52,  Locale["ma_acctdelete"] },
     { "ma_acctaddonbutton",   -76,  Locale["ma_acctaddon"] },
@@ -105,7 +110,7 @@ function MangAdmin:CreateMainSection()
     { "ma_teledelbutton",     -172, Locale["ma_teledelbutton"] },
   })
 
-  BuildGridGroup("Cast", 301, -8, {
+  BuildGridGroup("Cast", 301 + NUDGE, -8, {
     { "ma_castbutton",        -28,  Locale["ma_cast"] },
     { "ma_castbackbutton",    -52,  Locale["ma_castback"] },
     { "ma_castdistbutton",    -76,  Locale["ma_castdist"] },
@@ -113,7 +118,7 @@ function MangAdmin:CreateMainSection()
     { "ma_casttargetbutton",  -124, Locale["ma_casttarget"] },
   })
 
-  BuildGridGroup("Navigation", 392, -8, {
+  BuildGridGroup("Navigation", 392 + NUDGE, -8, {
     { "ma_lookuptaxibutton",  -28,  Locale["ma_lookuptaxi"] },
     { "ma_gotaxinodebutton",  -52,  Locale["ma_gotaxinode"] },
     { "ma_gotriggerbutton",   -76,  Locale["ma_gotrigger"] },
@@ -123,20 +128,20 @@ function MangAdmin:CreateMainSection()
     { "ma_gozonexybutton",    -172, Locale["ma_gozonexy"] },
   })
 
-  BuildGridGroup("Pets", 483, -8, {
+  BuildGridGroup("Pets", 483 + NUDGE, -8, {
     { "ma_petcreatebutton",   -28,  Locale["ma_petcreate"] },
     { "ma_petlearnbutton",    -52,  Locale["ma_petlearn"] },
     { "ma_petunlearnbutton",  -76,  Locale["ma_petunlearn"] },
     { "ma_pettpbutton",       -100, Locale["ma_pettp"] },
   })
 
-  BuildGridGroup("GM Admin", 574, -8, {
+  BuildGridGroup("GM Admin", 574 + NUDGE, -8, {
     { "ma_gmnotifybutton",    -28,  Locale["ma_gmnotify"] },
     { "ma_gmingamebutton",    -52,  Locale["ma_gmingame"] },
     { "ma_gmlistbutton",      -76,  Locale["ma_gmlist"] },
   })
 
-  BuildGridGroup("Utility", 665, -8, {
+  BuildGridGroup("Utility", 665 + NUDGE, -8, {
     { "ma_bankbutton",        -28,  Locale["ma_BankButton"] },
     { "ma_dismountbutton",    -52,  Locale["ma_DismountButton"] },
     { "ma_mapsonbutton",      -76,  Locale["ma_MapsLabel"] },
@@ -148,24 +153,24 @@ function MangAdmin:CreateMainSection()
   -- Instant kill checkbox (below Cheats)
   FrameLib:BuildButton({
     type = "CheckButton", name = "ma_instantkillbutton", group = "main",
-    parent = ma_midframe, setpoint = { pos = "TOPLEFT", offX = 10, offY = -316 },
+    parent = ma_midframe, setpoint = { pos = "TOPLEFT", offX = toggleColX, offY = -316 },
     text = Locale["ma_instakill"], inherits = "OptionsCheckButtonTemplate",
   })
 
   -- Speed / Scale sliders with reset buttons (beside insta-kill checkbox)
   FrameLib:BuildFrame({
     type = "Slider", name = "ma_speedslider", group = "main", parent = ma_midframe,
-    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 190, offY = -321 },
+    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 190 + NUDGE, offY = -321 },
     inherits = "OptionsSliderTemplate",
   })
-  BuildBtn("ma_speedsliderreset_button", 15, 15, "TOPLEFT", 273, -321, "R")
+  BuildBtn("ma_speedsliderreset_button", 15, 15, "TOPLEFT", 273 + NUDGE, -321, "R")
 
   FrameLib:BuildFrame({
     type = "Slider", name = "ma_scaleslider", group = "main", parent = ma_midframe,
-    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 305, offY = -321 },
+    size = { width = 80 }, setpoint = { pos = "TOPLEFT", offX = 305 + NUDGE, offY = -321 },
     inherits = "OptionsSliderTemplate",
   })
-  BuildBtn("ma_scalesliderreset_button", 15, 15, "TOPLEFT", 388, -321, "R")
+  BuildBtn("ma_scalesliderreset_button", 15, 15, "TOPLEFT", 388 + NUDGE, -321, "R")
 
   -- Grid navigator
   FrameLib:BuildFontString({
@@ -190,12 +195,12 @@ function MangAdmin:CreateMainSection()
   -- Parameter edit box
   FrameLib:BuildFontString({
     name = "ma_parametertext", group = "main", parent = ma_midframe,
-    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 265, offY = -230 },
+    text = Locale["ma_parameters"], setpoint = { pos = "TOPLEFT", offX = 265 + NUDGE, offY = -230 },
   })
   FrameLib:BuildFrame({
     type = "EditBox", name = "ma_parameter", group = "main", parent = ma_midframe,
-    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 352, offY = -228 },
+    size = { width = 260, height = 20 }, setpoint = { pos = "TOPLEFT", offX = 352 + NUDGE, offY = -228 },
     inherits = "InputBoxTemplate",
   })
-  BuildBtn("ma_gmclearbutton", 45, 20, "TOPLEFT", 615, -228, Locale["ma_GmClear"])
+  BuildBtn("ma_gmclearbutton", 45, 20, "TOPLEFT", 615 + NUDGE, -228, Locale["ma_GmClear"])
 end

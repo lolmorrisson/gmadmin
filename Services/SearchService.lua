@@ -40,6 +40,22 @@ local function valColor()
   return "|cFFFFFFFF"
 end
 
+local function resolveEventActive(entry)
+  if ServerService and ServerService.IsEventActive then
+    return ServerService:IsEventActive(entry["evId"])
+  end
+  return entry.isActive
+end
+
+local function formatEventRow(entry)
+  local line = idColor()..entry["evId"].."|r: "..valColor()..entry["evName"].."|r"
+  local active = resolveEventActive(entry)
+  if active == true then
+    line = line.." |cFF00FF00[A]|r"
+  end
+  return line
+end
+
 -------------------------------------------------------------------------------------------------------------
 -- Entity type registry -- everything that varies per-type lives here.
 -- Adding a new search type is now a one-table-entry change.
@@ -136,7 +152,7 @@ SearchService.types = {
     idField     = "evId",
     nameField   = "evName",
     lookupCmd   = ".lookup event ",
-    formatRow   = function(e) return idColor()..e["evId"].."|r: "..valColor()..e["evName"].."|r" end,
+    formatRow   = formatEventRow,
     onClick     = function(e, btn)
       if btn == "RightButton" then
         MangAdmin:ChatMsg(".event stop "..e["evId"])
@@ -170,10 +186,108 @@ local function getDataList(cfg, isFav)
   end
 end
 
-local function tableCount(t)
-  local c = 0
-  if t then table.foreachi(t, function() c = c + 1 end) end
-  return c
+local function getListCount(data)
+  if not data then return 0 end
+  return #data
+end
+
+-- Debounced scroll refresh while .lookup lines stream in (avoids O(n^2) UI work).
+SearchService._scrollUpdateFrame = nil
+SearchService._lookupStreaming = false
+
+local LOOKUP_CATCHALL_IDLE = 2.0
+local LOOKUP_COLLECTION_IDLE = 15.0
+
+function SearchService.isCollectingLookup()
+  local req = MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests
+  return req and req.toggle
+end
+
+function SearchService.shouldBlockLookupChatLine(text)
+  if not text or not SearchService.isCollectingLookup() then
+    return false
+  end
+  local req = MangAdmin.db.char.requests
+  if req.item and string.find(text, "|Hitem:") then return true end
+  if req.itemset and string.find(text, "|Hitemset:") then return true end
+  if req.spell and string.find(text, "|Hspell:") then return true end
+  if req.skill and string.find(text, "|Hskill:") then return true end
+  if req.quest and string.find(text, "|Hquest:") then return true end
+  if req.creature and string.find(text, "|Hcreature_entry:") then return true end
+  if req.object and string.find(text, "|Hgameobject_entry:") then return true end
+  if req.tele and string.find(text, "|Htele:") then return true end
+  if req.event and string.find(text, "|Hgameevent:") then return true end
+  if SearchService._lookupStreaming then return true end
+  return false
+end
+
+function SearchService.endLookupCatchall()
+  SearchService._lookupStreaming = false
+end
+
+function SearchService.markLookupStreamIdle()
+  SearchService.endLookupCatchall()
+  SearchService.PopupScrollUpdate()
+end
+
+function SearchService.schedulePopupScrollUpdate()
+  SearchService._lookupStreaming = true
+  local f = SearchService._scrollUpdateFrame
+  if not f then
+    f = CreateFrame("Frame")
+    SearchService._scrollUpdateFrame = f
+    f.throttle = 0
+  end
+  f.catchallIdle = LOOKUP_CATCHALL_IDLE
+  f.collectionIdle = LOOKUP_COLLECTION_IDLE
+
+  local now = GetTime()
+  if now - (f.lastUpdate or 0) >= 0.1 then
+    f.lastUpdate = now
+    SearchService.PopupScrollUpdate()
+  end
+
+  if f:GetScript("OnUpdate") then
+    return
+  end
+
+  f:SetScript("OnUpdate", function(self, elapsed)
+    self.throttle = self.throttle + elapsed
+    if self.throttle >= 0.1 then
+      self.throttle = 0
+      f.lastUpdate = GetTime()
+      SearchService.PopupScrollUpdate()
+    end
+    if SearchService._lookupStreaming then
+      self.catchallIdle = self.catchallIdle - elapsed
+      if self.catchallIdle <= 0 then
+        SearchService.endLookupCatchall()
+      end
+    end
+    if SearchService.isCollectingLookup() then
+      self.collectionIdle = self.collectionIdle - elapsed
+      if self.collectionIdle <= 0 then
+        self:SetScript("OnUpdate", nil)
+        SearchService.stopCollecting()
+        SearchService.PopupScrollUpdate()
+      end
+    elseif not SearchService._lookupStreaming then
+      self:SetScript("OnUpdate", nil)
+    end
+  end)
+end
+
+function SearchService.flushPopupScrollUpdate()
+  SearchService._lookupStreaming = false
+  if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests then
+    MangAdmin.db.char.requests.toggle = false
+  end
+  local f = SearchService._scrollUpdateFrame
+  if f then
+    f:SetScript("OnUpdate", nil)
+    f.throttle = 0
+  end
+  SearchService.PopupScrollUpdate()
 end
 
 -- Turn off the lookup-collection gate so chat echoes from the clicked action
@@ -181,8 +295,13 @@ end
 -- duplicate row to the current buffer. The list remains visible because
 -- PopupScrollUpdate only requires requests[requestKey] to still be true.
 function SearchService.stopCollecting()
+  SearchService._lookupStreaming = false
   if MangAdmin and MangAdmin.db and MangAdmin.db.char and MangAdmin.db.char.requests then
     MangAdmin.db.char.requests.toggle = false
+  end
+  local f = SearchService._scrollUpdateFrame
+  if f then
+    f:SetScript("OnUpdate", nil)
   end
 end
 
@@ -201,7 +320,7 @@ function SearchService.PopupScrollUpdate()
   end
 
   local data = getDataList(cfg, isFav)
-  local count = tableCount(data)
+  local count = getListCount(data)
 
   if count == 0 then
     if isFav then
@@ -303,7 +422,13 @@ function MangAdmin:SearchStart(var, value)
     return
   end
 
-  if ServerService then ServerService:StopCollecting() end
+  if ServerService then
+    ServerService:StopCollecting()
+  end
+  if SearchService._scrollUpdateFrame then
+    SearchService._scrollUpdateFrame:SetScript("OnUpdate", nil)
+  end
+  SearchService._lookupStreaming = true
   self.db.char.requests.toggle = true
   self.db.char.requests[cfg.requestKey] = true
   self.db.account.buffer[cfg.bufferKey] = {}
@@ -326,7 +451,13 @@ function MangAdmin:SearchReset()
   end
   self.db.char.requests.toggle = false
   self.db.account.buffer.counter = 0
-  if ma_srch_activeevtbtn then ma_srch_activeevtbtn:Hide() end
+  if ma_srch_activeevtbtn then
+    if SearchService._activeType == "event" then
+      ma_srch_activeevtbtn:Show()
+    else
+      ma_srch_activeevtbtn:Hide()
+    end
+  end
   SearchService.PopupScrollUpdate()
 end
 
